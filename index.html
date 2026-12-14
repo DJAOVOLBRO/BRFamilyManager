@@ -270,29 +270,71 @@ supabaseClient
 </head>
 <body>
 <div class="container">
-  <div class="card" id="loginCard">
+  
+<div class="card" id="loginCard">
   <h2>Вход в BR Family Manager</h2>
 
-  <input
-    id="loginEmail"
-    type="email"
-    placeholder="Электронная почта"
-  >
+  <div id="loginForm">
+    <input
+      id="loginEmail"
+      type="email"
+      placeholder="Электронная почта"
+    >
 
-  <input
-    id="loginPassword"
-    type="password"
-    placeholder="Пароль"
-  >
-<div id="registrationCodeBlock" style="display: none;">
-  <input
-    id="registerCode"
-    type="text"
-    inputmode="numeric"
-    maxlength="6"
-    placeholder="Шестизначный код приглашения"
-  >
+    <input
+      id="loginPassword"
+      type="password"
+      placeholder="Пароль"
+    >
+
+    <button onclick="login()">Войти</button>
+
+    <button
+      class="secondary"
+      onclick="showRegistrationForm()"
+    >
+      Зарегистрироваться
+    </button>
+
+    <p class="note" id="loginMessage"></p>
+  </div>
+
+  <div id="registrationForm" style="display: none;">
+    <h2>Регистрация</h2>
+
+    <input
+      id="registerEmail"
+      type="email"
+      placeholder="Электронная почта"
+    >
+
+    <input
+      id="registerPassword"
+      type="password"
+      placeholder="Пароль"
+    >
+
+    <input
+      id="registerCode"
+      type="text"
+      inputmode="numeric"
+      maxlength="6"
+      placeholder="Шестизначный код приглашения"
+    >
+
+    <button onclick="register()">Подтвердить регистрацию</button>
+
+    <button
+      class="secondary"
+      onclick="hideRegistrationForm()"
+    >
+      Назад ко входу
+    </button>
+
+    <p class="note" id="registerMessage"></p>
+  </div>
 </div>
+
 
   <button onclick="login()">Войти</button>
 
@@ -1727,32 +1769,32 @@ async function login() {
 
     message.textContent = "Вход выполнен успешно!";
 }
+function showRegistrationForm() {
+    document.getElementById("loginForm").style.display = "none";
+    document.getElementById("registrationForm").style.display = "block";
+}
+
+function hideRegistrationForm() {
+    document.getElementById("registrationForm").style.display = "none";
+    document.getElementById("loginForm").style.display = "block";
+}
 
 async function register() {
-    const email = document.getElementById("loginEmail").value.trim();
-    const password = document.getElementById("loginPassword").value;
-    const codeBlock = document.getElementById("registrationCodeBlock");
-    const codeInput = document.getElementById("registerCode");
+    const email = document.getElementById("registerEmail").value.trim();
+    const password = document.getElementById("registerPassword").value;
+    const code = document.getElementById("registerCode").value.trim();
     const message = document.getElementById("registerMessage");
-    const registerButton = document.querySelector('button[onclick="register()"]');
-
-    // Первый клик — показать поле кода
-    if (codeBlock.style.display === "none") {
-        if (!email || !password) {
-            message.textContent = "Сначала заполни почту и пароль.";
-            return;
-        }
-
-        codeBlock.style.display = "block";
-        registerButton.textContent = "Подтвердить регистрацию";
-        message.textContent = "Введи шестизначный код приглашения.";
-        return;
-    }
-
-    const code = codeInput.value.trim();
+    const registerButton = document.querySelector(
+        '#registrationForm button[onclick="register()"]'
+    );
 
     if (!email || !password || !code) {
         message.textContent = "Заполни почту, пароль и код приглашения.";
+        return;
+    }
+
+    if (password.length < 8) {
+        message.textContent = "Пароль должен содержать минимум 8 символов.";
         return;
     }
 
@@ -1786,7 +1828,7 @@ async function register() {
 
         if (loginError) {
             message.textContent =
-                "Регистрация завершена. Теперь нажми «Войти».";
+                "Регистрация завершена. Теперь войди через форму входа.";
             return;
         }
 
@@ -1802,6 +1844,7 @@ async function register() {
         registerButton.disabled = false;
     }
 }
+
 
 function openRegistrationModal() {
   document.getElementById("registrationModal").style.display = "flex";
