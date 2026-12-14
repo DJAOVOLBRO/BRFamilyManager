@@ -271,30 +271,37 @@ supabaseClient
 <body>
 <div class="container">
   <div class="card" id="loginCard">
-    <h2>Вход в BR Family Manager</h2>
-    <input id="loginEmail" type="email" placeholder="Электронная почта">
-    <input id="loginPassword" type="password" placeholder="Пароль">
-    <button onclick="login()">Войти</button>
-    <hr>
-<button class="secondary" onclick="openRegistrationModal()">
-<h3>Регистрация</h3>
+  <h2>Вход в BR Family Manager</h2>
 
-<input id="registerEmail" type="email" placeholder="Электронная почта">
+  <input
+    id="loginEmail"
+    type="email"
+    placeholder="Электронная почта"
+  >
 
-<input id="registerPassword" type="password" placeholder="Пароль">
+  <input
+    id="loginPassword"
+    type="password"
+    placeholder="Пароль"
+  >
 
-<input
-  id="registerCode"
-  type="text"
-  inputmode="numeric"
-  maxlength="6"
-  placeholder="Шестизначный код приглашения"
->
+  <input
+    id="registerCode"
+    type="text"
+    inputmode="numeric"
+    maxlength="6"
+    placeholder="Код приглашения (для регистрации)"
+  >
 
-<button onclick="register()">Зарегистрироваться</button>
+  <button onclick="login()">Войти</button>
 
-<p class="note" id="registerMessage"></p>
-    </div>
+  <button class="secondary" onclick="register()">
+    Зарегистрироваться
+  </button>
+
+  <p class="note" id="loginMessage"></p>
+  <p class="note" id="registerMessage"></p>
+</div>
   </div>
 </div>
     <p class="note" id="loginMessage"></p>
