@@ -284,14 +284,15 @@ supabaseClient
     type="password"
     placeholder="Пароль"
   >
-
+<div id="registrationCodeBlock" style="display: none;">
   <input
     id="registerCode"
     type="text"
     inputmode="numeric"
     maxlength="6"
-    placeholder="Код приглашения (для регистрации)"
+    placeholder="Шестизначный код приглашения"
   >
+</div>
 
   <button onclick="login()">Войти</button>
 
@@ -1726,51 +1727,82 @@ async function login() {
 
     message.textContent = "Вход выполнен успешно!";
 }
+
 async function register() {
     const email = document.getElementById("loginEmail").value.trim();
     const password = document.getElementById("loginPassword").value;
-    const code = document.getElementById("registerCode").value.trim();
+    const codeBlock = document.getElementById("registrationCodeBlock");
+    const codeInput = document.getElementById("registerCode");
     const message = document.getElementById("registerMessage");
+    const registerButton = document.querySelector('button[onclick="register()"]');
 
-    message.textContent = "Выполняется регистрация...";
+    // Первый клик — показать поле кода
+    if (codeBlock.style.display === "none") {
+        if (!email || !password) {
+            message.textContent = "Сначала заполни почту и пароль.";
+            return;
+        }
+
+        codeBlock.style.display = "block";
+        registerButton.textContent = "Подтвердить регистрацию";
+        message.textContent = "Введи шестизначный код приглашения.";
+        return;
+    }
+
+    const code = codeInput.value.trim();
 
     if (!email || !password || !code) {
         message.textContent = "Заполни почту, пароль и код приглашения.";
         return;
     }
 
-    const { data, error } = await supabaseClient.functions.invoke(
-        "register-with-invite",
-        {
-            body: { email, password, code }
+    if (!/^\d{6}$/.test(code)) {
+        message.textContent = "Код должен состоять из 6 цифр.";
+        return;
+    }
+
+    message.textContent = "Выполняется регистрация...";
+    registerButton.disabled = true;
+
+    try {
+        const { data, error } = await supabaseClient.functions.invoke(
+            "register-with-invite",
+            {
+                body: { email, password, code }
+            }
+        );
+
+        if (error || data?.error) {
+            message.textContent =
+                "Ошибка регистрации: " + (data?.error || error.message);
+            return;
         }
-    );
 
-    if (error || data?.error) {
-        message.textContent =
-            "Ошибка регистрации: " + (data?.error || error.message);
-        return;
+        const { error: loginError } =
+            await supabaseClient.auth.signInWithPassword({
+                email,
+                password
+            });
+
+        if (loginError) {
+            message.textContent =
+                "Регистрация завершена. Теперь нажми «Войти».";
+            return;
+        }
+
+        document.getElementById("loginCard").style.display = "none";
+        document.getElementById("appContent").style.display = "block";
+
+        await restoreSession();
+
+        message.textContent = "Регистрация и вход выполнены успешно!";
+    } catch (error) {
+        message.textContent = "Ошибка: " + error.message;
+    } finally {
+        registerButton.disabled = false;
     }
-
-    const { error: loginError } =
-        await supabaseClient.auth.signInWithPassword({
-            email,
-            password
-        });
-
-    if (loginError) {
-        message.textContent =
-            "Регистрация завершена. Теперь нажми «Войти».";
-        return;
-    }
-
-    document.getElementById("loginCard").style.display = "none";
-    document.getElementById("appContent").style.display = "block";
-
-    await restoreSession();
-
-    message.textContent = "Регистрация и вход выполнены успешно!";
 }
+
 function openRegistrationModal() {
   document.getElementById("registrationModal").style.display = "flex";
 }
