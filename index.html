@@ -205,6 +205,50 @@ select option {
   border-color: rgba(74, 222, 128, 0.4);
   box-shadow: 0 0 12px rgba(34, 197, 94, 0.2);
 }
+/* Окно приглашения */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 20px;
+}
+
+.modal-box {
+  width: 100%;
+  max-width: 420px;
+  padding: 28px;
+  background: #111827;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+.modal-box h2 {
+  text-align: center;
+  margin-top: 0;
+  margin-bottom: 24px;
+}
+
+.modal-box input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 14px;
+}
+
+.modal-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.modal-buttons button {
+  width: 100%;
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -231,6 +275,35 @@ supabaseClient
     <input id="loginEmail" type="email" placeholder="Электронная почта">
     <input id="loginPassword" type="password" placeholder="Пароль">
     <button onclick="login()">Войти</button>
+    <hr>
+<button class="secondary" onclick="openRegistrationModal()">
+  Вступить в семью
+</button>
+
+<div id="registrationModal" class="modal-overlay" style="display: none;">
+  <div class="modal-box">
+    <h2>Вступление в семью</h2>
+
+    <input id="registerEmail" type="email" placeholder="Электронная почта">
+
+    <input id="registerPassword" type="password" placeholder="Пароль">
+
+    <input
+      id="registerCode"
+      type="text"
+      inputmode="numeric"
+      maxlength="6"
+      placeholder="Код приглашения"
+    >
+
+    <p class="note" id="registerMessage"></p>
+
+    <div class="modal-buttons">
+      <button onclick="register()">Зарегистрироваться</button>
+      <button class="secondary" onclick="closeRegistrationModal()">Отмена</button>
+    </div>
+  </div>
+</div>
     <p class="note" id="loginMessage"></p>
 </div>
 <div id="appContent" style="display: none;">
@@ -242,6 +315,18 @@ supabaseClient
   <h3>Зарегистрированные пользователи</h3>
 <div id="adminUsers">
   Загрузка пользователей...
+</div>
+
+<div class="card" id="invitationAdminCard" style="display: none;">
+  <h3>Код приглашения</h3>
+  <p class="note">Один активный код. Срок действия — 3 минуты.</p>
+
+  <h2 id="invitationCode">Код ещё не создан</h2>
+  <p id="invitationTimer" class="note">Ожидание генерации</p>
+
+  <button onclick="generateInvitationCode()">
+    Создать новый код
+  </button>
 </div>
 </div>
 <p class="note">Панель управления аккаунтами и точками набора</p>
@@ -400,12 +485,37 @@ function changeBotPoint(value) {
   log("Назначенная точка бота изменена");
   logBot("Назначена точка: " + pointName);
 }
-function logBot(message) {
-  botLogs.unshift(new Date().toLocaleString("ru-RU") + " — " + message);
+
+async function logBot(message) {
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    console.error("Не удалось определить пользователя для журнала бота");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("bot_logs")
+    .insert({
+      user_id: userData.user.id,
+      message: message
+    });
+
+  if (error) {
+    console.error("Ошибка записи журнала бота:", error.message);
+    return;
+  }
+
+  botLogs.unshift(
+    new Date().toLocaleString("ru-RU") + " — " + message
+  );
+
   botLogs = botLogs.slice(0, 100);
   save();
   renderBotLogs();
 }
+
 async function startBot() {
   if (botRunning) {
     await showModal("Внимание", "Бот уже запущен!");
@@ -457,15 +567,27 @@ status.className = "bot-status offline";
   log("Бот остановлен");
   logBot("Бот остановлен");
 }
+
 async function toggleAccountStatus(index) {
   const account = accounts[index];
   const newStatus = account.online ? "Оффлайн" : "Онлайн";
+  const now = new Date().toISOString();
+
+  const updateData = {
+    status: newStatus
+  };
+
+  if (newStatus === "Онлайн") {
+    updateData.last_login = now;
+  } else {
+    updateData.last_logout = now;
+  }
 
   const { data, error } = await supabaseClient
     .from("game_accounts")
-    .update({ status: newStatus })
+    .update(updateData)
     .eq("id", account.id)
-    .select("id, status")
+    .select("id, status, last_login, last_logout")
     .single();
 
   if (error) {
@@ -474,10 +596,162 @@ async function toggleAccountStatus(index) {
   }
 
   account.online = data.status === "Онлайн";
+  account.lastLogin = data.last_login;
+  account.lastLogout = data.last_logout;
 
   save();
   log("Статус аккаунта " + account.nickname + ": " + data.status);
   renderAccounts();
+}
+
+async function adminToggleAccountStatus(accountId) {
+ if (
+  currentUserRole !== "admin" &&
+  currentUserRole !== "admin_helper"
+) {
+    await showModal("Доступ запрещён", "Только администратор может управлять чужими аккаунтами.");
+    return;
+  }
+
+  const { data: account, error: loadError } = await supabaseClient
+    .from("game_accounts")
+    .select("id, nickname, status")
+    .eq("id", accountId)
+    .single();
+
+  if (loadError) {
+    await showModal("Ошибка загрузки аккаунта", loadError.message);
+    return;
+  }
+
+  const newStatus = account.status === "Онлайн"
+    ? "Оффлайн"
+    : "Онлайн";
+
+  const now = new Date().toISOString();
+
+  const updateData = { status: newStatus };
+
+  if (newStatus === "Онлайн") {
+    updateData.last_login = now;
+  } else {
+    updateData.last_logout = now;
+  }
+
+  const { error } = await supabaseClient
+    .from("game_accounts")
+    .update(updateData)
+    .eq("id", accountId);
+
+  if (error) {
+    await showModal("Ошибка изменения статуса", error.message);
+    return;
+  }
+
+  await log("Администратор изменил статус аккаунта " +
+    account.nickname + ": " + newStatus);
+
+  await loadUsersFromSupabase();
+}
+async function adminDeleteAccount(accountId) {
+  if (
+  currentUserRole !== "admin" &&
+  currentUserRole !== "admin_helper"
+) {
+    await showModal("Доступ запрещён", "Удалять аккаунты может только администратор.");
+    return;
+  }
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    await showModal("Ошибка", "Не удалось определить администратора.");
+    return;
+  }
+
+  const { data: account, error: loadError } = await supabaseClient
+    .from("game_accounts")
+    .select("id, nickname, user_id")
+    .eq("id", accountId)
+    .single();
+
+  if (loadError) {
+    await showModal("Ошибка загрузки аккаунта", loadError.message);
+    return;
+  }
+
+  if (!account.user_id || account.user_id === userData.user.id) {
+    await showModal(
+      "Удаление запрещено",
+      "Нельзя удалить собственный аккаунт или аккаунт без установленного владельца."
+    );
+    return;
+  }
+
+  const { data: owner, error: ownerError } = await supabaseClient
+    .from("profiles")
+    .select("role")
+    .eq("id", account.user_id)
+    .single();
+
+  if (ownerError) {
+    await showModal("Ошибка проверки владельца", ownerError.message);
+    return;
+  }
+
+  if (owner.role === "admin") {
+    await showModal(
+      "Удаление запрещено",
+      "Нельзя удалять игровые аккаунты других администраторов."
+    );
+    return;
+  }
+
+  const confirmed = await showModal(
+    "Удаление аккаунта",
+    "Удалить игровой аккаунт " + account.nickname + "?",
+    "confirm"
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabaseClient
+    .from("game_accounts")
+    .delete()
+    .eq("id", accountId);
+
+  if (error) {
+    await showModal("Ошибка удаления", error.message);
+    return;
+  }
+
+  await log("Администратор удалил аккаунт " + account.nickname);
+  await loadUsersFromSupabase();
+}
+async function adminAssignPoint(accountId, pointId) {
+  if (
+  currentUserRole !== "admin" &&
+  currentUserRole !== "admin_helper"
+) {
+    await showModal("Доступ запрещён", "Только администратор может назначать точки.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("game_accounts")
+    .update({
+      point_id: pointId ? Number(pointId) : null
+    })
+    .eq("id", accountId);
+
+  if (error) {
+    await showModal("Ошибка назначения точки", error.message);
+    return;
+  }
+
+  await log("Администратор изменил точку сбора аккаунта ID " + accountId);
+  await loadUsersFromSupabase();
 }
 
 
@@ -873,6 +1147,7 @@ function renderBotPoints() {
     `).join("")}
   `;
 }
+
 function renderAssignments() {
   const container = document.getElementById("assignments");
 
@@ -882,14 +1157,11 @@ function renderAssignments() {
   }
 
   container.innerHTML = accounts.map((account, index) => {
-    const serverPoints = points.filter(point =>
-      String(point.server || "").toLowerCase() ===
-      String(account.server || "").toLowerCase()
-    );
+    const availablePoints = points;
 
     const selectedPoint = String(account.pointId || "");
 
-    const hasSelectedPoint = serverPoints.some(point =>
+    const hasSelectedPoint = availablePoints.some(point =>
       String(point.id) === selectedPoint
     );
 
@@ -901,7 +1173,7 @@ function renderAssignments() {
         <select onchange="assignPoint(${index}, this.value)">
           <option value="">Не назначена</option>
 
-          ${serverPoints.map(point => `
+          ${availablePoints.map(point => `
             <option value="${safe(point.id)}"
               ${String(point.id) === selectedPoint && hasSelectedPoint ? "selected" : ""}>
               ${safe(point.name)}
@@ -909,13 +1181,14 @@ function renderAssignments() {
           `).join("")}
         </select>
 
-        ${serverPoints.length === 0
-          ? '<p class="note">Нет точек для этого сервера.</p>'
+        ${availablePoints.length === 0
+          ? '<p class="note">Нет доступных точек набора.</p>'
           : ''}
       </div>
     `;
   }).join("");
 }
+
 function showModal(title, message, type = "info") {
   return new Promise((resolve) => {
     const modal = document.getElementById("customModal");
@@ -989,6 +1262,210 @@ async function loadLogsFromSupabase() {
   save();
   renderLogs();
 }
+
+async function loadBotLogsFromSupabase() {
+  const { data, error } = await supabaseClient
+    .from("bot_logs")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) {
+    console.error("Ошибка загрузки журнала бота:", error.message);
+    return;
+  }
+
+  botLogs = data.map(item => {
+    const date = new Date(item.created_at).toLocaleString("ru-RU");
+    return date + " — " + item.message;
+  });
+
+  save();
+  renderBotLogs();
+}
+
+
+
+async function adminChangeUserRole(userId, newRole) {
+  if (currentUserRole !== "admin") {
+    await showModal("Доступ запрещён", "Только главный администратор может назначать роли.");
+    return;
+  }
+
+  const allowedRoles = ["player", "admin_helper"];
+
+  if (!allowedRoles.includes(newRole)) {
+    await showModal("Ошибка", "Выбрана неизвестная роль.");
+    return;
+  }
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    await showModal("Ошибка", "Не удалось определить текущего пользователя.");
+    return;
+  }
+
+  if (userId === userData.user.id) {
+    await showModal("Запрещено", "Нельзя менять собственную роль через эту панель.");
+    await loadUsersFromSupabase();
+    return;
+  }
+
+  const confirmed = await showModal(
+    "Изменение роли",
+    "Назначить пользователю роль: " + newRole + "?",
+    "confirm"
+  );
+
+  if (!confirmed) {
+    await loadUsersFromSupabase();
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("profiles")
+    .update({ role: newRole })
+    .eq("id", userId);
+
+  if (error) {
+    await showModal("Ошибка изменения роли", error.message);
+    await loadUsersFromSupabase();
+    return;
+  }
+
+  await showModal("Успех", "Роль пользователя успешно изменена.");
+  await loadUsersFromSupabase();
+}
+
+async function loadUsersFromSupabase() {
+  if (
+    currentUserRole !== "admin" &&
+    currentUserRole !== "admin_helper"
+  ) return;
+
+  const container = document.getElementById("adminUsers");
+
+  const { data: users, error: usersError } = await supabaseClient
+    .from("profiles")
+    .select("id, role, created_at")
+    .order("created_at", { ascending: false });
+
+  if (usersError) {
+    container.textContent = "Ошибка загрузки пользователей: " + usersError.message;
+    return;
+  }
+
+  if (!users || users.length === 0) {
+    container.textContent = "Пользователей пока нет.";
+    return;
+  }
+
+  const { data: gameAccounts, error: accountsError } =
+    await supabaseClient
+      .from("game_accounts")
+      .select("id, user_id, nickname, server, status, last_login, last_logout, point_id");
+
+  if (accountsError) {
+    container.textContent = "Ошибка загрузки игровых аккаунтов: " + accountsError.message;
+    return;
+  }
+
+  const formatDate = value =>
+    value ? new Date(value).toLocaleString("ru-RU") : "Нет данных";
+
+  const openedUserId =
+    container.querySelector("details[open]")?.dataset.userId;
+
+  container.innerHTML = users.map(user => {
+    const userAccounts = (gameAccounts || []).filter(
+      account => account.user_id === user.id
+    );
+
+    const roleHTML = currentUserRole === "admin"
+      ? `
+        <p>Роль пользователя:</p>
+        <select
+          class="secondary"
+          onchange="adminChangeUserRole('${user.id}', this.value)"
+        >
+          <option value="player" ${user.role === "player" ? "selected" : ""}>
+            Игрок
+          </option>
+          <option value="admin_helper" ${user.role === "admin_helper" ? "selected" : ""}>
+            Помощник
+          </option>
+          
+        </select>
+      `
+      : `<p>Роль: ${safe(user.role)}</p>`;
+
+    const accountsHTML = userAccounts.length
+      ? userAccounts.map(account => `
+          <div class="item">
+            <strong>${safe(account.nickname)}</strong>
+            <p>Сервер: ${safe(account.server || "Не указан")}</p>
+            <p>Точка набора:</p>
+
+            <select
+              onchange="adminAssignPoint(${account.id}, this.value)"
+              class="secondary"
+            >
+              <option value="">Не назначена</option>
+              ${points.map(point => `
+                <option
+                  value="${point.id}"
+                  ${String(account.point_id || "") === String(point.id) ? "selected" : ""}
+                >
+                  ${safe(point.name)}
+                </option>
+              `).join("")}
+            </select>
+
+            <p style="color:${account.status === "Онлайн" ? "#22c55e" : "#ef4444"}">
+              ● ${safe(account.status || "Оффлайн")}
+            </p>
+
+            <p>Последний вход: ${formatDate(account.last_login)}</p>
+            <p>Последний выход: ${formatDate(account.last_logout)}</p>
+
+            <button class="secondary"
+              onclick="adminToggleAccountStatus(${account.id})">
+              Изменить статус
+            </button>
+
+            <button class="secondary"
+              onclick="adminDeleteAccount(${account.id})">
+              Удалить аккаунт
+            </button>
+          </div>
+        `).join("")
+      : "<p>Игровых аккаунтов пока нет.</p>";
+
+    return `
+      <details class="item"
+        data-user-id="${user.id}"
+        ${openedUserId === user.id ? "open" : ""}>
+
+        <summary>
+          ${safe(user.role)} — ${userAccounts.length} аккаунтов
+        </summary>
+
+        <p>ID: ${safe(user.id)}</p>
+        <p>Дата регистрации: ${formatDate(user.created_at)}</p>
+
+        ${roleHTML}
+
+        <h4>Игровые аккаунты:</h4>
+        ${accountsHTML}
+      </details>
+    `;
+  }).join("");
+}
+
+
+
 function renderLogs() {
   document.getElementById("logs").innerHTML =
     logs.length ? logs.map(l =>
@@ -1080,6 +1557,10 @@ if (profileError) {
 
 currentUserRole = profile.role;
 document.getElementById("adminPanel").style.display =
+  (currentUserRole === "admin" || currentUserRole === "admin_helper")
+  ? "block"
+  : "none";
+  document.getElementById("invitationAdminCard").style.display =
   currentUserRole === "admin" ? "block" : "none";
 console.log("Роль пользователя:", profile.role);
   document.getElementById("loginCard").style.display = "none";
@@ -1097,12 +1578,18 @@ console.log("Роль пользователя:", profile.role);
     return;
   }
 
-  accounts = cloudAccounts.map(account => ({
+accounts = cloudAccounts
+  .filter(account =>
+    account.user_id === data.session.user.id
+  )
+  .map(account => ({
     id: account.id,
     nickname: account.nickname,
     server: account.server,
     pointId: account.point_id ? String(account.point_id) : "",
-    online: account.status === "Онлайн"
+    online: account.status === "Онлайн",
+    lastLogin: account.last_login,
+    lastLogout: account.last_logout
   }));
 
   save();
@@ -1113,9 +1600,84 @@ console.log("Роль пользователя:", profile.role);
   await loadPointsFromSupabase();
 
   // Загружаем журнал из Supabase
-  await loadLogsFromSupabase();
+await loadLogsFromSupabase();
+
+// Загружаем пользователей для администратора
+if (
+  currentUserRole === "admin" ||
+  currentUserRole === "admin_helper"
+) {
+  await loadUsersFromSupabase();
 }
 
+// Загружаем личный журнал бота для всех пользователей
+await loadBotLogsFromSupabase();
+
+// Восстанавливаем прежнее положение страницы
+const savedScrollY = sessionStorage.getItem("brfmScrollY");
+
+if (savedScrollY !== null) {
+  window.scrollTo(0, Number(savedScrollY));
+  sessionStorage.removeItem("brfmScrollY");
+}
+}
+let invitationTimerInterval = null;
+
+function startInvitationTimer(expiresAt) {
+  if (invitationTimerInterval) {
+    clearInterval(invitationTimerInterval);
+  }
+
+  const timerElement = document.getElementById("invitationTimer");
+
+  function updateTimer() {
+    const remaining = Math.max(
+      0,
+      Math.ceil((new Date(expiresAt).getTime() - Date.now()) / 1000)
+    );
+
+    const minutes = Math.floor(remaining / 60);
+    const seconds = remaining % 60;
+
+    timerElement.textContent =
+      `Код действует ещё ${minutes}:${String(seconds).padStart(2, "0")}`;
+
+    if (remaining <= 0) {
+      clearInterval(invitationTimerInterval);
+      invitationTimerInterval = null;
+
+      document.getElementById("invitationCode").textContent =
+        "Код истёк";
+
+      timerElement.textContent = "Создай новый код";
+    }
+  }
+
+  updateTimer();
+  invitationTimerInterval = setInterval(updateTimer, 1000);
+}
+async function generateInvitationCode() {
+  if (currentUserRole !== "admin") {
+    await showModal("Доступ запрещён", "Только главный администратор может создавать коды.");
+    return;
+  }
+
+  const { data, error } = await supabaseClient.rpc(
+    "generate_invitation_code_details"
+  );
+
+  if (error) {
+    await showModal("Ошибка генерации кода", error.message);
+    return;
+  }
+
+  document.getElementById("invitationCode").textContent = data.code;
+
+  startInvitationTimer(data.expires_at);
+}
+window.addEventListener("beforeunload", () => {
+  sessionStorage.setItem("brfmScrollY", String(window.scrollY));
+});
 restoreSession();
 
 async function logout() {
@@ -1163,6 +1725,53 @@ async function login() {
     await restoreSession();
 
     message.textContent = "Вход выполнен успешно!";
+}
+async function register() {
+    const email = document.getElementById("registerEmail").value.trim();
+    const password = document.getElementById("registerPassword").value;
+    const code = document.getElementById("registerCode").value.trim();
+    const message = document.getElementById("registerMessage");
+
+    message.textContent = "Выполняется регистрация...";
+
+    const { data, error } = await supabaseClient.functions.invoke(
+        "register-with-invite",
+        {
+            body: { email, password, code }
+        }
+    );
+
+    if (error || data?.error) {
+        message.textContent =
+            "Ошибка регистрации: " + (data?.error || error.message);
+        return;
+    }
+
+    const { error: loginError } =
+        await supabaseClient.auth.signInWithPassword({
+            email,
+            password
+        });
+
+    if (loginError) {
+        message.textContent =
+            "Регистрация завершена. Теперь войди через форму входа.";
+        return;
+    }
+
+    document.getElementById("loginCard").style.display = "none";
+    document.getElementById("appContent").style.display = "block";
+
+    await restoreSession();
+
+    message.textContent = "Регистрация и вход выполнены успешно!";
+}
+function openRegistrationModal() {
+  document.getElementById("registrationModal").style.display = "flex";
+}
+
+function closeRegistrationModal() {
+  document.getElementById("registrationModal").style.display = "none";
 }
 </script>
 </div>
