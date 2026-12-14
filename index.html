@@ -1727,12 +1727,17 @@ async function login() {
     message.textContent = "Вход выполнен успешно!";
 }
 async function register() {
-    const email = document.getElementById("registerEmail").value.trim();
-    const password = document.getElementById("registerPassword").value;
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
     const code = document.getElementById("registerCode").value.trim();
     const message = document.getElementById("registerMessage");
 
     message.textContent = "Выполняется регистрация...";
+
+    if (!email || !password || !code) {
+        message.textContent = "Заполни почту, пароль и код приглашения.";
+        return;
+    }
 
     const { data, error } = await supabaseClient.functions.invoke(
         "register-with-invite",
@@ -1755,7 +1760,7 @@ async function register() {
 
     if (loginError) {
         message.textContent =
-            "Регистрация завершена. Теперь войди через форму входа.";
+            "Регистрация завершена. Теперь нажми «Войти».";
         return;
     }
 
