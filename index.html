@@ -277,30 +277,23 @@ supabaseClient
     <button onclick="login()">Войти</button>
     <hr>
 <button class="secondary" onclick="openRegistrationModal()">
-  Вступить в семью
-</button>
+<h3>Регистрация</h3>
 
-<div id="registrationModal" class="modal-overlay" style="display: none;">
-  <div class="modal-box">
-    <h2>Вступление в семью</h2>
+<input id="registerEmail" type="email" placeholder="Электронная почта">
 
-    <input id="registerEmail" type="email" placeholder="Электронная почта">
+<input id="registerPassword" type="password" placeholder="Пароль">
 
-    <input id="registerPassword" type="password" placeholder="Пароль">
+<input
+  id="registerCode"
+  type="text"
+  inputmode="numeric"
+  maxlength="6"
+  placeholder="Шестизначный код приглашения"
+>
 
-    <input
-      id="registerCode"
-      type="text"
-      inputmode="numeric"
-      maxlength="6"
-      placeholder="Код приглашения"
-    >
+<button onclick="register()">Зарегистрироваться</button>
 
-    <p class="note" id="registerMessage"></p>
-
-    <div class="modal-buttons">
-      <button onclick="register()">Зарегистрироваться</button>
-      <button class="secondary" onclick="closeRegistrationModal()">Отмена</button>
+<p class="note" id="registerMessage"></p>
     </div>
   </div>
 </div>
