@@ -236,6 +236,14 @@ supabaseClient
 <div id="appContent" style="display: none;">
 <h1>BR Family Manager</h1>
 <button class="secondary" onclick="logout()">Выйти из аккаунта</button>
+<div class="card" id="adminPanel" style="display: none;">
+  <h2>Панель администратора</h2>
+  <p>Управление пользователями и настройками BR Family Manager.</p>
+  <h3>Зарегистрированные пользователи</h3>
+<div id="adminUsers">
+  Загрузка пользователей...
+</div>
+</div>
 <p class="note">Панель управления аккаунтами и точками набора</p>
 
 <div class="card">
@@ -319,6 +327,7 @@ let logs = JSON.parse(localStorage.getItem("br_logs") || "[]");
 let botLogs = JSON.parse(localStorage.getItem("br_botLogs") || "[]");
 let botPoint = localStorage.getItem("br_botPoint") || "";
 let botRunning = localStorage.getItem("br_botRunning") === "true";
+let currentUserRole = "player";
 points.forEach(p => {
   if (!p.id) p.id = crypto.randomUUID();
 });
@@ -354,15 +363,25 @@ window.addEventListener("DOMContentLoaded", function() {
 });
 
 async function log(message) {
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    console.error("Не удалось определить пользователя для журнала");
+    return;
+  }
+
   const { error } = await supabaseClient
     .from("activity_logs")
     .insert({
       action: message,
-      details: message
+      details: message,
+      user_id: userData.user.id
     });
 
   if (error) {
     console.error("Ошибка записи журнала в Supabase:", error.message);
+    return;
   }
 
   logs.unshift(new Date().toLocaleString("ru-RU") + " — " + message);
@@ -510,13 +529,20 @@ async function addAccount() {
     await showModal("Не все данные заполнены", "Заполни ник и сервер.");
     return;
   }
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
 
+  if (userError || !userData.user) {
+    await showModal("Ошибка", "Не удалось определить пользователя.");
+    return;
+  }
   const { data, error } = await supabaseClient
     .from("game_accounts")
-    .insert({
+      .insert({
       nickname: nickname,
       server: server,
-      status: "Оффлайн"
+      status: "Оффлайн",
+      user_id: userData.user.id
     })
     .select()
     .single();
@@ -943,6 +969,26 @@ async function clearLogs() {
 
   await showModal("Готово", "Журнал успешно очищен!");
 }
+async function loadLogsFromSupabase() {
+  const { data, error } = await supabaseClient
+    .from("activity_logs")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) {
+    console.error("Ошибка загрузки журнала:", error.message);
+    return;
+  }
+
+  logs = data.map(item => {
+    const date = new Date(item.created_at).toLocaleString("ru-RU");
+    return date + " — " + item.action;
+  });
+
+  save();
+  renderLogs();
+}
 function renderLogs() {
   document.getElementById("logs").innerHTML =
     logs.length ? logs.map(l =>
@@ -1021,7 +1067,21 @@ async function restoreSession() {
   if (!data.session) {
     return;
   }
+const { data: profile, error: profileError } = await supabaseClient
+  .from("profiles")
+  .select("role")
+  .eq("id", data.session.user.id)
+  .single();
 
+if (profileError) {
+  await showModal("Ошибка загрузки профиля", profileError.message);
+  return;
+}
+
+currentUserRole = profile.role;
+document.getElementById("adminPanel").style.display =
+  currentUserRole === "admin" ? "block" : "none";
+console.log("Роль пользователя:", profile.role);
   document.getElementById("loginCard").style.display = "none";
   document.getElementById("appContent").style.display = "block";
 
@@ -1051,7 +1111,12 @@ async function restoreSession() {
 
   // Загружаем точки из Supabase
   await loadPointsFromSupabase();
+
+  // Загружаем журнал из Supabase
+  await loadLogsFromSupabase();
 }
+
+restoreSession();
 
 async function logout() {
     const confirmed = await showModal(
@@ -1092,9 +1157,12 @@ async function login() {
         return;
     }
 
-    message.textContent = "Вход выполнен успешно!";
     document.getElementById("loginCard").style.display = "none";
-document.getElementById("appContent").style.display = "block";
+    document.getElementById("appContent").style.display = "block";
+
+    await restoreSession();
+
+    message.textContent = "Вход выполнен успешно!";
 }
 </script>
 </div>
