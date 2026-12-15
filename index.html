@@ -1683,7 +1683,11 @@ async function loadPointsFromSupabase() {
   renderAssignments();
 }
 
+
 async function restoreSession() {
+  const loginCard = document.getElementById("loginCard");
+  const appContent = document.getElementById("appContent");
+
   const { data, error } = await supabaseClient.auth.getSession();
 
   if (error) {
@@ -1691,7 +1695,10 @@ async function restoreSession() {
     return;
   }
 
+  // Если пользователь не вошёл — показываем только окно входа
   if (!data.session) {
+    if (appContent) appContent.style.display = "none";
+    if (loginCard) loginCard.style.display = "block";
     return;
   }
 
@@ -1722,15 +1729,9 @@ async function restoreSession() {
       currentUserRole === "admin" ? "block" : "none";
   }
 
-  console.log("Роль пользователя:", profile.role);
-
-  const loginCard = document.getElementById("loginCard");
   if (loginCard) loginCard.style.display = "none";
-
-  const appContent = document.getElementById("appContent");
   if (appContent) appContent.style.display = "block";
 
-  // Загружаем аккаунты из Supabase
   const { data: cloudAccounts, error: accountsError } =
     await supabaseClient
       .from("game_accounts")
@@ -1777,6 +1778,7 @@ async function restoreSession() {
     sessionStorage.removeItem("brfmScrollY");
   }
 }
+
 
 let invitationTimerInterval = null;
 
