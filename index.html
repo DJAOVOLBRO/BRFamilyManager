@@ -1763,6 +1763,7 @@ async function adminToggleUserBan(userId, isBanned) {
   );
 }
 
+
 async function loadUsersFromSupabase() {
   if (
     currentUserRole !== "admin" &&
@@ -1784,6 +1785,33 @@ async function loadUsersFromSupabase() {
   if (!users || users.length === 0) {
     container.textContent = "Пользователей пока нет.";
     return;
+  }
+
+  // Загружаем email пользователей через защищённую Edge Function
+  const emailMap = {};
+
+  for (let i = 0; i < users.length; i += 200) {
+    const batch = users.slice(i, i + 200);
+
+    const { data: emailData, error: emailError } =
+      await supabaseClient.functions.invoke("admin-get-user-emails", {
+        body: {
+          userIds: batch.map(user => user.id)
+        }
+      });
+
+    if (emailError || !emailData?.success) {
+      console.error("Ошибка загрузки email:", emailError || emailData);
+      await showModal(
+        "Ошибка загрузки email",
+        emailData?.error || emailError?.message || "Не удалось получить email пользователей."
+      );
+      return;
+    }
+
+    (emailData.users || []).forEach(item => {
+      emailMap[item.id] = item.email;
+    });
   }
 
   const { data: gameAccounts, error: accountsError } =
@@ -1918,46 +1946,44 @@ async function loadUsersFromSupabase() {
         data-user-id="${user.id}"
         ${openedUserId === user.id ? "open" : ""}>
 
-        
-<summary style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-  <span>
-    ${safe(user.role)} — ${userAccounts.length} аккаунтов
-    <br>
-    <small style="color:${user.is_banned ? "#ef4444" : "#22c55e"}">
-      ${user.is_banned ? "Заблокирован" : "Активен"}
-    </small>
-  </span>
-</summary>
+        <summary style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <span>
+            ${safe(user.role)} — ${userAccounts.length} аккаунтов
+            <br>
+            <small style="color:${user.is_banned ? "#ef4444" : "#22c55e"}">
+              ${user.is_banned ? "Заблокирован" : "Активен"}
+            </small>
+          </span>
+        </summary>
 
-<details class="item" style="margin-top:10px;">
-  <summary>⚙️ Действия с пользователем</summary>
+        <details class="item" style="margin-top:10px;">
+          <summary>⚙️ Действия с пользователем</summary>
 
-  <p>ID: ${safe(user.id)}</p>
-  <p>Дата регистрации: ${formatDate(user.created_at)}</p>
+          <p>ID: ${safe(user.id)}</p>
+          <p>Email: <strong>${safe(emailMap[user.id] || "Не указан")}</strong></p>
+          <p>Дата регистрации: ${formatDate(user.created_at)}</p>
 
-  <details class="item">
-    <summary>Настройки пользователя</summary>
-    ${roleHTML}
-    ${banHTML}
-  </details>
+          <details class="item">
+            <summary>Настройки пользователя</summary>
+            ${roleHTML}
+            ${banHTML}
+          </details>
 
-  <details class="item">
-    <summary>Игровые аккаунты (${userAccounts.length})</summary>
-    ${accountsHTML}
-  </details>
+          <details class="item">
+            <summary>Игровые аккаунты (${userAccounts.length})</summary>
+            ${accountsHTML}
+          </details>
 
-  <details class="item">
-    <summary>Точки набора (${userPoints.length})</summary>
-    ${pointsHTML}
+          <details class="item">
+            <summary>Точки набора (${userPoints.length})</summary>
+            ${pointsHTML}
 
-    <button class="secondary"
-      onclick="adminOpenPointModal('${user.id}')">
-      + Создать точку для пользователя
-    </button>
-  </details>
-</details>
-</details>
-
+            <button class="secondary"
+              onclick="adminOpenPointModal('${user.id}')">
+              + Создать точку для пользователя
+            </button>
+          </details>
+        </details>
       </details>
     `;
   }).join("");
