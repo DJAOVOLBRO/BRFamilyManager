@@ -2916,6 +2916,12 @@ async function restoreSession() {
   const loginCard = document.getElementById("loginCard");
   const appContent = document.getElementById("appContent");
 
+  const adminPanel = document.getElementById("adminPanel");
+  const invitationAdminCard = document.getElementById("invitationAdminCard");
+
+  if (adminPanel) adminPanel.style.display = "none";
+  if (invitationAdminCard) invitationAdminCard.style.display = "none";
+
   const { data, error } = await supabaseClient.auth.getSession();
 
   if (error) {
@@ -2973,7 +2979,7 @@ if (presenceInterval) {
 presenceInterval = setInterval(() => {
   updateUserPresence();
 }, 30000);
-  const adminPanel = document.getElementById("adminPanel");
+  
   if (adminPanel) {
     adminPanel.style.display =
       (currentUserRole === "admin" || currentUserRole === "admin_helper")
@@ -2981,7 +2987,7 @@ presenceInterval = setInterval(() => {
         : "none";
   }
 
-  const invitationAdminCard = document.getElementById("invitationAdminCard");
+  
   if (invitationAdminCard) {
     invitationAdminCard.style.display =
       currentUserRole === "admin" ? "block" : "none";
