@@ -282,11 +282,20 @@ supabaseClient
       placeholder="Электронная почта"
     >
 
-    <input
-      id="loginPassword"
-      type="password"
-      placeholder="Пароль"
-    >
+  <div style="display: flex; gap: 8px; align-items: center;">
+  <input
+    id="loginPassword"
+    type="password"
+    placeholder="Пароль"
+    style="flex: 1; min-width: 0;"
+  >
+  <button
+    type="button"
+    class="secondary"
+    style="width: auto; margin: 0;"
+    onclick="togglePassword('loginPassword', this)"
+  >👁</button>
+</div>>
 
     <button onclick="login()">Войти</button>
 
@@ -309,10 +318,20 @@ supabaseClient
       placeholder="Электронная почта"
     >
 
-    <input
-      id="registerPassword"
-      type="password"
-      placeholder="Пароль"
+   <div style="display: flex; gap: 8px; align-items: center;">
+  <input
+    id="registerPassword"
+    type="password"
+    placeholder="Пароль"
+    style="flex: 1; min-width: 0;"
+  >
+  <button
+    type="button"
+    class="secondary"
+    style="width: auto; margin: 0;"
+    onclick="togglePassword('registerPassword', this)"
+  >👁</button>
+</div>
     >
 
     <input
@@ -368,8 +387,9 @@ supabaseClient
 <h3>Добавить аккаунт</h3>
 <input id="nickname" placeholder="Игровой ник">
 <input id="server" placeholder="Название сервера">
+<input id="gamePassword" type="password" placeholder="Пароль игрового аккаунта">
 <button onclick="addAccount()">Добавить аккаунт</button>
-<p class="note">Статус пока демонстрационный.</p>
+<p class="note">Пароль будет храниться в зашифрованном виде.</p>
 </div>
 <div class="card">
   <h2>Управление ботом</h2>
@@ -829,11 +849,13 @@ async function addAccount() {
 
   const nickname = document.getElementById("nickname").value.trim();
   const server = document.getElementById("server").value.trim();
+  const password = document.getElementById("gamePassword").value;
 
-  if (!nickname || !server) {
-    await showModal("Не все данные заполнены", "Заполни ник и сервер.");
+  if (!nickname || !server || !password) {
+    await showModal("Не все данные заполнены", "Заполни ник, сервер и пароль.");
     return;
   }
+
   const { data: userData, error: userError } =
     await supabaseClient.auth.getUser();
 
@@ -841,9 +863,10 @@ async function addAccount() {
     await showModal("Ошибка", "Не удалось определить пользователя.");
     return;
   }
+
   const { data, error } = await supabaseClient
     .from("game_accounts")
-      .insert({
+    .insert({
       nickname: nickname,
       server: server,
       status: "Оффлайн",
@@ -857,6 +880,29 @@ async function addAccount() {
     return;
   }
 
+  const { data: passwordData, error: passwordError } =
+    await supabaseClient.functions.invoke("manage-game-password", {
+      body: {
+        action: "save",
+        accountId: data.id,
+        password: password
+      }
+    });
+
+  if (passwordError || passwordData?.error || !passwordData?.success) {
+    await supabaseClient
+      .from("game_accounts")
+      .delete()
+      .eq("id", data.id)
+      .eq("user_id", userData.user.id);
+
+    await showModal(
+      "Ошибка сохранения пароля",
+      passwordData?.error || passwordError?.message || "Не удалось зашифровать пароль."
+    );
+    return;
+  }
+
   accounts.push({
     id: data.id,
     nickname: data.nickname,
@@ -867,13 +913,18 @@ async function addAccount() {
 
   save();
   log("Добавлен аккаунт: " + nickname);
+
   renderAccounts();
   renderAssignments();
 
   document.getElementById("nickname").value = "";
   document.getElementById("server").value = "";
+  document.getElementById("gamePassword").value = "";
 
-  await showModal("Готово", "Аккаунт " + nickname + " сохранён в Supabase!");
+  await showModal(
+    "Готово",
+    "Аккаунт " + nickname + " и его зашифрованный пароль сохранены!"
+  );
 }
 
  async function addPoint() {
@@ -1136,20 +1187,83 @@ function renderAccounts() {
   document.getElementById("accounts").innerHTML =
     accounts.length ? accounts.map((a, i) => {
       let p = points.find(p => p.id === a.pointId);
+
       return `<div class="item">
         <b>${safe(a.nickname)}</b> — ${safe(a.server)}
+
         <span class="status" style="color:${a.online ? '#22c55e' : '#ef4444'}">
-  ● ${a.online ? "Онлайн" : "Оффлайн"}
-</span>
-<button class="secondary" onclick="toggleAccountStatus(${i})">
-  Изменить статус
-</button>
+          ● ${a.online ? "Онлайн" : "Оффлайн"}
+        </span>
+
+        <button class="secondary" onclick="toggleAccountStatus(${i})">
+          Изменить статус
+        </button>
+
         <p class="note">Точка: ${p ? safe(p.name) : "Не назначена"}</p>
-        <button class="secondary" onclick="deleteAccount(${i})">Удалить аккаунт</button>
+
+        <p>
+          Пароль:
+          <span id="game-password-${i}">••••••••</span>
+          <button class="secondary" onclick="toggleGamePassword(${i}, this)">
+            👁
+          </button>
+        </p>
+
+        <button class="secondary" onclick="deleteAccount(${i})">
+          Удалить аккаунт
+        </button>
       </div>`;
     }).join("") : '<p class="note">Аккаунтов пока нет.</p>';
 }
+async function toggleGamePassword(index, button) {
+  const account = accounts[index];
+  const passwordElement = document.getElementById(`game-password-${index}`);
 
+  if (!account || !passwordElement) return;
+
+  if (button.dataset.visible === "true") {
+    passwordElement.textContent = "••••••••";
+    button.dataset.visible = "false";
+    button.textContent = "👁";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "⏳";
+
+  try {
+    const { data, error } = await supabaseClient.functions.invoke(
+      "manage-game-password",
+      {
+        body: {
+          action: "get",
+          accountId: account.id
+        }
+      }
+    );
+
+    if (error || !data?.success) {
+      await showModal(
+        "Ошибка",
+        data?.error || error?.message || "Не удалось получить пароль."
+      );
+      return;
+    }
+
+    passwordElement.textContent = safe(data.password);
+    button.dataset.visible = "true";
+    button.textContent = "🙈";
+
+  } catch (error) {
+    await showModal("Ошибка", error.message);
+  } finally {
+    button.disabled = false;
+
+    if (button.dataset.visible !== "true") {
+      button.textContent = "👁";
+    }
+  }
+}
 function renderPoints() {
   document.getElementById("points").innerHTML =
     points.length ? points.map((p, i) => `
