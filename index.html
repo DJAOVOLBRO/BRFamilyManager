@@ -459,79 +459,25 @@ supabaseClient
 <p class="note">Панель управления аккаунтами и точками набора</p>
 
 
-  <div class="stats-grid">
-    <div class="stat-card">
-      <span>Всего пользователей</span>
-      <strong id="statTotalUsers">—</strong>
-    </div>
+  <div class="stats-grid" id="adminStatsGrid">
+  <div class="stat-card">
+    <span>Всего пользователей</span>
+    <strong id="statTotalUsers">—</strong>
+  </div>
 
-    <div class="stat-card">
-      <span>Сейчас на сайте</span>
-      <strong id="statOnlineUsers">—</strong>
-    </div>
+  <div class="stat-card">
+    <span>Сейчас на сайте</span>
+    <strong id="statOnlineUsers">—</strong>
+  </div>
 
-    <div class="stat-card">
-      <span>Игровые аккаунты</span>
-      <strong id="statTotalAccounts">—</strong>
-    </div>
+  <div class="stat-card">
+    <span>Игровые аккаунты</span>
+    <strong id="statTotalAccounts">—</strong>
+  </div>
 
-    <div class="stat-card">
-      <span>Аккаунты онлайн</span>
-      <strong id="statOnlineAccounts">—</strong>
-    </div>
-    </div>
-    
-<div class="card" id="adminPanel" style="display: none;">
-
-<div id="adminNotificationCenter" style="margin: 12px 0; position: relative;">
-  <button
-    class="secondary"
-    type="button"
-    onclick="toggleNotificationCenter()"
-  >
-    🔔 Уведомления
-    <span id="unreadNotificationCount">0</span>
-  </button>
-
-  <div
-    id="notificationCenterPanel"
-    hidden
-    style="
-      margin-top: 10px;
-      padding: 12px;
-      border-radius: 10px;
-      background: var(--card-bg, #202b38);
-      max-height: 350px;
-      overflow-y: auto;
-    "
-  >
-    <button
-      class="secondary"
-      type="button"
-      onclick="loadNotificationCenter()"
-    >
-      🔄 Обновить
-    </button>
-
-<button
-  class="secondary"
-  type="button"
-  onclick="markAllNotificationsRead()"
->
-  ✓ Прочитать все
-</button>
-
-<button
-  class="secondary"
-  type="button"
-  onclick="deleteReadNotifications()"
->
-  🗑 Удалить прочитанное
-</button>
-
-    <div id="notificationCenterList">
-      Загрузка уведомлений...
-    </div>
+  <div class="stat-card">
+    <span>Аккаунты онлайн</span>
+    <strong id="statOnlineAccounts">—</strong>
   </div>
 </div>
 
@@ -2960,6 +2906,14 @@ if (profile.is_banned) {
   return;
 }
   currentUserRole = profile.role;
+  const adminStatsGrid = document.getElementById("adminStatsGrid");
+
+if (adminStatsGrid) {
+  adminStatsGrid.style.display =
+    (currentUserRole === "admin" || currentUserRole === "admin_helper")
+      ? "grid"
+      : "none";
+}
   currentUserId = data.session.user.id;
   startActivityNotifications();
   if (
