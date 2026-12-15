@@ -48,7 +48,7 @@ button{background:#d8323c;border:0;font-weight:bold;cursor:pointer}
 .note{color:#aab2c0;font-size:13px}
 .status{color:#ff5555}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-max-width: 500px {
+@media (max-width: 500px) {
     .grid {
         grid-template-columns: 1fr;
     }
@@ -316,6 +316,53 @@ select option {
     max-width: 720px;
   }
 }
+/* Статистика администратора */
+.admin-statistics {
+  margin: 20px 0;
+  padding: 18px;
+  border-radius: 14px;
+  background: #1c2230;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.admin-statistics h3 {
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stat-card {
+  min-width: 0;
+  padding: 16px 10px;
+  border-radius: 12px;
+  background: #252e40;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.stat-card span {
+  display: block;
+  color: #aebbd0;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.stat-card strong {
+  display: block;
+  color: #22c55e;
+  font-size: 26px;
+}
+
+@media (max-width: 600px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -411,54 +458,219 @@ supabaseClient
   
 <p class="note">Панель управления аккаунтами и точками набора</p>
 
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span>Всего пользователей</span>
+      <strong id="statTotalUsers">—</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Сейчас на сайте</span>
+      <strong id="statOnlineUsers">—</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Игровые аккаунты</span>
+      <strong id="statTotalAccounts">—</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Аккаунты онлайн</span>
+      <strong id="statOnlineAccounts">—</strong>
+    </div>
+    </div>
+    
 <div class="card" id="adminPanel" style="display: none;">
+
+<div id="adminNotificationCenter" style="margin: 12px 0; position: relative;">
+  <button
+    class="secondary"
+    type="button"
+    onclick="toggleNotificationCenter()"
+  >
+    🔔 Уведомления
+    <span id="unreadNotificationCount">0</span>
+  </button>
+
+  <div
+    id="notificationCenterPanel"
+    hidden
+    style="
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--card-bg, #202b38);
+      max-height: 350px;
+      overflow-y: auto;
+    "
+  >
+    <button
+      class="secondary"
+      type="button"
+      onclick="loadNotificationCenter()"
+    >
+      🔄 Обновить
+    </button>
+
+<button
+  class="secondary"
+  type="button"
+  onclick="markAllNotificationsRead()"
+>
+  ✓ Прочитать все
+</button>
+
+<button
+  class="secondary"
+  type="button"
+  onclick="deleteReadNotifications()"
+>
+  🗑 Удалить прочитанное
+</button>
+
+    <div id="notificationCenterList">
+      Загрузка уведомлений...
+    </div>
+  </div>
+</div>
+
   <h2>Панель администратора</h2>
   <p>Управление пользователями и настройками BR Family Manager.</p>
+<button class="secondary" type="button" onclick="toggleMonitoring()">
+  📊 Мониторинг
+</button>
+  <!-- Общая статистика -->
+  <div class="admin-statistics" id="adminMonitoring" hidden>
+    <h3>📊 Общая статистика</h3>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span>Всего пользователей</span>
+        <strong id="statTotalUsers">—</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Сейчас на сайте</span>
+        <strong id="statOnlineUsers">—</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Игровые аккаунты</span>
+        <strong id="statTotalAccounts">—</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Аккаунты онлайн</span>
+        <strong id="statOnlineAccounts">—</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>Точки набора</span>
+        <strong id="statTotalPoints">—</strong>
+      </div>
+      <div class="stat-card">
+        <span>Заблокированные</span>
+        <strong id="statBannedUsers">—</strong>
+      </div>
+    </div>
+
+    <div class="registration-chart">
+      <h3>📈 Регистрации за последние 7 дней</h3>
+      <div id="registrationChart">
+        Загрузка графика...
+      </div>
+    </div>
+  </div>
+
+
+
+<div class="item" id="activityLogSection">
+
+  <button
+    class="secondary"
+    type="button"
+    onclick="toggleActivityLogs()"
+    style="width: 100%; text-align: left;"
+  >
+    📜 История действий ▼
+  </button>
+
+  <div id="activityLogsPanel" hidden style="margin-top: 12px;">
+
+    <button
+      class="secondary"
+      type="button"
+      onclick="loadActivityLogs()"
+    >
+      🔄 Обновить историю
+    </button>
+
+    <div
+      id="activityLogs"
+      style="max-height: 300px; overflow-y: auto; margin-top: 10px;"
+    >
+      История ещё не загружена.
+    </div>
+
+  </div>
+</div>
+
+
 
   <h3>Зарегистрированные пользователи</h3>
   <div id="adminUsers">
     Загрузка пользователей...
   </div>
-<div id="adminPointModal" class="modal" style="display: none;">
-  <div class="modal-content">
-    <h3>Создание точки пользователя</h3>
 
-    <input id="adminPointName" placeholder="Название точки">
-    <input id="adminPointServer" placeholder="Название сервера">
+  <!-- Окно создания точки пользователя -->
+  <div id="adminPointModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <h3>Создание точки пользователя</h3>
 
-    <input id="adminPointX" type="number" step="any" placeholder="Координата X">
-    <input id="adminPointY" type="number" step="any" placeholder="Координата Y">
-    <input id="adminPointZ" type="number" step="any" placeholder="Координата Z">
+      <input id="adminPointName" placeholder="Название точки">
+      <input id="adminPointServer" placeholder="Название сервера">
 
-    <input id="adminPointRadius" type="number" min="1" max="100" value="10" placeholder="Радиус">
+      <input id="adminPointX" type="number" step="any" placeholder="Координата X">
+      <input id="adminPointY" type="number" step="any" placeholder="Координата Y">
+      <input id="adminPointZ" type="number" step="any" placeholder="Координата Z">
 
-    <button onclick="adminSavePointForUser()">Создать точку</button>
-    <button class="secondary" onclick="adminClosePointModal()">Отмена</button>
-  </div>
-</div>
-  <div class="card" id="invitationAdminCard" style="display: none;">
-    <h3>Код приглашения</h3>
-    <p class="note">Один активный код. Срок действия — 3 минуты.</p>
+      <input id="adminPointRadius" type="number" min="1" max="100" value="10" placeholder="Радиус">
 
-    <h2 id="invitationCode">Код ещё не создан</h2>
-    <p id="invitationTimer" class="note">Ожидание генерации</p>
-
-    <button onclick="generateInvitationCode()">
-      Создать новый код
-    </button>
+      <button onclick="adminSavePointForUser()">Создать точку</button>
+      <button class="secondary" onclick="adminClosePointModal()">Отмена</button>
+    </div>
   </div>
 </div>
 
+<!-- Код приглашения -->
+<div class="card" id="invitationAdminCard" style="display: none;">
+  <h3>Код приглашения</h3>
+  <p class="note">Один активный код. Срок действия — 3 минуты.</p>
+
+  <h2 id="invitationCode">Код ещё не создан</h2>
+  <p id="invitationTimer" class="note">Ожидание генерации</p>
+
+  <button onclick="generateInvitationCode()">
+    Создать новый код
+  </button>
+</div>
+
+<!-- Мои аккаунты -->
 <div class="card">
   <h2>Мои аккаунты</h2>
-<div id="accounts"></div>
-<h3>Добавить аккаунт</h3>
-<input id="nickname" placeholder="Игровой ник">
-<input id="server" placeholder="Название сервера">
-<input id="gamePassword" type="password" placeholder="Пароль игрового аккаунта">
-<button onclick="addAccount()">Добавить аккаунт</button>
-<p class="note">Пароль будет храниться в зашифрованном виде.</p>
+  <div id="accounts"></div>
+
+  <h3>Добавить аккаунт</h3>
+  <input id="nickname" placeholder="Игровой ник">
+  <input id="server" placeholder="Название сервера">
+  <input id="gamePassword" type="password" placeholder="Пароль игрового аккаунта">
+
+  <button onclick="addAccount()">Добавить аккаунт</button>
+  <p class="note">Пароль будет храниться в зашифрованном виде.</p>
 </div>
+
+<!-- Управление ботом -->
 <div class="card">
   <h2>Управление ботом</h2>
 
@@ -468,24 +680,26 @@ supabaseClient
   </select>
 
   <p class="bot-status-line">
-  Статус бота:
-  <span id="botStatus" class="bot-status offline">Не подключён</span>
-</p>
+    Статус бота:
+    <span id="botStatus" class="bot-status offline">Не подключён</span>
+  </p>
 
-<div class="bot-controls">
-  <button class="bot-start" onclick="startBot()">
-    <span>▶</span> Запустить бота
-  </button>
+  <div class="bot-controls">
+    <button class="bot-start" onclick="startBot()">
+      <span>▶</span> Запустить бота
+    </button>
 
-  <button class="bot-stop" onclick="stopBot()">
-    <span>■</span> Остановить бота
-  </button>
+    <button class="bot-stop" onclick="stopBot()">
+      <span>■</span> Остановить бота
+    </button>
+  </div>
+
+  <p class="note bot-note">
+    Управление игровым ботом пока работает в тестовом режиме.
+  </p>
 </div>
 
-<p class="note bot-note">
-  Управление игровым ботом пока работает в тестовом режиме.
-</p>
-</div>
+<!-- Журнал бота -->
 <div class="card">
   <h2>Журнал бота</h2>
 
@@ -497,31 +711,43 @@ supabaseClient
     Записей пока нет.
   </div>
 </div>
+
+<!-- Точки набора -->
 <div class="card">
-<h2>Точки набора</h2>
-<input id="pointName" placeholder="Название точки">
-<input id="pointServer" placeholder="Название сервера">
-<div class="grid">
-<input id="coordX" type="number" step="any" placeholder="Координата X">
-<input id="coordY" type="number" step="any" placeholder="Координата Y">
-<input id="coordZ" type="number" step="any" placeholder="Координата Z">
-<input id="radius" type="number" min="1" max="100" value="10" placeholder="Радиус в метрах">
-</div>
-<button onclick="addPoint()">Сохранить точку</button>
-<div id="points"></div>
+  <h2>Точки набора</h2>
+
+  <input id="pointName" placeholder="Название точки">
+  <input id="pointServer" placeholder="Название сервера">
+
+  <div class="grid">
+    <input id="coordX" type="number" step="any" placeholder="Координата X">
+    <input id="coordY" type="number" step="any" placeholder="Координата Y">
+    <input id="coordZ" type="number" step="any" placeholder="Координата Z">
+    <input id="radius" type="number" min="1" max="100" value="10" placeholder="Радиус в метрах">
+  </div>
+
+  <button onclick="addPoint()">Сохранить точку</button>
+  <div id="points"></div>
 </div>
 
+<!-- Назначение точек аккаунтам -->
 <div class="card">
-<h2>Назначение точек аккаунтам</h2>
-<p class="note">Выбери отдельную точку для каждого аккаунта.</p>
-<div id="assignments"></div>
+  <h2>Назначение точек аккаунтам</h2>
+  <p class="note">Выбери отдельную точку для каждого аккаунта.</p>
+  <div id="assignments"></div>
 </div>
 
+<!-- Общий журнал -->
 <div class="card">
-<h2>Общий журнал</h2>
-<button class="secondary" onclick="clearLogs()">Очистить журнал</button>
-<div id="logs" class="note"></div>
+  <h2>Общий журнал</h2>
+
+  <button class="secondary" onclick="clearLogs()">
+    Очистить журнал
+  </button>
+
+  <div id="logs" class="note"></div>
 </div>
+
 </div>
 
 <script>
@@ -533,6 +759,27 @@ let botPoint = localStorage.getItem("br_botPoint") || "";
 let botRunning = localStorage.getItem("br_botRunning") === "true";
 let currentUserRole = "player";
 let currentUserId = null;
+let presenceInterval = null;
+
+async function updateUserPresence() {
+  if (!currentUserId) return;
+
+  const { error } = await supabaseClient
+    .from("user_presence")
+    .upsert(
+      {
+        user_id: currentUserId,
+        last_seen: new Date().toISOString()
+      },
+      {
+        onConflict: "user_id"
+      }
+    );
+
+  if (error) {
+    console.error("Ошибка обновления присутствия:", error.message);
+  }
+}
 points.forEach(p => {
   if (!p.id) p.id = crypto.randomUUID();
 });
@@ -997,6 +1244,7 @@ async function addAccount() {
 }
 
  
+
 async function addPoint() {
   const name = document.getElementById("pointName").value.trim();
   const server = document.getElementById("pointServer").value.trim();
@@ -1006,17 +1254,26 @@ async function addPoint() {
   const radius = Number(document.getElementById("radius").value);
 
   if (!name || !server || x === "" || y === "" || z === "") {
-    await showModal("Не все данные заполнены", "Заполни название, сервер и координаты.");
+    await showModal(
+      "Не все данные заполнены",
+      "Заполни название, сервер и координаты."
+    );
     return;
   }
 
   if (![x, y, z].every(v => Number.isFinite(Number(v)))) {
-    await showModal("Ошибка координат", "Координаты X, Y и Z должны быть числами.");
+    await showModal(
+      "Ошибка координат",
+      "Координаты X, Y и Z должны быть числами."
+    );
     return;
   }
 
   if (!Number.isFinite(radius) || radius < 1 || radius > 100) {
-    await showModal("Ошибка радиуса", "Радиус должен быть от 1 до 100 метров.");
+    await showModal(
+      "Ошибка радиуса",
+      "Радиус должен быть от 1 до 100 метров."
+    );
     return;
   }
 
@@ -1024,7 +1281,10 @@ async function addPoint() {
     await supabaseClient.auth.getUser();
 
   if (userError || !userData.user) {
-    await showModal("Ошибка", "Не удалось определить пользователя. Войди в аккаунт заново.");
+    await showModal(
+      "Ошибка",
+      "Не удалось определить пользователя. Войди в аккаунт заново."
+    );
     return;
   }
 
@@ -1058,6 +1318,19 @@ async function addPoint() {
     radius: data.radius
   });
 
+  // Записываем действие в историю
+  const { error: logError } = await supabaseClient
+    .from("activity_logs")
+    .insert({
+      user_id: userData.user.id,
+      action: "Создание точки",
+      details: "Создана точка: " + name
+    });
+
+  if (logError) {
+    console.error("Ошибка записи истории:", logError.message);
+  }
+
   save();
   log("Добавлена точка: " + name);
   renderPoints();
@@ -1069,8 +1342,12 @@ async function addPoint() {
 
   document.getElementById("radius").value = 10;
 
-  await showModal("Готово", "Точка «" + name + "» сохранена в Supabase!");
+  await showModal(
+    "Готово",
+    "Точка «" + name + "» сохранена в Supabase!"
+  );
 }
+
 
 
 async function assignPoint(accountIndex, pointId) {
@@ -1113,6 +1390,7 @@ async function assignPoint(accountIndex, pointId) {
 }
 
 
+
 async function deletePoint(index) {
   const point = points[index];
 
@@ -1129,7 +1407,12 @@ async function deletePoint(index) {
     return;
   }
 
-  if (point.user_id !== userData.user.id) {
+  const isOwner = point.user_id === userData.user.id;
+  const isAdmin =
+    currentUserRole === "admin" ||
+    currentUserRole === "admin_helper";
+
+  if (!isOwner && !isAdmin) {
     await showModal("Доступ запрещён", "Нельзя удалить чужую точку.");
     return;
   }
@@ -1142,11 +1425,16 @@ async function deletePoint(index) {
 
   if (!confirmed) return;
 
-  const { error } = await supabaseClient
+  let query = supabaseClient
     .from("gathering_points")
     .delete()
-    .eq("id", id)
-    .eq("user_id", userData.user.id);
+    .eq("id", id);
+
+  if (!isAdmin) {
+    query = query.eq("user_id", userData.user.id);
+  }
+
+  const { error } = await query;
 
   if (error) {
     await showModal("Ошибка удаления", error.message);
@@ -1154,6 +1442,11 @@ async function deletePoint(index) {
   }
 
   points.splice(index, 1);
+    await supabaseClient.from("activity_logs").insert({
+    user_id: userData.user.id,
+    action: "Удаление точки",
+    details: "Удалена точка: " + name
+  });
 
   if (String(botPoint) === String(id)) {
     botPoint = "";
@@ -1179,6 +1472,7 @@ async function deletePoint(index) {
     "Точка «" + name + "» удалена из Supabase!"
   );
 }
+
 
 
 let editingPointIndex = null;
@@ -1376,7 +1670,12 @@ async function toggleGamePassword(index, button) {
   }
 }
 
+
 function renderPoints() {
+  const canManageAllPoints =
+    currentUserRole === "admin" ||
+    currentUserRole === "admin_helper";
+
   document.getElementById("points").innerHTML =
     points.length ? points.map((p, i) => `
       <div class="item">
@@ -1385,13 +1684,348 @@ function renderPoints() {
         <p>X: ${safe(p.x)} | Y: ${safe(p.y)} | Z: ${safe(p.z)}</p>
         <p>Радиус: ${safe(p.radius)} м</p>
 
-        ${p.user_id === currentUserId ? `
+        ${p.user_id === currentUserId || canManageAllPoints ? `
           <button class="secondary" onclick="editPoint(${i})">Редактировать</button>
           <button class="secondary" onclick="deletePoint(${i})">Удалить точку</button>
         ` : ""}
       </div>
     `).join("") : '<p class="note">Точек пока нет.</p>';
 }
+
+
+async function loadActivityLogs() {
+  const container = document.getElementById("activityLogs");
+
+  if (!container) return;
+
+  if (
+    currentUserRole !== "admin" &&
+    currentUserRole !== "admin_helper"
+  ) {
+    container.textContent = "Нет доступа.";
+    return;
+  }
+
+  container.textContent = "Загрузка истории...";
+
+  const { data, error } = await supabaseClient
+    .from("activity_logs")
+    .select("id, user_id, action, details, created_at")
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) {
+    container.textContent = "Ошибка загрузки: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.textContent = "Действий пока нет.";
+    return;
+  }
+
+  container.innerHTML = data.map(item => `
+    <div class="item">
+      <strong>${safe(item.action)}</strong>
+      <p>${safe(item.details || "")}</p>
+      <small>${safe(
+        new Date(item.created_at).toLocaleString("ru-RU")
+      )}</small>
+      <p class="note">
+        ID пользователя: ${safe(
+          item.user_id || "Удалённый пользователь"
+        )}
+      </p>
+    </div>
+  `).join("");
+}
+
+function showAdminNotification(title, message) {
+  if (
+    currentUserRole !== "admin" &&
+    currentUserRole !== "admin_helper"
+  ) {
+    return;
+  }
+
+  let notification = document.getElementById("adminNotification");
+
+  if (!notification) {
+    notification = document.createElement("div");
+    notification.id = "adminNotification";
+
+    notification.style.cssText = `
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 99999;
+      width: 300px;
+      max-width: calc(100vw - 40px);
+      padding: 15px;
+      background: #202b38;
+      color: white;
+      border: 1px solid #53677d;
+      border-radius: 12px;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+      display: none;
+    `;
+
+    document.body.appendChild(notification);
+  }
+
+  notification.innerHTML = `
+    <strong>${safe(title)}</strong>
+    <p>${safe(message)}</p>
+  `;
+
+  notification.style.display = "block";
+
+  clearTimeout(notification.hideTimer);
+
+  notification.hideTimer = setTimeout(() => {
+    notification.style.display = "none";
+  }, 5000);
+}
+
+let activityNotificationChannel = null;
+
+function startActivityNotifications() {
+  if (
+    currentUserRole !== "admin" &&
+    currentUserRole !== "admin_helper"
+  ) {
+    return;
+  }
+
+  if (activityNotificationChannel) return;
+
+  activityNotificationChannel = supabaseClient
+    .channel("admin-activity-notifications")
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "activity_logs"
+      },
+      (payload) => {
+        const item = payload.new;
+
+        showAdminNotification(
+          "📢 Новое действие",
+          (item.action || "Действие") +
+          (item.details ? ": " + item.details : "")
+        );
+      }
+    )
+    .subscribe();
+}
+loadNotificationCenter();
+function toggleActivityLogs() {
+  const panel = document.getElementById("activityLogsPanel");
+
+  if (!panel) return;
+
+  panel.hidden = !panel.hidden;
+
+  if (!panel.hidden) {
+    loadActivityLogs();
+  }
+}
+
+function toggleNotificationCenter() {
+  const panel = document.getElementById("notificationCenterPanel");
+
+  if (!panel) return;
+
+  panel.hidden = !panel.hidden;
+
+  if (!panel.hidden) {
+    loadNotificationCenter();
+  }
+}
+
+async function loadNotificationCenter() {
+  const list = document.getElementById("notificationCenterList");
+  const counter = document.getElementById("unreadNotificationCount");
+
+  if (!list || !counter) return;
+
+  if (
+    currentUserRole !== "admin" &&
+    currentUserRole !== "admin_helper"
+  ) {
+    list.textContent = "Нет доступа.";
+    return;
+  }
+
+  list.textContent = "Загрузка уведомлений...";
+
+  const { data: logs, error: logsError } = await supabaseClient
+    .from("activity_logs")
+    .select("id, user_id, action, details, created_at")
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (logsError) {
+    list.textContent = "Ошибка загрузки: " + logsError.message;
+    return;
+  }
+
+  const { data: reads, error: readsError } = await supabaseClient
+    .from("activity_notification_reads")
+    .select("activity_log_id")
+    .eq("user_id", currentUserId);
+
+  if (readsError) {
+    list.textContent = "Ошибка загрузки прочитанных: " + readsError.message;
+    return;
+  }
+
+  const readIds = new Set((reads || []).map(item => item.activity_log_id));
+  const unread = (logs || []).filter(item => !readIds.has(item.id));
+
+  counter.textContent = unread.length;
+
+  if (!logs || logs.length === 0) {
+    list.textContent = "Уведомлений пока нет.";
+    return;
+  }
+
+  list.innerHTML = logs.map(item => {
+    const isRead = readIds.has(item.id);
+
+   
+    return `
+      <div class="item">
+        <strong>${isRead ? "Прочитано" : "🔴 Новое"} — ${safe(item.action)}</strong>
+        <p>${safe(item.details || "")}</p>
+        <small>${safe(new Date(item.created_at).toLocaleString("ru-RU"))}</small>
+
+        ${!isRead ? `
+          <button
+            class="secondary"
+            type="button"
+            onclick="markNotificationRead(${item.id})"
+          >
+            ✓ Отметить прочитанным
+          </button>
+        ` : ""}
+      </div>
+    `;
+
+  }).join("");
+}
+
+async function markNotificationRead(activityLogId) {
+  const { error } = await supabaseClient
+    .from("activity_notification_reads")
+    .insert({
+      user_id: currentUserId,
+      activity_log_id: activityLogId
+    });
+
+  if (error) {
+    console.error("Ошибка отметки уведомления:", error.message);
+    await showModal("Ошибка", error.message);
+    return;
+  }
+
+  await loadNotificationCenter();
+}
+
+async function markAllNotificationsRead() {
+  if (!currentUserId) return;
+
+  const { data: logs, error: logsError } = await supabaseClient
+    .from("activity_logs")
+    .select("id");
+
+  if (logsError) {
+    await showModal("Ошибка", logsError.message);
+    return;
+  }
+
+  const { data: reads, error: readsError } = await supabaseClient
+    .from("activity_notification_reads")
+    .select("activity_log_id")
+    .eq("user_id", currentUserId);
+
+  if (readsError) {
+    await showModal("Ошибка", readsError.message);
+    return;
+  }
+
+  const readIds = new Set((reads || []).map(item => item.activity_log_id));
+  const unreadIds = (logs || [])
+    .filter(item => !readIds.has(item.id))
+    .map(item => item.id);
+
+  if (unreadIds.length === 0) {
+    await showModal("Уведомления", "Новых уведомлений нет.");
+    return;
+  }
+
+  const rows = unreadIds.map(id => ({
+    user_id: currentUserId,
+    activity_log_id: id
+  }));
+
+  const { error } = await supabaseClient
+    .from("activity_notification_reads")
+    .insert(rows);
+
+  if (error) {
+    await showModal("Ошибка", error.message);
+    return;
+  }
+
+  await loadNotificationCenter();
+}
+
+async function deleteReadNotifications() {
+  if (!currentUserId) return;
+
+ const confirmed = await showModal(
+  "Удаление уведомлений",
+  "Вы уверены, что хотите удалить все прочитанные уведомления?",
+  "confirm"
+);
+
+if (!confirmed) return;
+
+  const { data: reads, error: readsError } = await supabaseClient
+    .from("activity_notification_reads")
+    .select("activity_log_id")
+    .eq("user_id", currentUserId);
+
+  if (readsError) {
+    await showModal("Ошибка", readsError.message);
+    return;
+  }
+
+  const ids = (reads || []).map(item => item.activity_log_id);
+
+  if (ids.length === 0) {
+    await showModal("Уведомления", "Прочитанных уведомлений нет.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("activity_logs")
+    .delete()
+    .in("id", ids);
+
+  if (error) {
+    await showModal("Ошибка удаления", error.message);
+    return;
+  }
+
+  await loadNotificationCenter();
+  await showModal("Готово", "Прочитанные уведомления удалены.");
+}
+
+
 
 function renderBotPoints() {
   const select = document.getElementById("botPoint");
@@ -1764,6 +2398,7 @@ async function adminToggleUserBan(userId, isBanned) {
 }
 
 
+
 async function loadUsersFromSupabase() {
   if (
     currentUserRole !== "admin" &&
@@ -1787,8 +2422,9 @@ async function loadUsersFromSupabase() {
     return;
   }
 
-  // Загружаем email пользователей через защищённую Edge Function
+  // Загружаем email и время последнего входа
   const emailMap = {};
+  const lastSignInMap = {};
 
   for (let i = 0; i < users.length; i += 200) {
     const batch = users.slice(i, i + 200);
@@ -1811,8 +2447,60 @@ async function loadUsersFromSupabase() {
 
     (emailData.users || []).forEach(item => {
       emailMap[item.id] = item.email;
+      lastSignInMap[item.id] = item.last_sign_in_at;
     });
   }
+
+  // Загружаем присутствие пользователей на сайте
+  const { data: presenceRows, error: presenceError } =
+    await supabaseClient
+      .from("user_presence")
+      .select("user_id, last_seen");
+
+  if (presenceError) {
+    container.textContent =
+      "Ошибка загрузки присутствия: " + presenceError.message;
+    return;
+  }
+
+  const presenceMap = {};
+
+  (presenceRows || []).forEach(item => {
+    presenceMap[item.user_id] = item.last_seen;
+  });
+
+  // Сортировка: онлайн сверху, затем по последней активности
+  const now = Date.now();
+
+  const getActivityTime = user => {
+    const siteActivity = presenceMap[user.id]
+      ? new Date(presenceMap[user.id]).getTime()
+      : 0;
+
+    const authActivity = lastSignInMap[user.id]
+      ? new Date(lastSignInMap[user.id]).getTime()
+      : 0;
+
+    return Math.max(siteActivity, authActivity);
+  };
+
+  const isUserOnline = user => {
+    const lastSeen = presenceMap[user.id];
+
+    return lastSeen &&
+      new Date(lastSeen).getTime() > now - 90000;
+  };
+
+  users.sort((a, b) => {
+    const aOnline = isUserOnline(a);
+    const bOnline = isUserOnline(b);
+
+    if (aOnline !== bOnline) {
+      return Number(bOnline) - Number(aOnline);
+    }
+
+    return getActivityTime(b) - getActivityTime(a);
+  });
 
   const { data: gameAccounts, error: accountsError } =
     await supabaseClient
@@ -1834,9 +2522,154 @@ async function loadUsersFromSupabase() {
     container.textContent = "Ошибка загрузки точек: " + pointsError.message;
     return;
   }
+// Обновляем общую статистику
+const currentTime = Date.now();
+
+const totalUsers = users.length;
+
+const onlineUsers = (presenceRows || []).filter(item =>
+  new Date(item.last_seen).getTime() > currentTime - 90000
+).length;
+
+const totalAccounts = (gameAccounts || []).length;
+
+const onlineAccounts = (gameAccounts || []).filter(
+  account => account.status === "Онлайн"
+).length;
+
+const totalPoints = (allUserPoints || []).length;
+
+const bannedUsers = users.filter(
+  user => user.is_banned
+).length;
+
+// Выводим показатели на страницу
+document.getElementById("statTotalUsers").textContent = totalUsers;
+document.getElementById("statOnlineUsers").textContent = onlineUsers;
+document.getElementById("statTotalAccounts").textContent = totalAccounts;
+document.getElementById("statOnlineAccounts").textContent = onlineAccounts;
+document.getElementById("statTotalPoints").textContent = totalPoints;
+document.getElementById("statBannedUsers").textContent = bannedUsers;
+
+// Строим график регистраций за последние 7 дней
+const chartElement = document.getElementById("registrationChart");
+
+if (chartElement) {
+  const dailyRegistrations = [];
+
+  for (let i = 6; i >= 0; i--) {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() - i);
+
+    const dateKey = [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0")
+    ].join("-");
+
+    const count = users.filter(user => {
+      if (!user.created_at) return false;
+
+      const created = new Date(user.created_at);
+
+      const createdKey = [
+        created.getFullYear(),
+        String(created.getMonth() + 1).padStart(2, "0"),
+        String(created.getDate()).padStart(2, "0")
+      ].join("-");
+
+      return createdKey === dateKey;
+    }).length;
+
+    dailyRegistrations.push({
+      label: date.toLocaleDateString("ru-RU", {
+        day: "2-digit",
+        month: "2-digit"
+      }),
+      count
+    });
+  }
+
+  const maxCount = Math.max(
+    1,
+    ...dailyRegistrations.map(day => day.count)
+  );
+
+  chartElement.innerHTML = `
+    <div style="
+      display:grid;
+      grid-template-columns:repeat(7,minmax(0,1fr));
+      gap:8px;
+      align-items:end;
+      min-height:180px;
+      padding-top:15px;
+    ">
+      ${dailyRegistrations.map(day => {
+        const height = Math.max(
+          5,
+          (day.count / maxCount) * 130
+        );
+
+        return `
+          <div style="
+            display:flex;
+            flex-direction:column;
+            align-items:center;
+            justify-content:end;
+            min-width:0;
+            height:180px;
+            gap:7px;
+          ">
+            <strong style="font-size:13px;">
+              ${day.count}
+            </strong>
+
+            <div style="
+              width:100%;
+              max-width:38px;
+              height:${height}px;
+              background:linear-gradient(180deg,#22c55e,#15803d);
+              border-radius:7px 7px 2px 2px;
+            "></div>
+
+            <small style="
+              font-size:11px;
+              color:#aebbd0;
+            ">
+              ${day.label}
+            </small>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
+}
 
   const formatDate = value =>
     value ? new Date(value).toLocaleString("ru-RU") : "Нет данных";
+
+  const getLastActivityHTML = userId => {
+    const lastLogin = lastSignInMap[userId];
+
+    if (!lastLogin) {
+      return `
+        <p>Последний вход: <strong>Нет данных</strong></p>
+        <p>Дней без входа: <strong>Неизвестно</strong></p>
+      `;
+    }
+
+    const loginDate = new Date(lastLogin);
+    const days = Math.max(
+      0,
+      Math.floor((Date.now() - loginDate.getTime()) / 86400000)
+    );
+
+    return `
+      <p>Последний вход: <strong>${formatDate(lastLogin)}</strong></p>
+      <p>Дней без входа: <strong>${days}</strong></p>
+    `;
+  };
 
   const openedUserId =
     container.querySelector("details.user-card[open]")?.dataset.userId;
@@ -1849,6 +2682,12 @@ async function loadUsersFromSupabase() {
     const userPoints = (allUserPoints || []).filter(
       point => point.user_id === user.id
     );
+
+    const online = isUserOnline(user);
+
+    const presenceHTML = online
+      ? `<span style="color:#22c55e">● На сайте</span>`
+      : `<span style="color:#94a3b8">● Не в сети</span>`;
 
     const roleHTML = currentUserRole === "admin"
       ? `
@@ -1950,6 +2789,8 @@ async function loadUsersFromSupabase() {
           <span>
             ${safe(user.role)} — ${userAccounts.length} аккаунтов
             <br>
+            ${presenceHTML}
+            <br>
             <small style="color:${user.is_banned ? "#ef4444" : "#22c55e"}">
               ${user.is_banned ? "Заблокирован" : "Активен"}
             </small>
@@ -1962,6 +2803,11 @@ async function loadUsersFromSupabase() {
           <p>ID: ${safe(user.id)}</p>
           <p>Email: <strong>${safe(emailMap[user.id] || "Не указан")}</strong></p>
           <p>Дата регистрации: ${formatDate(user.created_at)}</p>
+
+          <div class="item">
+            <strong>📊 Активность пользователя</strong>
+            ${getLastActivityHTML(user.id)}
+          </div>
 
           <details class="item">
             <summary>Настройки пользователя</summary>
@@ -1988,6 +2834,7 @@ async function loadUsersFromSupabase() {
     `;
   }).join("");
 }
+
 
 
 
@@ -2108,6 +2955,24 @@ if (profile.is_banned) {
 }
   currentUserRole = profile.role;
   currentUserId = data.session.user.id;
+  startActivityNotifications();
+  if (
+  currentUserRole === "admin" ||
+  currentUserRole === "admin_helper"
+) {
+  await loadActivityLogs();
+}
+  // Обновляем присутствие пользователя
+await updateUserPresence();
+
+// Не создаём повторные таймеры
+if (presenceInterval) {
+  clearInterval(presenceInterval);
+}
+
+presenceInterval = setInterval(() => {
+  updateUserPresence();
+}, 30000);
   const adminPanel = document.getElementById("adminPanel");
   if (adminPanel) {
     adminPanel.style.display =
@@ -2248,6 +3113,14 @@ async function logout() {
         return;
     }
 
+    // Останавливаем обновление присутствия
+    if (presenceInterval) {
+        clearInterval(presenceInterval);
+        presenceInterval = null;
+    }
+
+    currentUserId = null;
+
     document.getElementById("appContent").style.display = "none";
     document.getElementById("loginCard").style.display = "block";
     document.getElementById("loginPassword").value = "";
@@ -2277,6 +3150,13 @@ async function login() {
     await restoreSession();
 
     message.textContent = "Вход выполнен успешно!";
+}
+function toggleMonitoring() {
+  const monitoring = document.getElementById("adminMonitoring");
+
+  if (!monitoring) return;
+
+  monitoring.hidden = !monitoring.hidden;
 }
 function showRegistrationForm() {
     document.getElementById("loginForm").style.display = "none";
