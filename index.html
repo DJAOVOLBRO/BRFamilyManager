@@ -452,82 +452,70 @@ supabaseClient
   </div>
 </div>
 
+
 <div id="appContent" style="display: none;">
   <h1>Black Russia Manager</h1>
   <button class="secondary" onclick="logout()">Выйти из аккаунта</button>
+
+  <p class="note">Панель управления аккаунтами и точками набора</p>
+
   
-<p class="note">Панель управления аккаунтами и точками набора</p>
 
+  <div class="card" id="adminPanel" style="display: none;">
+ 
+<h2>Панель администратора</h2>
 
-  <div class="stats-grid" id="adminStatsGrid">
-  <div class="stat-card">
-    <span>Всего пользователей</span>
-    <strong id="statTotalUsers">—</strong>
-  </div>
+<p>Управление пользователями и настройками BR Family Manager.</p>
 
-  <div class="stat-card">
-    <span>Сейчас на сайте</span>
-    <strong id="statOnlineUsers">—</strong>
-  </div>
-
-  <div class="stat-card">
-    <span>Игровые аккаунты</span>
-    <strong id="statTotalAccounts">—</strong>
-  </div>
-
-  <div class="stat-card">
-    <span>Аккаунты онлайн</span>
-    <strong id="statOnlineAccounts">—</strong>
-  </div>
-</div>
-
-  <h2>Панель администратора</h2>
-  <p>Управление пользователями и настройками BR Family Manager.</p>
 <button class="secondary" type="button" onclick="toggleMonitoring()">
   📊 Мониторинг
 </button>
-  <!-- Общая статистика -->
-  <div class="admin-statistics" id="adminMonitoring" hidden>
-    <h3>📊 Общая статистика</h3>
 
-    <div class="stats-grid">
-      <div class="stat-card">
-        <span>Всего пользователей</span>
-        <strong id="statTotalUsers">—</strong>
-      </div>
+<!-- Общая статистика -->
+<div class="admin-statistics" id="adminMonitoring" hidden>
+  <h3>📊 Общая статистика</h3>
 
-      <div class="stat-card">
-        <span>Сейчас на сайте</span>
-        <strong id="statOnlineUsers">—</strong>
-      </div>
-
-      <div class="stat-card">
-        <span>Игровые аккаунты</span>
-        <strong id="statTotalAccounts">—</strong>
-      </div>
-
-      <div class="stat-card">
-        <span>Аккаунты онлайн</span>
-        <strong id="statOnlineAccounts">—</strong>
-      </div>
-
-      <div class="stat-card">
-        <span>Точки набора</span>
-        <strong id="statTotalPoints">—</strong>
-      </div>
-      <div class="stat-card">
-        <span>Заблокированные</span>
-        <strong id="statBannedUsers">—</strong>
-      </div>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span>Всего пользователей</span>
+      <strong id="statTotalUsers">—</strong>
     </div>
 
-    <div class="registration-chart">
-      <h3>📈 Регистрации за последние 7 дней</h3>
-      <div id="registrationChart">
-        Загрузка графика...
-      </div>
+    <div class="stat-card">
+      <span>Сейчас на сайте</span>
+      <strong id="statOnlineUsers">—</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Игровые аккаунты</span>
+      <strong id="statTotalAccounts">—</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Аккаунты онлайн</span>
+      <strong id="statOnlineAccounts">—</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Точки набора</span>
+      <strong id="statTotalPoints">—</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Заблокированные</span>
+      <strong id="statBannedUsers">—</strong>
     </div>
   </div>
+
+  <div class="registration-chart">
+    <h3>📈 Регистрации за последние 7 дней</h3>
+    <div id="registrationChart">
+      Загрузка графика...
+    </div>
+  </div>
+</div>
+
+
 
 
 
@@ -564,29 +552,34 @@ supabaseClient
 
 
 
-  <h3>Зарегистрированные пользователи</h3>
-  <div id="adminUsers">
-    Загрузка пользователей...
+
+  
+<h3>Зарегистрированные пользователи</h3>
+
+<div id="adminUsers">
+  Загрузка пользователей...
+</div>
+
+<!-- Окно создания точки пользователя -->
+<div id="adminPointModal" class="modal" style="display: none;">
+  <div class="modal-content">
+    <h3>Создание точки пользователя</h3>
+
+    <input id="adminPointName" placeholder="Название точки">
+    <input id="adminPointServer" placeholder="Название сервера">
+
+    <input id="adminPointX" type="number" step="any" placeholder="Координата X">
+    <input id="adminPointY" type="number" step="any" placeholder="Координата Y">
+    <input id="adminPointZ" type="number" step="any" placeholder="Координата Z">
+
+    <input id="adminPointRadius" type="number" min="1" max="100" value="10" placeholder="Радиус">
+
+    <button onclick="adminSavePointForUser()">Создать точку</button>
+    <button class="secondary" onclick="adminClosePointModal()">Отмена</button>
   </div>
+</div>
 
-  <!-- Окно создания точки пользователя -->
-  <div id="adminPointModal" class="modal" style="display: none;">
-    <div class="modal-content">
-      <h3>Создание точки пользователя</h3>
-
-      <input id="adminPointName" placeholder="Название точки">
-      <input id="adminPointServer" placeholder="Название сервера">
-
-      <input id="adminPointX" type="number" step="any" placeholder="Координата X">
-      <input id="adminPointY" type="number" step="any" placeholder="Координата Y">
-      <input id="adminPointZ" type="number" step="any" placeholder="Координата Z">
-
-      <input id="adminPointRadius" type="number" min="1" max="100" value="10" placeholder="Радиус">
-
-      <button onclick="adminSavePointForUser()">Создать точку</button>
-      <button class="secondary" onclick="adminClosePointModal()">Отмена</button>
-    </div>
-  </div>
+</div>
 </div>
 
 <!-- Код приглашения -->
@@ -644,6 +637,8 @@ supabaseClient
     Управление игровым ботом пока работает в тестовом режиме.
   </p>
 </div>
+
+
 
 <!-- Журнал бота -->
 <div class="card">
@@ -706,6 +701,7 @@ let botRunning = localStorage.getItem("br_botRunning") === "true";
 let currentUserRole = "player";
 let currentUserId = null;
 let presenceInterval = null;
+
 
 async function updateUserPresence() {
   if (!currentUserId) return;
@@ -917,14 +913,24 @@ async function toggleAccountStatus(index) {
   renderAccounts();
 }
 
+
 async function adminToggleAccountStatus(accountId) {
- if (
-  currentUserRole !== "admin" &&
-  currentUserRole !== "admin_helper"
-) {
-    await showModal("Доступ запрещён", "Только администратор может управлять чужими аккаунтами.");
+  if (
+    currentUserRole !== "admin" &&
+    currentUserRole !== "admin_helper"
+  ) {
+    await showModal(
+      "Доступ запрещён",
+      "Только администратор может управлять чужими аккаунтами."
+    );
     return;
   }
+
+  // Запоминаем состояние всех открытых шторок
+  const container = document.getElementById("adminUsers");
+  const detailsState = container
+    ? Array.from(container.querySelectorAll("details")).map(item => item.open)
+    : [];
 
   const { data: account, error: loadError } = await supabaseClient
     .from("game_accounts")
@@ -942,7 +948,6 @@ async function adminToggleAccountStatus(accountId) {
     : "Онлайн";
 
   const now = new Date().toISOString();
-
   const updateData = { status: newStatus };
 
   if (newStatus === "Онлайн") {
@@ -961,16 +966,31 @@ async function adminToggleAccountStatus(accountId) {
     return;
   }
 
-  await log("Администратор изменил статус аккаунта " +
-    account.nickname + ": " + newStatus);
+  await log(
+    "Администратор изменил статус аккаунта " +
+    account.nickname + ": " + newStatus
+  );
 
   await loadUsersFromSupabase();
+
+  // Восстанавливаем открытые шторки
+  if (container) {
+    const newDetails = container.querySelectorAll("details");
+
+    detailsState.forEach((isOpen, index) => {
+      if (newDetails[index]) {
+        newDetails[index].open = isOpen;
+      }
+    });
+  }
 }
+
+
 async function adminDeleteAccount(accountId) {
   if (
-  currentUserRole !== "admin" &&
-  currentUserRole !== "admin_helper"
-) {
+    currentUserRole !== "admin" &&
+    currentUserRole !== "admin_helper"
+  ) {
     await showModal("Доступ запрещён", "Удалять аккаунты может только администратор.");
     return;
   }
@@ -1042,11 +1062,13 @@ async function adminDeleteAccount(accountId) {
   await log("Администратор удалил аккаунт " + account.nickname);
   await loadUsersFromSupabase();
 }
+
+
 async function adminAssignPoint(accountId, pointId) {
   if (
-  currentUserRole !== "admin" &&
-  currentUserRole !== "admin_helper"
-) {
+    currentUserRole !== "admin" &&
+    currentUserRole !== "admin_helper"
+  ) {
     await showModal("Доступ запрещён", "Только администратор может назначать точки.");
     return;
   }
@@ -1067,9 +1089,14 @@ async function adminAssignPoint(accountId, pointId) {
   await loadUsersFromSupabase();
 }
 
-
 async function deleteAccount(index) {
   const account = accounts[index];
+
+  if (!account) {
+    await showModal("Ошибка", "Аккаунт не найден.");
+    return;
+  }
+
   const nickname = account.nickname;
 
   const confirmed = await showModal(
@@ -1093,7 +1120,7 @@ async function deleteAccount(index) {
   accounts.splice(index, 1);
   save();
 
-  log("Удалён аккаунт: " + nickname);
+  await log("Удалён аккаунт: " + nickname);
 
   renderAccounts();
   renderAssignments();
@@ -1103,6 +1130,7 @@ async function deleteAccount(index) {
     "Аккаунт " + nickname + " удалён из Supabase!"
   );
 }
+
 async function addAccount() {
   if (accounts.length >= 5) {
     await showModal("Лимит аккаунтов", "Можно добавить максимум 5 аккаунтов!");
@@ -1174,7 +1202,7 @@ async function addAccount() {
   });
 
   save();
-  log("Добавлен аккаунт: " + nickname);
+  await log("Добавлен аккаунт: " + nickname);
 
   renderAccounts();
   renderAssignments();
@@ -1188,6 +1216,7 @@ async function addAccount() {
     "Аккаунт " + nickname + " и его зашифрованный пароль сохранены!"
   );
 }
+
 
  
 
@@ -1337,6 +1366,133 @@ async function assignPoint(accountIndex, pointId) {
 
 
 
+
+async function addPoint() {
+  const name = document.getElementById("pointName").value.trim();
+  const server = document.getElementById("pointServer").value.trim();
+  const x = document.getElementById("coordX").value.trim();
+  const y = document.getElementById("coordY").value.trim();
+  const z = document.getElementById("coordZ").value.trim();
+  const radius = Number(document.getElementById("radius").value);
+
+  if (!name || !server || x === "" || y === "" || z === "") {
+    await showModal(
+      "Не все данные заполнены",
+      "Заполни название, сервер и координаты."
+    );
+    return;
+  }
+
+  if (![x, y, z].every(v => Number.isFinite(Number(v)))) {
+    await showModal(
+      "Ошибка координат",
+      "Координаты X, Y и Z должны быть числами."
+    );
+    return;
+  }
+
+  if (!Number.isFinite(radius) || radius < 1 || radius > 100) {
+    await showModal(
+      "Ошибка радиуса",
+      "Радиус должен быть от 1 до 100 метров."
+    );
+    return;
+  }
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    await showModal(
+      "Ошибка",
+      "Не удалось определить пользователя. Войди в аккаунт заново."
+    );
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("gathering_points")
+    .insert({
+      user_id: userData.user.id,
+      name,
+      server,
+      x: Number(x),
+      y: Number(y),
+      z: Number(z),
+      radius
+    })
+    .select()
+    .single();
+
+  if (error) {
+    await showModal("Ошибка сохранения", error.message);
+    return;
+  }
+
+  points.push({
+    id: data.id,
+    user_id: data.user_id,
+    name: data.name,
+    server: data.server,
+    x: data.x,
+    y: data.y,
+    z: data.z,
+    radius: data.radius
+  });
+
+  save();
+  await log("Добавлена точка: " + name);
+
+  renderPoints();
+  renderAssignments();
+  renderBotPoints();
+
+  ["pointName", "pointServer", "coordX", "coordY", "coordZ"]
+    .forEach(id => document.getElementById(id).value = "");
+
+  document.getElementById("radius").value = 10;
+
+  await showModal(
+    "Готово",
+    "Точка «" + name + "» сохранена в Supabase!"
+  );
+}
+
+async function assignPoint(accountIndex, pointId) {
+  const account = accounts[accountIndex];
+
+  if (!account) return;
+
+  const cloudPointId = pointId ? Number(pointId) : null;
+
+  if (pointId && !Number.isSafeInteger(cloudPointId)) {
+    await showModal("Ошибка", "Некорректный ID точки.");
+    return;
+  }
+
+  const { data, error } = await supabaseClient
+    .from("game_accounts")
+    .update({ point_id: cloudPointId })
+    .eq("id", account.id)
+    .select("id, point_id")
+    .single();
+
+  if (error) {
+    await showModal("Ошибка сохранения точки", error.message);
+    return;
+  }
+
+  account.pointId = data.point_id ? String(data.point_id) : "";
+
+  save();
+  await log("Изменена точка аккаунта: " + account.nickname);
+
+  renderAccounts();
+  renderAssignments();
+
+  await showModal("Готово", "Точка аккаунта успешно сохранена в Supabase!");
+}
+
 async function deletePoint(index) {
   const point = points[index];
 
@@ -1388,11 +1544,6 @@ async function deletePoint(index) {
   }
 
   points.splice(index, 1);
-    await supabaseClient.from("activity_logs").insert({
-    user_id: userData.user.id,
-    action: "Удаление точки",
-    details: "Удалена точка: " + name
-  });
 
   if (String(botPoint) === String(id)) {
     botPoint = "";
@@ -1405,8 +1556,7 @@ async function deletePoint(index) {
   });
 
   save();
-
-  log("Удалена точка: " + name);
+  await log("Удалена точка: " + name);
 
   renderPoints();
   renderBotPoints();
@@ -1419,12 +1569,13 @@ async function deletePoint(index) {
   );
 }
 
-
-
 let editingPointIndex = null;
 
 function editPoint(index) {
   const p = points[index];
+
+  if (!p) return;
+
   editingPointIndex = index;
 
   document.getElementById("editPointName").value = p.name;
@@ -1439,9 +1590,9 @@ function editPoint(index) {
 
 window.addEventListener("DOMContentLoaded", function() {
   document.getElementById("editPointCancel").addEventListener("click", function() {
-  document.getElementById("editPointModal").style.display = "none";
-  editingPointIndex = null;
-});
+    document.getElementById("editPointModal").style.display = "none";
+    editingPointIndex = null;
+  });
 });
 
 window.addEventListener("DOMContentLoaded", function() {
@@ -1520,7 +1671,7 @@ window.addEventListener("DOMContentLoaded", function() {
     p.radius = data.radius;
 
     save();
-    log("Изменена точка: " + p.name);
+    await log("Изменена точка: " + p.name);
 
     renderPoints();
     renderBotPoints();
@@ -1566,6 +1717,7 @@ function renderAccounts() {
       </div>`;
     }).join("") : '<p class="note">Аккаунтов пока нет.</p>';
 }
+
 async function toggleGamePassword(index, button) {
   const account = accounts[index];
   const passwordElement = document.getElementById(`game-password-${index}`);
@@ -1617,6 +1769,8 @@ async function toggleGamePassword(index, button) {
 }
 
 
+
+
 function renderPoints() {
   const canManageAllPoints =
     currentUserRole === "admin" ||
@@ -1637,7 +1791,6 @@ function renderPoints() {
       </div>
     `).join("") : '<p class="note">Точек пока нет.</p>';
 }
-
 
 async function loadActivityLogs() {
   const container = document.getElementById("activityLogs");
@@ -1766,7 +1919,9 @@ function startActivityNotifications() {
     )
     .subscribe();
 }
+
 loadNotificationCenter();
+
 function toggleActivityLogs() {
   const panel = document.getElementById("activityLogsPanel");
 
@@ -1841,7 +1996,6 @@ async function loadNotificationCenter() {
   list.innerHTML = logs.map(item => {
     const isRead = readIds.has(item.id);
 
-   
     return `
       <div class="item">
         <strong>${isRead ? "Прочитано" : "🔴 Новое"} — ${safe(item.action)}</strong>
@@ -1859,7 +2013,6 @@ async function loadNotificationCenter() {
         ` : ""}
       </div>
     `;
-
   }).join("");
 }
 
@@ -1932,13 +2085,13 @@ async function markAllNotificationsRead() {
 async function deleteReadNotifications() {
   if (!currentUserId) return;
 
- const confirmed = await showModal(
-  "Удаление уведомлений",
-  "Вы уверены, что хотите удалить все прочитанные уведомления?",
-  "confirm"
-);
+  const confirmed = await showModal(
+    "Удаление уведомлений",
+    "Вы уверены, что хотите удалить все прочитанные уведомления?",
+    "confirm"
+  );
 
-if (!confirmed) return;
+  if (!confirmed) return;
 
   const { data: reads, error: readsError } = await supabaseClient
     .from("activity_notification_reads")
@@ -1971,8 +2124,6 @@ if (!confirmed) return;
   await showModal("Готово", "Прочитанные уведомления удалены.");
 }
 
-
-
 function renderBotPoints() {
   const select = document.getElementById("botPoint");
 
@@ -1988,6 +2139,7 @@ function renderBotPoints() {
     `).join("")}
   `;
 }
+
 
 function renderAssignments() {
   const container = document.getElementById("assignments");
@@ -2668,47 +2820,48 @@ if (chartElement) {
           </button>
         `;
 
-    const accountsHTML = userAccounts.length
-      ? userAccounts.map(account => `
-          <div class="item">
-            <strong>${safe(account.nickname)}</strong>
-            <p>Сервер: ${safe(account.server || "Не указан")}</p>
-            <p>Точка набора:</p>
+    
+const accountsHTML = userAccounts.length
+  ? userAccounts.map(account => `
+      <div class="item">
+        <strong>${safe(account.nickname)}</strong>
+        <p>Сервер: ${safe(account.server || "Не указан")}</p>
+        <p>Точка набора:</p>
 
-            <select
-              onchange="adminAssignPoint(${account.id}, this.value)"
-              class="secondary"
+        <select
+          onchange="adminAssignPoint(${account.id}, this.value)"
+          class="secondary"
+        >
+          <option value="">Не назначена</option>
+          ${userPoints.map(point => `
+            <option
+              value="${point.id}"
+              ${String(account.point_id || "") === String(point.id) ? "selected" : ""}
             >
-              <option value="">Не назначена</option>
-              ${points.map(point => `
-                <option
-                  value="${point.id}"
-                  ${String(account.point_id || "") === String(point.id) ? "selected" : ""}
-                >
-                  ${safe(point.name)}
-                </option>
-              `).join("")}
-            </select>
+              ${safe(point.name)}
+            </option>
+          `).join("")}
+        </select>
 
-            <p style="color:${account.status === "Онлайн" ? "#22c55e" : "#ef4444"}">
-              ● ${safe(account.status || "Оффлайн")}
-            </p>
+        <p style="color:${account.status === "Онлайн" ? "#22c55e" : "#ef4444"}">
+          ● ${safe(account.status || "Оффлайн")}
+        </p>
 
-            <p>Последний вход: ${formatDate(account.last_login)}</p>
-            <p>Последний выход: ${formatDate(account.last_logout)}</p>
+        <p>Последний вход: ${formatDate(account.last_login)}</p>
+        <p>Последний выход: ${formatDate(account.last_logout)}</p>
 
-            <button class="secondary"
-              onclick="adminToggleAccountStatus(${account.id})">
-              Изменить статус
-            </button>
+        <button class="secondary"
+          onclick="adminToggleAccountStatus(${account.id})">
+          Изменить статус
+        </button>
 
-            <button class="secondary"
-              onclick="adminDeleteAccount(${account.id})">
-              Удалить аккаунт
-            </button>
-          </div>
-        `).join("")
-      : "<p>Игровых аккаунтов пока нет.</p>";
+        <button class="secondary"
+          onclick="adminDeleteAccount(${account.id})">
+          Удалить аккаунт
+        </button>
+      </div>
+    `).join("")
+  : "<p>Игровых аккаунтов пока нет.</p>";
 
     const pointsHTML = userPoints.length
       ? userPoints.map(point => `
@@ -3086,7 +3239,7 @@ async function logout() {
     document.getElementById("loginPassword").value = "";
     document.getElementById("loginMessage").textContent = "";
 }
-restoreSession();
+
 async function login() {
     const email = document.getElementById("loginEmail").value.trim();
     const password = document.getElementById("loginPassword").value;
