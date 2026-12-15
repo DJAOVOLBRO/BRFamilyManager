@@ -249,6 +249,26 @@ select option {
 .modal-buttons button {
   width: 100%;
 }
+.password-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.password-wrapper input {
+  flex: 1;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.password-toggle {
+  width: 45px !important;
+  min-width: 45px;
+  margin: 0 !important;
+  padding: 10px;
+  cursor: pointer;
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -276,86 +296,75 @@ supabaseClient
   <h2>Вход в BR Family Manager</h2>
 
   <div id="loginForm">
-    <input
-      id="loginEmail"
-      type="email"
-      placeholder="Электронная почта"
-    >
-
-  <div style="display: flex; gap: 8px; align-items: center;">
   <input
-    id="loginPassword"
-    type="password"
-    placeholder="Пароль"
-    style="flex: 1; min-width: 0;"
+    id="loginEmail"
+    type="email"
+    placeholder="Электронная почта"
   >
-  <button
-    type="button"
-    class="secondary"
-    style="width: auto; margin: 0;"
-    onclick="togglePassword('loginPassword', this)"
-  >👁</button>
-</div>>
 
-    <button onclick="login()">Войти</button>
-
-    <button
-      class="secondary"
-      onclick="showRegistrationForm()"
+  <div class="password-wrapper">
+    <input
+      id="loginPassword"
+      type="password"
+      placeholder="Пароль"
     >
-      Зарегистрироваться
-    </button>
+    <button
+      type="button"
+      class="password-toggle"
+      onclick="togglePassword('loginPassword', this)"
+    >👁</button>
+  </div>
+
+  <button onclick="login()">Войти</button>
+  <button class="secondary" onclick="showRegistrationForm()">Зарегистрироваться</button>
+  <p class="note" id="loginMessage"></p>
+</div>
+
 
     <p class="note" id="loginMessage"></p>
   </div>
 
   <div id="registrationForm" style="display: none;">
-    <h2>Регистрация</h2>
+  <h2>Регистрация</h2>
 
-    <input
-      id="registerEmail"
-      type="email"
-      placeholder="Электронная почта"
-    >
-
-   <div style="display: flex; gap: 8px; align-items: center;">
   <input
-    id="registerPassword"
-    type="password"
-    placeholder="Пароль"
-    style="flex: 1; min-width: 0;"
+    id="registerEmail"
+    type="email"
+    placeholder="Электронная почта"
   >
-  <button
-    type="button"
-    class="secondary"
-    style="width: auto; margin: 0;"
-    onclick="togglePassword('registerPassword', this)"
-  >👁</button>
-</div>
-    >
 
+  <div class="password-wrapper">
     <input
-      id="registerCode"
-      type="text"
-      inputmode="numeric"
-      maxlength="6"
-      placeholder="Шестизначный код приглашения"
+      id="registerPassword"
+      type="password"
+      placeholder="Пароль"
     >
-
-    <button onclick="register()">Подтвердить регистрацию</button>
-
     <button
-      class="secondary"
-      onclick="hideRegistrationForm()"
-    >
-      Назад ко входу
-    </button>
-
-    <p class="note" id="registerMessage"></p>
+      type="button"
+      class="password-toggle"
+      onclick="togglePassword('registerPassword', this)"
+    >👁</button>
   </div>
-</div>
 
-<div id="appContent" style="display: none;">
+  <input
+    id="registerCode"
+    type="text"
+    inputmode="numeric"
+    maxlength="6"
+    placeholder="Шестизначный код приглашения"
+  >
+
+  <button onclick="register()">Подтвердить регистрацию</button>
+
+  <button
+    class="secondary"
+    onclick="hideRegistrationForm()"
+  >
+    Назад ко входу
+  </button>
+
+  <p class="note" id="registerMessage"></p>
+</div>
 
 <h1>BR Family Manager</h1>
 <button class="secondary" onclick="logout()">Выйти из аккаунта</button>
@@ -1678,6 +1687,7 @@ async function loadPointsFromSupabase() {
   renderBotPoints();
   renderAssignments();
 }
+
 async function restoreSession() {
   const { data, error } = await supabaseClient.auth.getSession();
 
@@ -1689,27 +1699,41 @@ async function restoreSession() {
   if (!data.session) {
     return;
   }
-const { data: profile, error: profileError } = await supabaseClient
-  .from("profiles")
-  .select("role")
-  .eq("id", data.session.user.id)
-  .single();
 
-if (profileError) {
-  await showModal("Ошибка загрузки профиля", profileError.message);
-  return;
-}
+  const { data: profile, error: profileError } = await supabaseClient
+    .from("profiles")
+    .select("role")
+    .eq("id", data.session.user.id)
+    .single();
 
-currentUserRole = profile.role;
-document.getElementById("adminPanel").style.display =
-  (currentUserRole === "admin" || currentUserRole === "admin_helper")
-  ? "block"
-  : "none";
-  document.getElementById("invitationAdminCard").style.display =
-  currentUserRole === "admin" ? "block" : "none";
-console.log("Роль пользователя:", profile.role);
-  document.getElementById("loginCard").style.display = "none";
-  document.getElementById("appContent").style.display = "block";
+  if (profileError) {
+    await showModal("Ошибка загрузки профиля", profileError.message);
+    return;
+  }
+
+  currentUserRole = profile.role;
+
+  const adminPanel = document.getElementById("adminPanel");
+  if (adminPanel) {
+    adminPanel.style.display =
+      (currentUserRole === "admin" || currentUserRole === "admin_helper")
+        ? "block"
+        : "none";
+  }
+
+  const invitationAdminCard = document.getElementById("invitationAdminCard");
+  if (invitationAdminCard) {
+    invitationAdminCard.style.display =
+      currentUserRole === "admin" ? "block" : "none";
+  }
+
+  console.log("Роль пользователя:", profile.role);
+
+  const loginCard = document.getElementById("loginCard");
+  if (loginCard) loginCard.style.display = "none";
+
+  const appContent = document.getElementById("appContent");
+  if (appContent) appContent.style.display = "block";
 
   // Загружаем аккаунты из Supabase
   const { data: cloudAccounts, error: accountsError } =
@@ -1723,49 +1747,42 @@ console.log("Роль пользователя:", profile.role);
     return;
   }
 
-accounts = cloudAccounts
-  .filter(account =>
-    account.user_id === data.session.user.id
-  )
-  .map(account => ({
-    id: account.id,
-    nickname: account.nickname,
-    server: account.server,
-    pointId: account.point_id ? String(account.point_id) : "",
-    online: account.status === "Онлайн",
-    lastLogin: account.last_login,
-    lastLogout: account.last_logout
-  }));
+  accounts = cloudAccounts
+    .filter(account => account.user_id === data.session.user.id)
+    .map(account => ({
+      id: account.id,
+      nickname: account.nickname,
+      server: account.server,
+      pointId: account.point_id ? String(account.point_id) : "",
+      online: account.status === "Онлайн",
+      lastLogin: account.last_login,
+      lastLogout: account.last_logout
+    }));
 
   save();
   renderAccounts();
   renderAssignments();
 
-  // Загружаем точки из Supabase
   await loadPointsFromSupabase();
+  await loadLogsFromSupabase();
 
-  // Загружаем журнал из Supabase
-await loadLogsFromSupabase();
+  if (
+    currentUserRole === "admin" ||
+    currentUserRole === "admin_helper"
+  ) {
+    await loadUsersFromSupabase();
+  }
 
-// Загружаем пользователей для администратора
-if (
-  currentUserRole === "admin" ||
-  currentUserRole === "admin_helper"
-) {
-  await loadUsersFromSupabase();
+  await loadBotLogsFromSupabase();
+
+  const savedScrollY = sessionStorage.getItem("brfmScrollY");
+
+  if (savedScrollY !== null) {
+    window.scrollTo(0, Number(savedScrollY));
+    sessionStorage.removeItem("brfmScrollY");
+  }
 }
 
-// Загружаем личный журнал бота для всех пользователей
-await loadBotLogsFromSupabase();
-
-// Восстанавливаем прежнее положение страницы
-const savedScrollY = sessionStorage.getItem("brfmScrollY");
-
-if (savedScrollY !== null) {
-  window.scrollTo(0, Number(savedScrollY));
-  sessionStorage.removeItem("brfmScrollY");
-}
-}
 let invitationTimerInterval = null;
 
 function startInvitationTimer(expiresAt) {
@@ -1880,7 +1897,19 @@ function hideRegistrationForm() {
     document.getElementById("registrationForm").style.display = "none";
     document.getElementById("loginForm").style.display = "block";
 }
+function togglePassword(inputId, button) {
+  const input = document.getElementById(inputId);
 
+  if (!input) return;
+
+  if (input.type === "password") {
+    input.type = "text";
+    button.textContent = "🙈";
+  } else {
+    input.type = "password";
+    button.textContent = "👁";
+  }
+}
 async function register() {
     const email = document.getElementById("registerEmail").value.trim();
     const password = document.getElementById("registerPassword").value;
