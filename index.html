@@ -292,105 +292,100 @@ supabaseClient
 <div class="container">
   
 
+
 <div class="card" id="loginCard">
   <h2>Вход в BR Family Manager</h2>
 
   <div id="loginForm">
-  <input
-    id="loginEmail"
-    type="email"
-    placeholder="Электронная почта"
-  >
-
-  <div class="password-wrapper">
     <input
-      id="loginPassword"
-      type="password"
-      placeholder="Пароль"
+      id="loginEmail"
+      type="email"
+      placeholder="Электронная почта"
     >
-    <button
-      type="button"
-      class="password-toggle"
-      onclick="togglePassword('loginPassword', this)"
-    >👁</button>
-  </div>
 
-  <button onclick="login()">Войти</button>
-  <button class="secondary" onclick="showRegistrationForm()">Зарегистрироваться</button>
-  <p class="note" id="loginMessage"></p>
-</div>
+    <div class="password-wrapper">
+      <input
+        id="loginPassword"
+        type="password"
+        placeholder="Пароль"
+      >
+      <button
+        type="button"
+        class="password-toggle"
+        onclick="togglePassword('loginPassword', this)"
+      >👁</button>
+    </div>
 
-
+    <button onclick="login()">Войти</button>
+    <button class="secondary" onclick="showRegistrationForm()">Зарегистрироваться</button>
     <p class="note" id="loginMessage"></p>
   </div>
 
   <div id="registrationForm" style="display: none;">
-  <h2>Регистрация</h2>
+    <h2>Регистрация</h2>
 
-  <input
-    id="registerEmail"
-    type="email"
-    placeholder="Электронная почта"
-  >
-
-  <div class="password-wrapper">
     <input
-      id="registerPassword"
-      type="password"
-      placeholder="Пароль"
+      id="registerEmail"
+      type="email"
+      placeholder="Электронная почта"
     >
-    <button
-      type="button"
-      class="password-toggle"
-      onclick="togglePassword('registerPassword', this)"
-    >👁</button>
+
+    <div class="password-wrapper">
+      <input
+        id="registerPassword"
+        type="password"
+        placeholder="Пароль"
+      >
+      <button
+        type="button"
+        class="password-toggle"
+        onclick="togglePassword('registerPassword', this)"
+      >👁</button>
+    </div>
+
+    <input
+      id="registerCode"
+      type="text"
+      inputmode="numeric"
+      maxlength="6"
+      placeholder="Шестизначный код приглашения"
+    >
+
+    <button onclick="register()">Подтвердить регистрацию</button>
+    <button class="secondary" onclick="hideRegistrationForm()">Назад ко входу</button>
+    <p class="note" id="registerMessage"></p>
   </div>
-
-  <input
-    id="registerCode"
-    type="text"
-    inputmode="numeric"
-    maxlength="6"
-    placeholder="Шестизначный код приглашения"
-  >
-
-  <button onclick="register()">Подтвердить регистрацию</button>
-
-  <button
-    class="secondary"
-    onclick="hideRegistrationForm()"
-  >
-    Назад ко входу
-  </button>
-
-  <p class="note" id="registerMessage"></p>
 </div>
 
-<h1>BR Family Manager</h1>
-<button class="secondary" onclick="logout()">Выйти из аккаунта</button>
+<div id="appContent" style="display: none;">
+  <h1>BR Family Manager</h1>
+  <button class="secondary" onclick="logout()">Выйти из аккаунта</button>
+  
+<p class="note">Панель управления аккаунтами и точками набора</p>
+
 <div class="card" id="adminPanel" style="display: none;">
   <h2>Панель администратора</h2>
   <p>Управление пользователями и настройками BR Family Manager.</p>
+
   <h3>Зарегистрированные пользователи</h3>
-<div id="adminUsers">
-  Загрузка пользователей...
+  <div id="adminUsers">
+    Загрузка пользователей...
+  </div>
+
+  <div class="card" id="invitationAdminCard" style="display: none;">
+    <h3>Код приглашения</h3>
+    <p class="note">Один активный код. Срок действия — 3 минуты.</p>
+
+    <h2 id="invitationCode">Код ещё не создан</h2>
+    <p id="invitationTimer" class="note">Ожидание генерации</p>
+
+    <button onclick="generateInvitationCode()">
+      Создать новый код
+    </button>
+  </div>
 </div>
 
-<div class="card" id="invitationAdminCard" style="display: none;">
-  <h3>Код приглашения</h3>
-  <p class="note">Один активный код. Срок действия — 3 минуты.</p>
 
-  <h2 id="invitationCode">Код ещё не создан</h2>
-  <p id="invitationTimer" class="note">Ожидание генерации</p>
-
-  <button onclick="generateInvitationCode()">
-    Создать новый код
-  </button>
-</div>
-</div>
-<p class="note">Панель управления аккаунтами и точками набора</p>
-
-<div class="card">
 <h2>Мои аккаунты</h2>
 <div id="accounts"></div>
 <h3>Добавить аккаунт</h3>
