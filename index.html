@@ -364,6 +364,297 @@ select option {
   }
 }
 
+/* ===== БОКОВОЕ МЕНЮ И РАЗДЕЛЫ ===== */
+
+.app-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+  width: 100%;
+}
+
+.sidebar {
+  width: 245px;
+  min-width: 245px;
+  min-height: calc(100vh - 40px);
+  position: sticky;
+  top: 20px;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px;
+  background: #171c27;
+  border: 1px solid #2b3343;
+  border-radius: 16px;
+  box-sizing: border-box;
+}
+
+.sidebar-brand {
+  padding: 4px 10px 22px;
+  border-bottom: 1px solid #303747;
+  margin-bottom: 18px;
+}
+
+.sidebar-brand h2 {
+  margin: 0;
+  color: #ff4545;
+  font-size: 23px;
+}
+
+.sidebar-brand span {
+  display: block;
+  margin-top: 5px;
+  color: #8993a5;
+  font-size: 12px;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sidebar .nav-item {
+  width: 100%;
+  padding: 12px 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: #c4cad5;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background .2s, color .2s, border-color .2s;
+}
+
+.sidebar .nav-item:hover {
+  background: #252d3b;
+  color: #fff;
+}
+
+.sidebar .nav-item.active {
+  background: rgba(255, 69, 69, .13);
+  border-color: rgba(255, 69, 69, .35);
+  color: #ff6565;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid #303747;
+}
+
+.sidebar-bottom .nav-item {
+  color: #ff7777;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.content-header {
+  margin-bottom: 20px;
+}
+
+.content-header h1 {
+  margin-bottom: 6px;
+}
+
+.content-section {
+  display: none;
+  animation: sectionFadeIn .2s ease;
+}
+
+.content-section.active {
+  display: block;
+}
+
+.content-section > .card {
+  margin-bottom: 18px;
+}
+
+@keyframes sectionFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Карточки статистики */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.stat-card {
+  padding: 15px;
+  background: #252d3b;
+  border: 1px solid #343e50;
+  border-radius: 10px;
+}
+
+.stat-card span {
+  display: block;
+  color: #aab3c2;
+  font-size: 12px;
+}
+
+.stat-card strong {
+  display: block;
+  margin-top: 8px;
+  color: #ff6565;
+  font-size: 23px;
+}
+
+/* Мобильная версия */
+@media (max-width: 850px) {
+  .app-layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    position: relative;
+    top: 0;
+    width: 100%;
+    min-width: 0;
+    min-height: auto;
+  }
+
+  .sidebar-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sidebar-bottom {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+
+  .main-content {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar-nav {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar .nav-item {
+    padding: 11px;
+  }
+}
+/* Карточка профиля на главной */
+.profile-home-card {
+  padding: 22px;
+  margin-bottom: 20px;
+}
+
+.profile-home-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.profile-avatar {
+  width: 64px;
+  height: 64px;
+  min-width: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #ff4545, #a91f2b);
+  color: #fff;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.profile-main-info h2 {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+
+.profile-role {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: #30394a;
+  color: #d7deea;
+  font-size: 12px;
+}
+
+.profile-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.profile-detail {
+  padding: 12px;
+  border-radius: 10px;
+  background: #252d3b;
+  min-width: 0;
+}
+
+.profile-detail span {
+  display: block;
+  color: #aab2c2;
+  font-size: 12px;
+}
+
+.profile-detail strong {
+  display: block;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .profile-details {
+    grid-template-columns: 1fr;
+  }
+}
+/* Всплывающее приветствие после входа */
+.login-toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translate(-50%, -120px);
+  opacity: 0;
+  z-index: 99999;
+  width: min(420px, calc(100% - 30px));
+  padding: 16px 20px;
+  border: 1px solid rgba(255, 69, 69, 0.45);
+  border-radius: 14px;
+  background: linear-gradient(135deg, #252d3b, #171c27);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+  transition: transform 0.45s ease, opacity 0.45s ease;
+}
+
+.login-toast.show {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+.login-toast strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #ff5555;
+  font-size: 17px;
+}
+
+.login-toast span {
+  color: #d7deea;
+  font-size: 14px;
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -453,276 +744,287 @@ supabaseClient
 </div>
 
 
-<div id="appContent" style="display: none;">
-  <h1>Black Russia Manager</h1>
-  <button class="secondary" onclick="logout()">Выйти из аккаунта</button>
 
-  <p class="note">Панель управления аккаунтами и точками набора</p>
+<div id="appContent" style="display: none;">
+  <div class="app-layout">
+
+    <!-- Боковая панель -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <h2>BR Manager</h2>
+        <span>Family Control</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" onclick="showSection('home', this)">🏠 Главная</button>
+        <button class="nav-item" onclick="showSection('accountsSection', this)">🎮 Игровые аккаунты</button>
+        <button class="nav-item" onclick="showSection('assignmentsSection', this)">🔗 Назначение точек</button>
+        <button class="nav-item" onclick="showSection('botSection', this)">🤖 Управление ботом</button>
+        <button class="nav-item" onclick="showSection('botLogsSection', this)">📜 Журнал бота</button>
+        <button class="nav-item" onclick="showSection('logsSection', this)">📋 Общий журнал</button>
+        <button class="nav-item" onclick="showSection('favoritesSection', this)">⭐ Избранное</button>
+        <button class="nav-item" onclick="showSection('profileSection', this)">👤 Мой профиль</button>
+        <button class="nav-item" id="adminNavButton" onclick="showSection('adminSection', this)" style="display:none;">🛡 Админ-панель</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <button class="nav-item" onclick="logout()">🚪 Выйти из аккаунта</button>
+      </div>
+    </aside>
+
+    <!-- Основная область -->
+    <main class="main-content">
+
+      <header class="content-header">
+        <div>
+          <h1>Black Russia Manager</h1>
+          <p class="note">Панель управления аккаунтами и точками набора</p>
+        </div>
+      </header>
+
+      
+<section class="content-section active" id="home">
+
+  <div class="card profile-home-card">
+    <div class="profile-home-header">
+      <div class="profile-avatar" id="homeProfileAvatar">?</div>
+
+      <div class="profile-main-info">
+        <h2 id="homeProfileEmail">Загрузка профиля...</h2>
+        <span id="homeProfileRole" class="profile-role">Пользователь</span>
+      </div>
+    </div>
+
+    <div class="profile-details">
+      <div class="profile-detail">
+        <span>Email</span>
+        <strong id="homeProfileEmailDetail">—</strong>
+      </div>
+
+      <div class="profile-detail">
+        <span>Роль</span>
+        <strong id="homeProfileRoleDetail">—</strong>
+      </div>
+
+      <div class="profile-detail">
+        <span>Дата регистрации</span>
+        <strong id="homeProfileCreated">—</strong>
+      </div>
+
+      <div class="profile-detail">
+        <span>Статус</span>
+        <strong id="homeProfileStatus">Активен</strong>
+      </div>
+    </div>
+  </div>
 
   
 
-  <div class="card" id="adminPanel" style="display: none;">
- 
-<h2>Панель администратора</h2>
-
-<p>Управление пользователями и настройками BR Family Manager.</p>
-
-<button class="secondary" type="button" onclick="toggleMonitoring()">
-  📊 Мониторинг
-</button>
-
-<!-- Общая статистика -->
-<div class="admin-statistics" id="adminMonitoring" hidden>
-  <h3>📊 Общая статистика</h3>
-
-  <div class="stats-grid">
-    <div class="stat-card">
-      <span>Всего пользователей</span>
-      <strong id="statTotalUsers">—</strong>
-    </div>
-
-    <div class="stat-card">
-      <span>Сейчас на сайте</span>
-      <strong id="statOnlineUsers">—</strong>
-    </div>
-
-    <div class="stat-card">
-      <span>Игровые аккаунты</span>
-      <strong id="statTotalAccounts">—</strong>
-    </div>
-
-    <div class="stat-card">
-      <span>Аккаунты онлайн</span>
-      <strong id="statOnlineAccounts">—</strong>
-    </div>
-
-    <div class="stat-card">
-      <span>Точки набора</span>
-      <strong id="statTotalPoints">—</strong>
-    </div>
-
-    <div class="stat-card">
-      <span>Заблокированные</span>
-      <strong id="statBannedUsers">—</strong>
-    </div>
+  <div class="card" id="invitationAdminCard" style="display:none;">
+    <h3>Код приглашения</h3>
+    <p class="note">Один активный код. Срок действия — 3 минуты.</p>
+    <h2 id="invitationCode">Код ещё не создан</h2>
+    <p id="invitationTimer" class="note">Ожидание генерации</p>
+    <button onclick="generateInvitationCode()">Создать новый код</button>
   </div>
 
-  <div class="registration-chart">
-  <h3>📈 Регистрации за последние 7 дней</h3>
-  <div id="registrationChart">
-    Загрузка графика...
+</section>
+
+
+      <!-- Игровые аккаунты -->
+      <section class="content-section" id="accountsSection">
+        <div class="card">
+          <h2>Мои аккаунты</h2>
+          <div id="accounts"></div>
+
+          <h3>Добавить аккаунт</h3>
+          <input id="nickname" placeholder="Игровой ник">
+          <input id="server" placeholder="Название сервера">
+          <input id="gamePassword" type="password" placeholder="Пароль игрового аккаунта">
+          <button onclick="addAccount()">Добавить аккаунт</button>
+          <p class="note">Пароль будет храниться в зашифрованном виде.</p>
+        </div>
+      </section>
+
+      <!-- Назначение точек -->
+<section class="content-section" id="assignmentsSection">
+
+  <div class="card">
+    <h2>Создание точек набора</h2>
+
+    <input id="pointName" placeholder="Название точки">
+    <input id="pointServer" placeholder="Название сервера">
+
+    <div class="grid">
+      <input id="coordX" type="number" step="any" placeholder="Координата X">
+      <input id="coordY" type="number" step="any" placeholder="Координата Y">
+      <input id="coordZ" type="number" step="any" placeholder="Координата Z">
+      <input id="radius" type="number" min="1" max="100" value="10" placeholder="Радиус в метрах">
+    </div>
+
+    <button onclick="addPoint()">Сохранить точку</button>
+    <div id="points"></div>
   </div>
-</div>
-</div>
 
+  <div class="card">
+    <h2>Назначение точек аккаунтам</h2>
+    <p class="note">Выбери отдельную точку для каждого аккаунта.</p>
+    <div id="assignments"></div>
+  </div>
 
-<div class="item" id="activityLogSection">
+  <div class="card">
+    <h2>Назначенная точка для бота</h2>
 
-  <button
-    class="secondary"
-    type="button"
-    onclick="toggleActivityLogs()"
-    style="width: 100%; text-align: left;"
-  >
-    📜 История действий ▼
-  </button>
-
-  <div id="activityLogsPanel" hidden style="margin-top: 12px;">
-
-    <h3>🏆 Самые активные пользователи</h3>
-
-    <select id="activityRankingPeriod" onchange="loadActivityRanking()">
-      <option value="all">За всё время</option>
-      <option value="7">За последние 7 дней</option>
-      <option value="30">За последние 30 дней</option>
+    <select id="botPoint" onchange="changeBotPoint(this.value)">
+      <option value="">Точка не выбрана</option>
     </select>
-
-    <button
-      class="secondary"
-      type="button"
-      onclick="loadActivityRanking()"
-    >
-      🔄 Обновить рейтинг
-    </button>
-
-    <div
-      id="activityRanking"
-      style="max-height: 300px; overflow-y: auto; margin: 10px 0 20px;"
-    >
-      Рейтинг ещё не загружен.
-    </div>
-
-    <hr>
-
-    <h3>📜 История действий</h3>
-
-    <button
-      class="secondary"
-      type="button"
-      onclick="markAllNotificationsRead()"
-    >
-      ✓ Прочитать всё
-    </button>
-
-    <button
-      class="secondary"
-      type="button"
-      onclick="deleteReadNotifications()"
-    >
-      🗑 Удалить прочитанное
-    </button>
-
-    <button
-      class="secondary"
-      type="button"
-      onclick="loadActivityLogs()"
-    >
-      🔄 Обновить историю
-    </button>
-
-    <div
-      id="activityLogs"
-      style="max-height: 300px; overflow-y: auto; margin-top: 10px;"
-    >
-      История ещё не загружена.
-    </div>
-
   </div>
-</div>
 
-<h3>Зарегистрированные пользователи</h3>
-
-<div id="adminUsers">
-  Загрузка пользователей...
-</div>
-
-<!-- Окно создания точки пользователя -->
-<div id="adminPointModal" class="modal" style="display: none;">
-  <div class="modal-content">
-    <h3>Создание точки пользователя</h3>
-
-    <input id="adminPointName" placeholder="Название точки">
-    <input id="adminPointServer" placeholder="Название сервера">
-
-    <input id="adminPointX" type="number" step="any" placeholder="Координата X">
-    <input id="adminPointY" type="number" step="any" placeholder="Координата Y">
-    <input id="adminPointZ" type="number" step="any" placeholder="Координата Z">
-
-    <input id="adminPointRadius" type="number" min="1" max="100" value="10" placeholder="Радиус">
-
-    <button onclick="adminSavePointForUser()">Создать точку</button>
-    <button class="secondary" onclick="adminClosePointModal()">Отмена</button>
-  </div>
-</div>
-
-</div>
-
-<!-- Код приглашения -->
-<div class="card" id="invitationAdminCard" style="display: none;">
-  <h3>Код приглашения</h3>
-  <p class="note">Один активный код. Срок действия — 3 минуты.</p>
-
-  <h2 id="invitationCode">Код ещё не создан</h2>
-  <p id="invitationTimer" class="note">Ожидание генерации</p>
-
-  <button onclick="generateInvitationCode()">
-    Создать новый код
-  </button>
-</div>
-
-<!-- Мои аккаунты -->
-<div class="card">
-  <h2>Мои аккаунты</h2>
-  <div id="accounts"></div>
-
-  <h3>Добавить аккаунт</h3>
-  <input id="nickname" placeholder="Игровой ник">
-  <input id="server" placeholder="Название сервера">
-  <input id="gamePassword" type="password" placeholder="Пароль игрового аккаунта">
-
-  <button onclick="addAccount()">Добавить аккаунт</button>
-  <p class="note">Пароль будет храниться в зашифрованном виде.</p>
-</div>
+</section>
 
 <!-- Управление ботом -->
-<div class="card">
-  <h2>Управление ботом</h2>
+<section class="content-section" id="botSection">
 
-  <label>Назначенная точка набора</label>
-  <select id="botPoint" onchange="changeBotPoint(this.value)">
-    <option value="">Точка не выбрана</option>
-  </select>
+  <div class="card">
+    <h2>Управление ботом</h2>
 
-  <p class="bot-status-line">
-    Статус бота:
-    <span id="botStatus" class="bot-status offline">Не подключён</span>
-  </p>
+    <p class="bot-status-line">
+      Статус бота:
+      <span id="botStatus" class="bot-status offline">Не подключён</span>
+    </p>
 
-  <div class="bot-controls">
-    <button class="bot-start" onclick="startBot()">
-      <span>▶</span> Запустить бота
-    </button>
+    <div class="bot-controls">
+      <button class="bot-start" onclick="startBot()">
+        <span>▶</span> Запустить бота
+      </button>
 
-    <button class="bot-stop" onclick="stopBot()">
-      <span>■</span> Остановить бота
-    </button>
+      <button class="bot-stop" onclick="stopBot()">
+        <span>■</span> Остановить бота
+      </button>
+    </div>
+
+    <p class="note bot-note">
+      Управление игровым ботом пока работает в тестовом режиме.
+    </p>
   </div>
 
-  <p class="note bot-note">
-    Управление игровым ботом пока работает в тестовом режиме.
-  </p>
-</div>
+</section>
+      <!-- Журнал бота -->
+      <section class="content-section" id="botLogsSection">
+        <div class="card">
+          <h2>Журнал бота</h2>
+          <button class="secondary" onclick="clearBotLogs()">Очистить журнал бота</button>
+          <div id="botLogs">Записей пока нет.</div>
+        </div>
+      </section>
 
-<!-- Журнал бота -->
-<div class="card">
-  <h2>Журнал бота</h2>
+      <!-- Общий журнал -->
+      <section class="content-section" id="logsSection">
+        <div class="card">
+          <h2>Общий журнал</h2>
+          <button class="secondary" onclick="clearLogs()">Очистить журнал</button>
+          <div id="logs" class="note"></div>
+        </div>
+      </section>
 
-  <button class="secondary" onclick="clearBotLogs()">
-    Очистить журнал бота
-  </button>
+      <!-- Избранное -->
+      <section class="content-section" id="favoritesSection">
+        <div class="card">
+          <h2>⭐ Избранные точки</h2>
+          <div id="favoritePoints"></div>
+        </div>
+      </section>
 
-  <div id="botLogs">
-    Записей пока нет.
+      <!-- Профиль -->
+      <section class="content-section" id="profileSection">
+        <div class="card">
+          <h2>👤 Мой профиль</h2>
+          <div id="profileCard">
+            <p class="note">Информация профиля будет добавлена следующим шагом.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Админ-панель -->
+      <section class="content-section" id="adminSection">
+        <div class="card" id="adminPanel" style="display:none;">
+          <h2>Панель администратора</h2>
+          <p>Управление пользователями и настройками BR Family Manager.</p>
+
+          <button class="secondary" type="button" onclick="toggleMonitoring()">📊 Мониторинг</button>
+
+          <div class="admin-statistics" id="adminMonitoring" hidden>
+            <h3>📊 Общая статистика</h3>
+
+            <div class="stats-grid">
+              <div class="stat-card"><span>Всего пользователей</span><strong id="statTotalUsers">—</strong></div>
+              <div class="stat-card"><span>Сейчас на сайте</span><strong id="statOnlineUsers">—</strong></div>
+              <div class="stat-card"><span>Игровые аккаунты</span><strong id="statTotalAccounts">—</strong></div>
+              <div class="stat-card"><span>Аккаунты онлайн</span><strong id="statOnlineAccounts">—</strong></div>
+              <div class="stat-card"><span>Точки набора</span><strong id="statTotalPoints">—</strong></div>
+              <div class="stat-card"><span>Заблокированные</span><strong id="statBannedUsers">—</strong></div>
+            </div>
+
+            <div class="registration-chart">
+              <h3>📈 Регистрации за последние 7 дней</h3>
+              <div id="registrationChart">Загрузка графика...</div>
+            </div>
+          </div>
+
+          <div class="item" id="activityLogSection">
+            <button class="secondary" type="button" onclick="toggleActivityLogs()" style="width:100%;text-align:left;">
+              📜 История действий ▼
+            </button>
+
+            <div id="activityLogsPanel" hidden style="margin-top:12px;">
+              <h3>🏆 Самые активные пользователи</h3>
+
+              <select id="activityRankingPeriod" onchange="loadActivityRanking()">
+                <option value="all">За всё время</option>
+                <option value="7">За последние 7 дней</option>
+                <option value="30">За последние 30 дней</option>
+              </select>
+
+              <button class="secondary" type="button" onclick="loadActivityRanking()">🔄 Обновить рейтинг</button>
+              <div id="activityRanking" style="max-height:300px;overflow-y:auto;margin:10px 0 20px;">
+                Рейтинг ещё не загружен.
+              </div>
+
+              <hr>
+
+              <h3>📜 История действий</h3>
+              <button class="secondary" type="button" onclick="markAllNotificationsRead()">✓ Прочитать всё</button>
+              <button class="secondary" type="button" onclick="deleteReadNotifications()">🗑 Удалить прочитанное</button>
+              <button class="secondary" type="button" onclick="loadActivityLogs()">🔄 Обновить историю</button>
+              <div id="activityLogs" style="max-height:300px;overflow-y:auto;margin-top:10px;">
+                История ещё не загружена.
+              </div>
+            </div>
+          </div>
+
+          <h3>Зарегистрированные пользователи</h3>
+          <div id="adminUsers">Загрузка пользователей...</div>
+
+          <div id="adminPointModal" class="modal" style="display:none;">
+            <div class="modal-content">
+              <h3>Создание точки пользователя</h3>
+              <input id="adminPointName" placeholder="Название точки">
+              <input id="adminPointServer" placeholder="Название сервера">
+              <input id="adminPointX" type="number" step="any" placeholder="Координата X">
+              <input id="adminPointY" type="number" step="any" placeholder="Координата Y">
+              <input id="adminPointZ" type="number" step="any" placeholder="Координата Z">
+              <input id="adminPointRadius" type="number" min="1" max="100" value="10" placeholder="Радиус">
+              <button onclick="adminSavePointForUser()">Создать точку</button>
+              <button class="secondary" onclick="adminClosePointModal()">Отмена</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
   </div>
 </div>
 
-<!-- Точки набора -->
-<div class="card">
-  <h2>Точки набора</h2>
-
-  <input id="pointName" placeholder="Название точки">
-  <input id="pointServer" placeholder="Название сервера">
-
-  <div class="grid">
-    <input id="coordX" type="number" step="any" placeholder="Координата X">
-    <input id="coordY" type="number" step="any" placeholder="Координата Y">
-    <input id="coordZ" type="number" step="any" placeholder="Координата Z">
-    <input id="radius" type="number" min="1" max="100" value="10" placeholder="Радиус в метрах">
-  </div>
-
-  <button onclick="addPoint()">Сохранить точку</button>
-  <div id="points"></div>
-</div>
-
-<!-- Назначение точек аккаунтам -->
-<div class="card">
-  <h2>Назначение точек аккаунтам</h2>
-  <p class="note">Выбери отдельную точку для каждого аккаунта.</p>
-  <div id="assignments"></div>
-</div>
-
-<!-- Общий журнал -->
-<div class="card">
-  <h2>Общий журнал</h2>
-
-  <button class="secondary" onclick="clearLogs()">
-    Очистить журнал
-  </button>
-
-  <div id="logs" class="note"></div>
-</div>
-
-</div>
 
 <script>
 let accounts = JSON.parse(localStorage.getItem("br_accounts") || "[]");
@@ -3326,6 +3628,105 @@ async function loadActivityLogs() {
   }).join("");
 }
 
+function showSection(sectionId, button = null) {
+  const sections = document.querySelectorAll(".content-section");
+
+  sections.forEach(section => {
+    section.classList.toggle("active", section.id === sectionId);
+  });
+
+  document.querySelectorAll(".sidebar .nav-item").forEach(item => {
+    item.classList.remove("active");
+  });
+
+  if (button) {
+    button.classList.add("active");
+  } else {
+    const activeButton = document.querySelector(
+      `.sidebar .nav-item[onclick*="showSection('${sectionId}'"]`
+    );
+
+    if (activeButton) {
+      activeButton.classList.add("active");
+    }
+  }
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function renderHomeProfile(user) {
+  const email = user.email || "Email не указан";
+
+  const roleNames = {
+    admin: "Администратор",
+    admin_helper: "Помощник администратора",
+    player: "Игрок"
+  };
+
+  const role = roleNames[currentUserRole] || "Пользователь";
+  const createdAt = user.created_at
+    ? new Date(user.created_at).toLocaleDateString("ru-RU")
+    : "Нет данных";
+
+  const avatar = email.trim().charAt(0).toUpperCase() || "?";
+
+  const elements = {
+    avatar: document.getElementById("homeProfileAvatar"),
+    email: document.getElementById("homeProfileEmail"),
+    role: document.getElementById("homeProfileRole"),
+    emailDetail: document.getElementById("homeProfileEmailDetail"),
+    roleDetail: document.getElementById("homeProfileRoleDetail"),
+    created: document.getElementById("homeProfileCreated"),
+    status: document.getElementById("homeProfileStatus")
+  };
+
+  if (elements.avatar) elements.avatar.textContent = avatar;
+  if (elements.email) elements.email.textContent = email;
+  if (elements.role) elements.role.textContent = role;
+  if (elements.emailDetail) elements.emailDetail.textContent = email;
+  if (elements.roleDetail) elements.roleDetail.textContent = role;
+  if (elements.created) elements.created.textContent = createdAt;
+  if (elements.status) elements.status.textContent = "Активен";
+}
+function showLoginToast(email) {
+  const oldToast = document.getElementById("loginToast");
+  if (oldToast) oldToast.remove();
+
+  const roleNames = {
+    admin: "Администратор",
+    admin_helper: "Помощник администратора",
+    player: "Игрок"
+  };
+
+  const roleName = roleNames[currentUserRole] || "Пользователь";
+
+  const toast = document.createElement("div");
+  toast.id = "loginToast";
+  toast.className = "login-toast";
+
+  const title = document.createElement("strong");
+  title.textContent = `Добро пожаловать, ${roleName}!`;
+
+  const message = document.createElement("span");
+  message.textContent = email
+    ? `Рады видеть тебя, ${email}!`
+    : "Ты успешно вошёл в BR Manager.";
+
+  toast.appendChild(title);
+  toast.appendChild(message);
+  document.body.appendChild(toast);
+
+  requestAnimationFrame(() => {
+    toast.classList.add("show");
+  });
+
+  setTimeout(() => {
+    toast.classList.remove("show");
+
+    setTimeout(() => {
+      toast.remove();
+    }, 500);
+  }, 3000);
+}
 async function restoreSession() {
   const loginCard = document.getElementById("loginCard");
   const appContent = document.getElementById("appContent");
@@ -3369,11 +3770,24 @@ if (profile.is_banned) {
 
   await showModal(
     "Аккаунт заблокирован",
-    "Доступ к BR Manager заблокирован администрацией."
+    "Доступ к Black Russia Manager заблокирован администрацией."
   );
   return;
 }
   currentUserRole = profile.role;
+renderHomeProfile(data.session.user);
+
+const adminNavButton = document.getElementById("adminNavButton");
+
+if (adminNavButton) {
+  adminNavButton.style.display =
+    (currentUserRole === "admin" || currentUserRole === "admin_helper")
+      ? "block"
+      : "none";
+}
+
+showSection("home");
+
   const adminStatsGrid = document.getElementById("adminStatsGrid");
 
 if (adminStatsGrid) {
@@ -3578,7 +3992,9 @@ async function login() {
 
     await restoreSession();
 
-    message.textContent = "Вход выполнен успешно!";
+showLoginToast(data.user?.email || email);
+
+message.textContent = "Вход выполнен успешно!";
 }
 function toggleMonitoring() {
   const monitoring = document.getElementById("adminMonitoring");
@@ -3675,7 +4091,9 @@ async function register() {
 
         await restoreSession();
 
-        message.textContent = "Регистрация и вход выполнены успешно!";
+showLoginToast(email);
+
+message.textContent = "Регистрация и вход выполнены успешно!";
     } catch (error) {
         message.textContent = "Ошибка: " + error.message;
     } finally {
