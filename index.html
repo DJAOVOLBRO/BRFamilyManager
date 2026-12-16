@@ -508,16 +508,12 @@ supabaseClient
   </div>
 
   <div class="registration-chart">
-    <h3>📈 Регистрации за последние 7 дней</h3>
-    <div id="registrationChart">
-      Загрузка графика...
-    </div>
+  <h3>📈 Регистрации за последние 7 дней</h3>
+  <div id="registrationChart">
+    Загрузка графика...
   </div>
 </div>
-
-
-
-
+</div>
 
 <div class="item" id="activityLogSection">
 
@@ -531,6 +527,22 @@ supabaseClient
   </button>
 
   <div id="activityLogsPanel" hidden style="margin-top: 12px;">
+
+    <button
+      class="secondary"
+      type="button"
+      onclick="markAllNotificationsRead()"
+    >
+      ✓ Прочитать всё
+    </button>
+
+    <button
+      class="secondary"
+      type="button"
+      onclick="deleteReadNotifications()"
+    >
+      🗑 Удалить прочитанное
+    </button>
 
     <button
       class="secondary"
@@ -550,10 +562,6 @@ supabaseClient
   </div>
 </div>
 
-
-
-
-  
 <h3>Зарегистрированные пользователи</h3>
 
 <div id="adminUsers">
@@ -579,7 +587,6 @@ supabaseClient
   </div>
 </div>
 
-</div>
 </div>
 
 <!-- Код приглашения -->
@@ -637,8 +644,6 @@ supabaseClient
     Управление игровым ботом пока работает в тестовом режиме.
   </p>
 </div>
-
-
 
 <!-- Журнал бота -->
 <div class="card">
@@ -1792,6 +1797,7 @@ function renderPoints() {
     `).join("") : '<p class="note">Точек пока нет.</p>';
 }
 
+
 async function loadActivityLogs() {
   const container = document.getElementById("activityLogs");
 
@@ -1823,21 +1829,43 @@ async function loadActivityLogs() {
     return;
   }
 
-  container.innerHTML = data.map(item => `
-    <div class="item">
-      <strong>${safe(item.action)}</strong>
-      <p>${safe(item.details || "")}</p>
-      <small>${safe(
-        new Date(item.created_at).toLocaleString("ru-RU")
-      )}</small>
-      <p class="note">
-        ID пользователя: ${safe(
-          item.user_id || "Удалённый пользователь"
-        )}
-      </p>
-    </div>
-  `).join("");
+  const { data: reads, error: readsError } = await supabaseClient
+    .from("activity_notification_reads")
+    .select("activity_log_id")
+    .eq("user_id", currentUserId);
+
+  if (readsError) {
+    container.textContent = "Ошибка загрузки статусов: " + readsError.message;
+    return;
+  }
+
+  const readIds = new Set(
+    (reads || []).map(item => item.activity_log_id)
+  );
+
+  container.innerHTML = data.map(item => {
+    const isRead = readIds.has(item.id);
+
+    return `
+      <div class="item">
+        <strong>
+          ${isRead ? "✓ Прочитано" : "🔴 Новое"}
+          — ${safe(item.action)}
+        </strong>
+        <p>${safe(item.details || "")}</p>
+        <small>${safe(
+          new Date(item.created_at).toLocaleString("ru-RU")
+        )}</small>
+        <p class="note">
+          ID пользователя: ${safe(
+            item.user_id || "Удалённый пользователь"
+          )}
+        </p>
+      </div>
+    `;
+  }).join("");
 }
+
 
 function showAdminNotification(title, message) {
   if (
@@ -2033,6 +2061,7 @@ async function markNotificationRead(activityLogId) {
   await loadNotificationCenter();
 }
 
+
 async function markAllNotificationsRead() {
   if (!currentUserId) return;
 
@@ -2055,12 +2084,17 @@ async function markAllNotificationsRead() {
     return;
   }
 
-  const readIds = new Set((reads || []).map(item => item.activity_log_id));
+  const readIds = new Set(
+    (reads || []).map(item => item.activity_log_id)
+  );
+
   const unreadIds = (logs || [])
     .filter(item => !readIds.has(item.id))
     .map(item => item.id);
 
   if (unreadIds.length === 0) {
+    await loadActivityLogs();
+    await loadNotificationCenter();
     await showModal("Уведомления", "Новых уведомлений нет.");
     return;
   }
@@ -2079,8 +2113,13 @@ async function markAllNotificationsRead() {
     return;
   }
 
+  await loadActivityLogs();
   await loadNotificationCenter();
+
+  await showModal("Готово", "Все уведомления отмечены прочитанными.");
 }
+
+
 
 async function deleteReadNotifications() {
   if (!currentUserId) return;
@@ -2120,9 +2159,13 @@ async function deleteReadNotifications() {
     return;
   }
 
+  // Сразу обновляем оба списка без перезагрузки страницы
+  await loadActivityLogs();
   await loadNotificationCenter();
+
   await showModal("Готово", "Прочитанные уведомления удалены.");
 }
+
 
 function renderBotPoints() {
   const select = document.getElementById("botPoint");
