@@ -655,6 +655,1766 @@ select option {
   color: #d7deea;
   font-size: 14px;
 }
+
+/* ===== BR MANAGER PREMIUM GAMING DESIGN ===== */
+
+:root {
+  --bg-main: #090d18;
+  --bg-card: rgba(22, 30, 49, 0.82);
+  --accent-blue: #638cff;
+  --accent-purple: #9b75ff;
+  --border-glass: rgba(148, 163, 255, 0.18);
+  --text-muted: #a8b3ca;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 15% 0%, rgba(80, 105, 220, 0.16), transparent 40%),
+    radial-gradient(ellipse at 90% 15%, rgba(145, 75, 255, 0.12), transparent 35%),
+    var(--bg-main);
+  color: #f4f6ff;
+}
+
+.container {
+  max-width: 1100px;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  border-radius: 18px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+
+.card:hover {
+  border-color: rgba(120, 145, 255, 0.4);
+  transform: translateY(-2px);
+}
+
+h1 {
+  color: #a8baff;
+  text-shadow: 0 0 22px rgba(99, 140, 255, 0.25);
+}
+
+h2 {
+  color: #e2e8ff;
+}
+
+.note {
+  color: var(--text-muted);
+}
+
+input, select {
+  background: rgba(8, 14, 29, 0.8);
+  border: 1px solid var(--border-glass);
+  border-radius: 11px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 3px rgba(99, 140, 255, 0.13);
+}
+
+button {
+  background: linear-gradient(120deg, #527cff, #895bea);
+  border-radius: 11px;
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+button:hover {
+  filter: brightness(1.13);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 18px rgba(99, 110, 255, 0.22);
+}
+
+.secondary {
+  background: #303b55;
+}
+
+.item {
+  background: rgba(9, 15, 30, 0.72);
+  border: 1px solid rgba(148, 163, 255, 0.10);
+  border-radius: 12px;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+
+  .card {
+    padding: 15px;
+    border-radius: 15px;
+  }
+}
+
+/* ===== PREMIUM SIDEBAR NAVIGATION ===== */
+
+.sidebar {
+  background: rgba(13, 19, 34, 0.96);
+  border: 1px solid rgba(120, 145, 255, 0.16);
+  border-radius: 20px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.28);
+}
+
+.sidebar-brand {
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(148, 163, 255, 0.13);
+}
+
+.sidebar-brand h2 {
+  color: #a9bdff;
+  text-shadow: 0 0 18px rgba(99, 140, 255, 0.3);
+}
+
+.sidebar-brand span {
+  color: #8796b8;
+}
+
+.sidebar-nav {
+  gap: 7px;
+}
+
+.sidebar .nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 45px;
+  padding: 12px 14px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: #aebbd4;
+  text-align: left;
+  font-weight: 600;
+  transition: all 0.22s ease;
+}
+
+.sidebar .nav-item:hover {
+  background: rgba(99, 140, 255, 0.11);
+  border-color: rgba(99, 140, 255, 0.22);
+  color: #fff;
+  transform: translateX(3px);
+  box-shadow: none;
+}
+
+.sidebar .nav-item.active {
+  background: linear-gradient(
+    110deg,
+    rgba(78, 119, 255, 0.25),
+    rgba(145, 91, 234, 0.17)
+  );
+  border-color: rgba(115, 145, 255, 0.42);
+  color: #dce5ff;
+  box-shadow: inset 3px 0 0 #789aff,
+              0 5px 18px rgba(76, 105, 220, 0.12);
+}
+
+.sidebar-bottom {
+  border-top: 1px solid rgba(148, 163, 255, 0.13);
+}
+
+.sidebar-bottom .nav-item {
+  color: #ff8b9b;
+}
+
+.sidebar-bottom .nav-item:hover {
+  background: rgba(255, 90, 120, 0.12);
+  border-color: rgba(255, 90, 120, 0.2);
+}
+
+@media (max-width: 850px) {
+  .sidebar .nav-item:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* ===== PREMIUM HEADER ===== */
+
+.content-header {
+  position: relative;
+  padding: 22px 24px;
+  margin-bottom: 24px;
+  background: linear-gradient(
+    115deg,
+    rgba(28, 42, 75, 0.78),
+    rgba(35, 25, 65, 0.65)
+  );
+  border: 1px solid rgba(125, 145, 255, 0.24);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+
+.content-header::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: linear-gradient(
+    180deg,
+    #638cff,
+    #a477ff
+  );
+}
+
+.content-header h1 {
+  margin-top: 0;
+  margin-bottom: 8px;
+  color: #e2eaff;
+  font-size: clamp(22px, 3vw, 30px);
+  letter-spacing: 0.4px;
+}
+
+.content-header .note {
+  margin: 0;
+  color: #aab8d8;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .content-header {
+    padding: 18px;
+    border-radius: 15px;
+  }
+}
+
+/* ===== PREMIUM STATISTICS CARDS ===== */
+
+.stats-grid {
+  gap: 14px;
+}
+
+.stat-card {
+  position: relative;
+  padding: 20px;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    rgba(34, 48, 82, 0.9),
+    rgba(25, 30, 55, 0.92)
+  );
+  border: 1px solid rgba(115, 145, 255, 0.2);
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  transition: transform 0.25s ease, border-color 0.25s ease,
+              box-shadow 0.25s ease;
+}
+
+.stat-card::after {
+  content: "";
+  position: absolute;
+  width: 110px;
+  height: 110px;
+  right: -40px;
+  top: -45px;
+  border-radius: 50%;
+  background: rgba(112, 137, 255, 0.12);
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(130, 155, 255, 0.48);
+  box-shadow: 0 12px 30px rgba(70, 95, 200, 0.16);
+}
+
+.stat-card span {
+  position: relative;
+  z-index: 1;
+  color: #aab8d8;
+  font-size: 13px;
+}
+
+.stat-card strong {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin-top: 12px;
+  color: #b6c8ff;
+  font-size: 28px;
+  font-weight: 800;
+  text-shadow: 0 0 18px rgba(99, 140, 255, 0.22);
+}
+
+@media (max-width: 480px) {
+  .stat-card {
+    padding: 15px;
+  }
+
+  .stat-card strong {
+    font-size: 24px;
+  }
+}
+
+/* ===== PREMIUM HOME PROFILE ===== */
+
+.profile-home-card {
+  position: relative;
+  padding: 26px;
+  background: linear-gradient(
+    125deg,
+    rgba(31, 47, 82, 0.94),
+    rgba(35, 27, 65, 0.9)
+  );
+  border: 1px solid rgba(125, 150, 255, 0.3);
+  border-radius: 20px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+
+.profile-home-header {
+  gap: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(150, 165, 255, 0.15);
+}
+
+.profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #638cff, #9b65ed);
+  border: 3px solid rgba(190, 205, 255, 0.35);
+  border-radius: 18px;
+  color: white;
+  font-size: 27px;
+  font-weight: 800;
+  box-shadow: 0 0 25px rgba(99, 140, 255, 0.3);
+}
+
+.profile-main-info h2 {
+  color: #e4eaff;
+  overflow-wrap: anywhere;
+}
+
+.profile-role {
+  display: inline-block;
+  margin-top: 7px;
+  padding: 6px 12px;
+  background: rgba(99, 140, 255, 0.16);
+  border: 1px solid rgba(120, 150, 255, 0.3);
+  border-radius: 20px;
+  color: #bdccff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.profile-details {
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.profile-detail {
+  padding: 13px;
+  background: rgba(8, 14, 29, 0.45);
+  border: 1px solid rgba(148, 163, 255, 0.12);
+  border-radius: 12px;
+}
+
+.profile-detail span {
+  display: block;
+  margin-bottom: 7px;
+  color: #9eaccb;
+  font-size: 12px;
+}
+
+.profile-detail strong {
+  color: #e0e8ff;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .profile-home-card {
+    padding: 17px;
+  }
+
+  .profile-home-header {
+    gap: 13px;
+  }
+
+  .profile-avatar {
+    width: 54px;
+    height: 54px;
+    min-width: 54px;
+  }
+}
+
+/* ===== PREMIUM BOT CONTROLS ===== */
+
+.bot-controls {
+  gap: 16px;
+  margin: 22px 0;
+}
+
+.bot-controls button {
+  min-height: 58px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  backdrop-filter: blur(14px);
+  transition: transform 0.22s ease,
+              box-shadow 0.22s ease,
+              filter 0.22s ease;
+}
+
+.bot-controls .bot-start {
+  background: linear-gradient(
+    135deg,
+    rgba(34, 197, 94, 0.28),
+    rgba(16, 120, 75, 0.18)
+  );
+  border: 1px solid rgba(74, 222, 128, 0.65);
+  color: #a7ffc3;
+  box-shadow: 0 5px 20px rgba(34, 197, 94, 0.12);
+}
+
+.bot-controls .bot-stop {
+  background: linear-gradient(
+    135deg,
+    rgba(239, 68, 68, 0.28),
+    rgba(150, 35, 55, 0.18)
+  );
+  border: 1px solid rgba(248, 113, 113, 0.65);
+  color: #ffb1b1;
+  box-shadow: 0 5px 20px rgba(239, 68, 68, 0.12);
+}
+
+.bot-controls .bot-start:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 26px rgba(34, 197, 94, 0.24);
+  filter: brightness(1.15);
+}
+
+.bot-controls .bot-stop:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 26px rgba(239, 68, 68, 0.24);
+  filter: brightness(1.15);
+}
+
+.bot-controls button span {
+  margin-right: 7px;
+  font-size: 17px;
+}
+
+.bot-status-line {
+  padding: 14px;
+  background: rgba(8, 14, 29, 0.48);
+  border: 1px solid rgba(148, 163, 255, 0.14);
+  border-radius: 12px;
+}
+
+.bot-note {
+  padding: 10px 12px;
+  background: rgba(99, 140, 255, 0.07);
+  border-left: 3px solid #718fff;
+  border-radius: 7px;
+}
+
+@media (max-width: 600px) {
+  .bot-controls {
+    flex-direction: column;
+  }
+
+  .bot-controls button {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* ===== PREMIUM BOT STATUS ===== */
+
+.bot-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  transition: all 0.3s ease;
+}
+
+.bot-status::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.bot-status.online {
+  color: #a7ffc3;
+  background: rgba(34, 197, 94, 0.13);
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  box-shadow: 0 0 18px rgba(34, 197, 94, 0.16);
+}
+
+.bot-status.online::before {
+  background: #4ade80;
+  box-shadow: 0 0 12px #4ade80;
+  animation: botPulse 1.8s infinite;
+}
+
+.bot-status.offline {
+  color: #ffb1b1;
+  background: rgba(239, 68, 68, 0.13);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+}
+
+.bot-status.offline::before {
+  background: #f87171;
+  box-shadow: 0 0 10px rgba(248, 113, 113, 0.55);
+}
+
+@keyframes botPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.75);
+  }
+}
+
+@media (max-width: 600px) {
+  .bot-status-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+  }
+}
+
+/* ===== PREMIUM BOT NOTIFICATIONS ===== */
+
+#botNotifications .item {
+  position: relative;
+  padding: 17px;
+  margin: 12px 0;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    rgba(30, 41, 65, 0.88),
+    rgba(17, 24, 39, 0.92)
+  );
+  border: 1px solid rgba(148, 163, 184, 0.13);
+  border-left: 3px solid #718fff;
+  border-radius: 13px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+#botNotifications .item:hover {
+  transform: translateY(-2px);
+  border-color: rgba(129, 140, 248, 0.45);
+}
+
+#botNotifications .item strong {
+  display: block;
+  margin-bottom: 9px;
+  color: #c7d2fe;
+  font-size: 14px;
+}
+
+#botNotifications .item p {
+  margin: 7px 0;
+  color: #e2e8f0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#botNotifications .item small {
+  display: block;
+  margin-top: 10px;
+  color: #94a3b8;
+}
+
+#botNotifications .item button {
+  width: auto;
+  min-width: 115px;
+  padding: 9px 13px;
+  border-radius: 9px;
+  font-size: 12px;
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+#botNotifications .item button:hover {
+  filter: brightness(1.2);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 600px) {
+  #botNotifications .item button {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* ===== PREMIUM SCROLLBAR & FOCUS ===== */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #101522;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #718fff, #805ad5);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9b8cff;
+}
+
+::selection {
+  background: rgba(113, 143, 255, 0.35);
+  color: #ffffff;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: #818cf8;
+  box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.16);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+button:focus-visible {
+  outline: 2px solid #a5b4fc;
+  outline-offset: 3px;
+}
+
+/* ===== PREMIUM CARD ANIMATIONS ===== */
+
+.card,
+.stat-card,
+.profile-home-card {
+  animation: premiumFadeIn 0.45s ease both;
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.card:hover,
+.stat-card:hover,
+.profile-home-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(129, 140, 248, 0.3);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+}
+
+@keyframes premiumFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .stat-card,
+  .profile-home-card {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* ===== POINT ACTION BUTTONS ===== */
+
+#points .item button[onclick^="editPoint("],
+#points .item button[onclick^="deletePoint("] {
+  width: auto;
+  min-width: 135px;
+  padding: 10px 16px;
+  margin: 8px 6px 0 0;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  transition: all 0.22s ease;
+}
+
+/* Редактирование — синий */
+#points .item button[onclick^="editPoint("] {
+  background: linear-gradient(135deg, #4568dc, #7048c8);
+  border: 1px solid rgba(147, 167, 255, 0.55);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(80, 105, 220, 0.2);
+}
+
+/* Удаление — красный */
+#points .item button[onclick^="deletePoint("] {
+  background: linear-gradient(135deg, #dc3545, #9f1239);
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(220, 53, 69, 0.2);
+}
+
+#points .item button[onclick^="editPoint("]:hover,
+#points .item button[onclick^="deletePoint("]:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.2);
+}
+
+@media (max-width: 600px) {
+  #points .item button[onclick^="editPoint("],
+  #points .item button[onclick^="deletePoint("] {
+    width: 100%;
+    margin-right: 0;
+  }
+}
+
+/* ===== BULK DELETE BUTTON ===== */
+
+#points button[onclick="deleteSelectedPoints()"] {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 18px;
+  margin-top: 10px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ef4444, #991b1b);
+  border: 1px solid rgba(248, 113, 113, 0.6);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  box-shadow: 0 5px 18px rgba(239, 68, 68, 0.2);
+  transition: all 0.22s ease;
+}
+
+#points button[onclick="deleteSelectedPoints()"]:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.15);
+  box-shadow: 0 8px 24px rgba(239, 68, 68, 0.3);
+}
+
+
+
+/* ===== ROLE SELECT — PREMIUM GAMING ===== */
+
+#adminUsers details.user-card select.secondary {
+  display: block !important;
+  width: 100% !important;
+  min-height: 48px !important;
+  padding: 12px 42px 12px 16px !important;
+  margin: 10px 0 16px !important;
+
+  color: #ffffff !important;
+  background-color: #202b45 !important;
+  background-image: linear-gradient(135deg, #293b70, #49306f) !important;
+
+  border: 1px solid #7185e8 !important;
+  border-radius: 12px !important;
+
+  font-size: 14px !important;
+  font-weight: 800 !important;
+
+  cursor: pointer !important;
+  outline: none !important;
+  box-shadow: 0 4px 16px rgba(90, 100, 220, 0.22) !important;
+  transition: all 0.2s ease !important;
+}
+
+#adminUsers details.user-card select.secondary:hover,
+#adminUsers details.user-card select.secondary:focus {
+  border-color: #a5b4fc !important;
+  box-shadow: 0 0 20px rgba(129, 140, 248, 0.4) !important;
+  filter: brightness(1.15);
+}
+
+#adminUsers details.user-card select.secondary option {
+  color: #ffffff !important;
+  background: #202b45 !important;
+}
+/* ===== PREMIUM GAMING — раскрывающиеся шторки ===== */
+
+details {
+  border: 1px solid rgba(120, 140, 220, 0.22);
+  border-radius: 14px;
+  background: linear-gradient(135deg, #151e32, #1d2340);
+  margin: 10px 0;
+  overflow: hidden;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+details > summary {
+  position: relative;
+  padding: 14px 42px 14px 16px;
+  color: #e7ecff;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+details > summary::after {
+  content: "＋";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #a5b4fc;
+  font-size: 19px;
+  transition: transform 0.25s ease;
+}
+
+details[open] > summary::after {
+  content: "−";
+  transform: translateY(-50%);
+  color: #c4b5fd;
+}
+
+details > summary:hover {
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.16), rgba(139, 92, 246, 0.16));
+  color: #ffffff;
+}
+
+details[open] {
+  border-color: rgba(129, 140, 248, 0.65);
+  box-shadow: 0 0 18px rgba(99, 102, 241, 0.13);
+}
+
+details[open] > summary {
+  background: linear-gradient(90deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
+  border-bottom: 1px solid rgba(129, 140, 248, 0.2);
+}
+
+/* ===== BOT SECTION — PREMIUM SELECTS ===== */
+
+#botSection select,
+#assignments select {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 42px 12px 16px;
+  margin: 8px 0;
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #202b45, #352653) !important;
+  border: 1px solid rgba(129, 140, 248, 0.55) !important;
+  border-radius: 12px !important;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+  box-shadow: 0 4px 16px rgba(80, 90, 200, 0.16);
+  transition: all 0.22s ease;
+}
+
+#botSection select:hover,
+#botSection select:focus,
+#assignments select:hover,
+#assignments select:focus {
+  border-color: #a5b4fc !important;
+  box-shadow: 0 0 18px rgba(129, 140, 248, 0.35);
+}
+
+#botSection select option,
+#assignments select option {
+  background: #202b45;
+  color: #ffffff;
+}
+/* ===== BOT LOGS — PREMIUM GAMING ===== */
+
+#botLogsSection .card {
+  background: linear-gradient(145deg, #151e32, #211d3b);
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  border-radius: 16px;
+}
+
+#botLogs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+#botLogs .item {
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #202b45, #292442);
+  border: 1px solid rgba(129, 140, 248, 0.22);
+  border-radius: 12px;
+  color: #e5e7eb;
+  transition: all 0.2s ease;
+}
+
+#botLogs .item:hover {
+  border-color: #818cf8;
+  box-shadow: 0 0 16px rgba(99, 102, 241, 0.2);
+  transform: translateY(-2px);
+}
+
+#botLogsSection button {
+  background: linear-gradient(135deg, #4568dc, #7048c8);
+  border: 1px solid rgba(165, 180, 252, 0.4);
+  border-radius: 12px;
+  color: #fff;
+  font-weight: 800;
+}
+
+#botLogsSection button:hover {
+  filter: brightness(1.15);
+  transform: translateY(-2px);
+}
+/* ===== GENERAL LOGS — PREMIUM GAMING ===== */
+
+#logsSection .card {
+  background: linear-gradient(145deg, #151e32, #211d3b);
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  border-radius: 16px;
+}
+
+#logs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+  color: #e5e7eb;
+}
+
+#logs .item {
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #202b45, #292442);
+  border: 1px solid rgba(129, 140, 248, 0.22);
+  border-radius: 12px;
+  transition: all 0.2s ease;
+}
+
+#logs .item:hover {
+  border-color: #818cf8;
+  box-shadow: 0 0 16px rgba(99, 102, 241, 0.2);
+  transform: translateY(-2px);
+}
+
+#logsSection button {
+  background: linear-gradient(135deg, #4568dc, #7048c8);
+  border: 1px solid rgba(165, 180, 252, 0.4);
+  border-radius: 12px;
+  color: #fff;
+  font-weight: 800;
+}
+
+#logsSection button:hover {
+  filter: brightness(1.15);
+  transform: translateY(-2px);
+}
+/* ===== GAME ACCOUNTS — PREMIUM GAMING ===== */
+
+#accountsSection .card {
+  background: linear-gradient(145deg, #151e32, #211d3b);
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  border-radius: 16px;
+}
+
+#accounts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+#accounts .item {
+  background: linear-gradient(135deg, #202b45, #292442);
+  border: 1px solid rgba(129, 140, 248, 0.25);
+  border-radius: 14px;
+  padding: 14px;
+  transition: all 0.22s ease;
+}
+
+#accounts .item:hover {
+  border-color: #818cf8;
+  box-shadow: 0 0 16px rgba(99, 102, 241, 0.2);
+  transform: translateY(-2px);
+}
+
+/* Шторки внутри игровых аккаунтов */
+#accounts details {
+  background: linear-gradient(135deg, #1b2740, #292442);
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  border-radius: 12px;
+  margin: 10px 0;
+  overflow: hidden;
+}
+
+#accounts details > summary {
+  padding: 14px 42px 14px 16px;
+  color: #e7ecff;
+  font-weight: 800;
+  cursor: pointer;
+  position: relative;
+  list-style: none;
+}
+
+#accounts details > summary::-webkit-details-marker {
+  display: none;
+}
+
+#accounts details > summary::after {
+  content: "＋";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #a5b4fc;
+  font-size: 19px;
+}
+
+#accounts details[open] > summary::after {
+  content: "−";
+  color: #c4b5fd;
+}
+
+#accounts details[open] {
+  border-color: #818cf8;
+  box-shadow: 0 0 16px rgba(99, 102, 241, 0.16);
+}
+
+#accounts details > summary:hover {
+  background: rgba(99, 102, 241, 0.16);
+}
+
+/* Поля добавления аккаунта */
+#accountsSection input {
+  border-radius: 12px;
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  background: #182238;
+  color: #fff;
+}
+
+#accountsSection input:focus {
+  border-color: #a5b4fc;
+  box-shadow: 0 0 14px rgba(129, 140, 248, 0.25);
+  outline: none;
+}
+
+#accountsSection > .card > button {
+  border-radius: 12px;
+  background: linear-gradient(135deg, #4568dc, #7048c8);
+  color: #fff;
+  font-weight: 800;
+}
+/* ===== GAME ACCOUNT BUTTONS ===== */
+
+#accounts .item > button.secondary {
+  width: auto;
+  min-height: 42px;
+  padding: 10px 16px;
+  margin: 8px 6px 8px 0;
+  border-radius: 11px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #4568dc, #7048c8);
+  border: 1px solid rgba(165, 180, 252, 0.45);
+  box-shadow: 0 4px 14px rgba(80, 105, 220, 0.2);
+  transition: all 0.2s ease;
+}
+
+#accounts .item > button.secondary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.15);
+  box-shadow: 0 6px 18px rgba(99, 102, 241, 0.3);
+}
+
+/* Удаление аккаунта */
+#accounts .item > button[onclick^="deleteAccount"] {
+  background: linear-gradient(135deg, #ef4444, #991b1b);
+  border-color: rgba(248, 113, 113, 0.5);
+}
+
+/* Кнопка показа пароля */
+#accounts .item p button.secondary {
+  display: inline-flex;
+  width: 42px;
+  min-height: 38px;
+  padding: 8px;
+  margin: 0 0 0 8px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+/* Карточки аккаунтов */
+#accounts > .item {
+  background: linear-gradient(145deg, #1b2944, #292442);
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  border-radius: 15px;
+  padding: 18px;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.18);
+}
+
+/* Мобильная версия */
+@media (max-width: 600px) {
+  #accounts .item > button.secondary {
+    width: 100%;
+    margin: 7px 0;
+  }
+
+  #accounts .item p button.secondary {
+    width: 42px;
+  }
+}
+/* ===== BOT SECTION — PREMIUM DRAWERS ===== */
+
+#botSection details {
+  background: linear-gradient(135deg, #1b2944, #292442) !important;
+  border: 1px solid rgba(129, 140, 248, 0.35) !important;
+  border-radius: 14px !important;
+  margin: 12px 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  transition: all 0.25s ease;
+}
+
+#botSection details > summary {
+  position: relative;
+  padding: 15px 44px 15px 17px !important;
+  color: #e7ecff !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+  list-style: none;
+  background: transparent;
+}
+
+#botSection details > summary::-webkit-details-marker {
+  display: none;
+}
+
+#botSection details > summary::after {
+  content: "＋";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #a5b4fc;
+  font-size: 19px;
+}
+
+#botSection details[open] > summary::after {
+  content: "−";
+  color: #c4b5fd;
+}
+
+#botSection details[open] {
+  border-color: #818cf8 !important;
+  box-shadow: 0 0 18px rgba(99, 102, 241, 0.2);
+}
+
+#botSection details > summary:hover {
+  background: linear-gradient(
+    90deg,
+    rgba(59, 130, 246, 0.18),
+    rgba(139, 92, 246, 0.18)
+  );
+}
+
+#botSection details[open] > summary {
+  border-bottom: 1px solid rgba(129, 140, 248, 0.25);
+}
+
+/* ===== ADMIN MONITORING — PREMIUM GAMING ===== */
+
+#adminPanel > button[onclick="toggleMonitoring()"] {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 12px;
+  color: #fff;
+  font-weight: 800;
+  background: linear-gradient(135deg, #4568dc, #7048c8);
+  border: 1px solid rgba(165, 180, 252, 0.45);
+  box-shadow: 0 4px 16px rgba(80, 105, 220, 0.2);
+}
+
+#adminMonitoring {
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #151e32, #211d3b);
+  border: 1px solid rgba(129, 140, 248, 0.35);
+}
+
+#adminMonitoring .stat-card {
+  background: linear-gradient(135deg, #202b45, #292442);
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  border-radius: 14px;
+  padding: 16px;
+  transition: all 0.2s ease;
+}
+
+#adminMonitoring .stat-card:hover {
+  transform: translateY(-3px);
+  border-color: #818cf8;
+  box-shadow: 0 0 18px rgba(99, 102, 241, 0.2);
+}
+
+#adminMonitoring .stat-card strong {
+  color: #c4b5fd;
+  font-size: 25px;
+}
+
+#adminMonitoring .registration-chart {
+  margin-top: 18px;
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(129, 140, 248, 0.25);
+}
+
+/* История действий */
+#activityLogSection {
+  margin-top: 18px;
+  padding: 14px;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #151e32, #211d3b);
+  border: 1px solid rgba(129, 140, 248, 0.3);
+}
+
+#activityLogSection > button {
+  min-height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #293b70, #49306f);
+  border: 1px solid rgba(165, 180, 252, 0.4);
+  color: #fff;
+  font-weight: 800;
+}
+
+#activityLogSection button:hover,
+#adminPanel > button:hover {
+  filter: brightness(1.15);
+  box-shadow: 0 0 16px rgba(129, 140, 248, 0.25);
+}
+
+#activityLogsPanel {
+  padding-top: 12px;
+}
+
+#activityLogs,
+#activityRanking {
+  padding: 12px;
+  border-radius: 12px;
+  background: #182238;
+  border: 1px solid rgba(129, 140, 248, 0.22);
+  color: #e5e7eb;
+}
+
+/* ===== HISTORY OF ACTIONS — PREMIUM DRAWER ===== */
+
+#activityLogSection {
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #151e32, #211d3b);
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+#activityLogSection > button {
+  min-height: 54px;
+  padding: 15px 18px;
+  text-align: left;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 800;
+  background: linear-gradient(110deg, #293b70, #49306f);
+  border: none;
+  border-radius: 0;
+  transition: filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+#activityLogSection > button:hover {
+  filter: brightness(1.2);
+  box-shadow: 0 0 18px rgba(129, 140, 248, 0.3);
+}
+
+#activityLogsPanel {
+  padding: 18px;
+  background: linear-gradient(160deg, #111a2d, #1d1933);
+  border-top: 1px solid rgba(129, 140, 248, 0.25);
+}
+
+#activityLogsPanel h3 {
+  color: #c4b5fd;
+  margin: 14px 0;
+}
+
+#activityLogsPanel hr {
+  border: 0;
+  border-top: 1px solid rgba(129, 140, 248, 0.25);
+  margin: 20px 0;
+}
+
+#activityLogsPanel button {
+  border-radius: 10px;
+  font-weight: 700;
+  transition: 0.2s ease;
+}
+
+#activityLogsPanel button:hover {
+  filter: brightness(1.15);
+  transform: translateY(-2px);
+}
+
+/* ===== ACTIVITY HISTORY INNER BUTTONS ===== */
+
+#activityLogsPanel > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  margin: 7px 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #293b70, #49306f);
+  border: 1px solid rgba(165, 180, 252, 0.4);
+  box-shadow: 0 4px 14px rgba(80, 105, 220, 0.16);
+  transition: all 0.2s ease;
+}
+
+#activityLogsPanel > button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.2);
+  box-shadow: 0 0 18px rgba(129, 140, 248, 0.3);
+}
+
+#activityLogsPanel > button:active {
+  transform: scale(0.98);
+}
+
+#activityLogsPanel > button:nth-of-type(2) {
+  background: linear-gradient(135deg, #9f303f, #6f243d);
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+#activityLogsPanel > button:nth-of-type(2):hover {
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.3);
+}
+
+/* ===== ACTIVITY LOG ITEMS — PREMIUM GAMING ===== */
+
+#activityLogs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #10182a;
+  border: 1px solid rgba(129, 140, 248, 0.25);
+}
+
+#activityLogs .item {
+  padding: 16px;
+  border-radius: 13px;
+  background: linear-gradient(145deg, #202d49, #292442);
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  color: #e5e7eb;
+  transition: all 0.25s ease;
+}
+
+#activityLogs .item:hover {
+  transform: translateY(-3px);
+  border-color: #818cf8;
+  box-shadow: 0 5px 20px rgba(99, 102, 241, 0.2);
+}
+
+#activityLogs .item strong {
+  display: block;
+  color: #c4b5fd;
+  font-size: 14px;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+
+#activityLogs .item p {
+  color: #d1d5db;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+
+#activityLogs .item small {
+  display: block;
+  color: #94a3b8;
+  font-size: 11px;
+  margin-top: 12px;
+}
+
+#activityLogs .item .note {
+  padding-top: 9px;
+  border-top: 1px solid rgba(129, 140, 248, 0.2);
+  color: #a5b4fc;
+  font-size: 11px;
+}
+
+/* ===== TOP ACTIVE USERS — PREMIUM DRAWER ===== */
+
+#activityLogsPanel > h3:first-child {
+  padding: 15px 16px;
+  margin: 0 0 14px;
+  border-radius: 13px;
+  color: #e0d7ff;
+  font-size: 16px;
+  font-weight: 900;
+  background: linear-gradient(120deg, #293b70, #49306f);
+  border: 1px solid rgba(165, 180, 252, 0.35);
+  box-shadow: 0 4px 16px rgba(80, 105, 220, 0.18);
+}
+
+#activityRankingPeriod {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 15px;
+  margin: 8px 0 12px;
+  color: #fff;
+  background: #202b45;
+  border: 1px solid rgba(129, 140, 248, 0.5);
+  border-radius: 11px;
+  font-weight: 700;
+}
+
+#activityRankingPeriod option {
+  background: #202b45;
+  color: #fff;
+}
+
+#activityRanking {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(145deg, #151e32, #211d3b) !important;
+  border: 1px solid rgba(129, 140, 248, 0.3) !important;
+  color: #e5e7eb;
+}
+
+#activityRanking .item {
+  padding: 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #202b45, #292442);
+  border: 1px solid rgba(129, 140, 248, 0.25);
+  transition: all 0.2s ease;
+}
+
+#activityRanking .item:hover {
+  transform: translateY(-2px);
+  border-color: #818cf8;
+  box-shadow: 0 0 16px rgba(99, 102, 241, 0.2);
+}
+
+#activityRanking strong {
+  color: #c4b5fd;
+}
+
+#activityRanking p {
+  color: #d1d5db;
+}
+
+/* ===== ACTIVITY RANKING PERIOD ===== */
+
+#activityRankingPeriod {
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 40px 12px 15px;
+  margin: 10px 0 16px;
+  color: #fff !important;
+  background: linear-gradient(135deg, #293b70, #49306f) !important;
+  border: 1px solid rgba(165, 180, 252, 0.5) !important;
+  border-radius: 12px !important;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(80, 105, 220, 0.2);
+}
+
+#activityRankingPeriod option {
+  background: #202b45;
+  color: #fff;
+  font-weight: 700;
+}
+
+/* ===== PASSWORD VISIBILITY BUTTONS ===== */
+
+button[onclick*="togglePassword"],
+button[onclick*="togglePass"] {
+  min-width: 42px;
+  min-height: 42px;
+  padding: 8px 12px;
+  margin-left: 6px;
+  color: #c4b5fd !important;
+  background: linear-gradient(135deg, #293b70, #49306f) !important;
+  border: 1px solid rgba(165, 180, 252, 0.45) !important;
+  border-radius: 10px !important;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+button[onclick*="togglePassword"]:hover,
+button[onclick*="togglePass"]:hover {
+  color: #fff !important;
+  border-color: #a5b4fc !important;
+  box-shadow: 0 0 15px rgba(129, 140, 248, 0.35);
+  transform: translateY(-2px);
+}
+
+/* ===== ADMIN USER ACTIVITY — PREMIUM GAMING ===== */
+
+#activityLogSection {
+  margin-top: 20px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #151e32, #211d3b);
+  border: 1px solid rgba(129, 140, 248, 0.4);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.2);
+}
+
+/* Кнопка раскрытия */
+#activityLogSection > button {
+  width: 100%;
+  min-height: 58px;
+  padding: 16px 18px;
+  text-align: left;
+  color: #fff !important;
+  font-size: 15px;
+  font-weight: 900;
+  background: linear-gradient(110deg, #293b70, #49306f) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+#activityLogSection > button:hover {
+  filter: brightness(1.2);
+  box-shadow: 0 0 20px rgba(129, 140, 248, 0.3);
+}
+
+/* Внутренняя панель */
+#activityLogsPanel {
+  padding: 18px !important;
+  margin-top: 0 !important;
+  background: linear-gradient(145deg, #111a2d, #1d1933);
+  border-top: 1px solid rgba(129, 140, 248, 0.3);
+}
+
+/* Заголовки */
+#activityLogsPanel h3 {
+  color: #c4b5fd;
+  font-size: 16px;
+  font-weight: 900;
+  margin: 18px 0 14px;
+}
+
+/* Разделитель */
+#activityLogsPanel hr {
+  border: none;
+  border-top: 1px solid rgba(129, 140, 248, 0.25);
+  margin: 22px 0;
+}
+
+/* ===== POINT SELECTION — PREMIUM GAMING ===== */
+
+#points .item label:has(input[onchange*="toggleSelectedPointByIndex"]) {
+  display: flex !important;
+  align-items: center;
+  gap: 11px !important;
+  padding: 11px 13px;
+  margin: 0 0 13px !important;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #202b45, #292442);
+  border: 1px solid rgba(129, 140, 248, 0.3);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+#points .item label:has(input:checked) {
+  background: linear-gradient(135deg, #293b70, #49306f);
+  border-color: #818cf8;
+  box-shadow: 0 0 15px rgba(99, 102, 241, 0.25);
+}
+
+#points .item label input[onchange*="toggleSelectedPointByIndex"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 22px;
+  width: 22px !important;
+  height: 22px;
+  margin: 0 !important;
+  border-radius: 7px;
+  background: #111a2d;
+  border: 2px solid #7185e8;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+#points .item label input[onchange*="toggleSelectedPointByIndex"]:checked {
+  background: linear-gradient(135deg, #6385ff, #9b65ed);
+  border-color: #c4b5fd;
+  box-shadow: 0 0 12px rgba(129, 140, 248, 0.5);
+}
+
+#points .item label input:checked::after {
+  content: "✓";
+  display: block;
+  color: white;
+  font-size: 15px;
+  font-weight: 900;
+  text-align: center;
+  line-height: 18px;
+}
+
+#points .item label span.note {
+  color: #dbe4ff;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* Кнопка массового удаления */
+#points > .item button[onclick="deleteSelectedPoints()"] {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 8px;
+  border-radius: 12px;
+  color: white !important;
+  font-weight: 900;
+  background: linear-gradient(135deg, #ef4444, #991b1b) !important;
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  box-shadow: 0 4px 15px rgba(239, 68, 68, 0.2);
+  transition: all 0.2s ease;
+}
+
+#points > .item button[onclick="deleteSelectedPoints()"]:hover {
+  filter: brightness(1.15);
+  transform: translateY(-2px);
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.3);
+}
+
+#points .item label input:checked::after {
+  content: "✓";
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 900;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+/* Единый стиль кнопок показа игрового пароля */
+#accountsSection .password-toggle,
+#accountsSection button[onclick*="toggleGamePassword"] {
+  width: 45px !important;
+  min-width: 45px;
+  height: 42px;
+  padding: 8px !important;
+  margin: 0 0 0 6px !important;
+  border-radius: 10px !important;
+  color: #fff !important;
+  font-size: 17px;
+  background: linear-gradient(135deg, #6385ff, #9b65ed) !important;
+  border: 1px solid rgba(196, 181, 253, 0.6) !important;
+  box-shadow: 0 3px 12px rgba(99, 102, 241, 0.25);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+#accountsSection .password-toggle:hover,
+#accountsSection button[onclick*="toggleGamePassword"]:hover {
+  filter: brightness(1.15);
+  transform: translateY(-2px);
+  box-shadow: 0 0 16px rgba(129, 140, 248, 0.45);
+}
+
+/* Мобильная кнопка меню */
+.mobile-menu-btn {
+  display: none;
+  background: linear-gradient(135deg, #6385ff, #9b65ed);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 15px;
+  font-size: 22px;
+  cursor: pointer;
+  margin-bottom: 15px;
+}
+
+/* Мобильное боковое меню */
+@media (max-width: 850px) {
+  .mobile-menu-btn {
+    display: block;
+  }
+
+  .app-layout {
+    flex-direction: row;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 280px;
+    max-width: 85vw;
+    min-width: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 1001;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 1000;
+  }
+
+  .sidebar-overlay.active {
+    display: block;
+  }
+}
+
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -747,7 +2507,7 @@ supabaseClient
 
 <div id="appContent" style="display: none;">
   <div class="app-layout">
-
+<div class="sidebar-overlay" onclick="toggleSidebar()"></div>
     <!-- Боковая панель -->
     <aside class="sidebar">
       <div class="sidebar-brand">
@@ -762,7 +2522,6 @@ supabaseClient
         <button class="nav-item" onclick="showSection('botSection', this)">🤖 Управление ботом</button>
         <button class="nav-item" onclick="showSection('botLogsSection', this)">📜 Журнал бота</button>
         <button class="nav-item" onclick="showSection('logsSection', this)">📋 Общий журнал</button>
-        <button class="nav-item" onclick="showSection('profileSection', this)">👤 Мой профиль</button>
         <button class="nav-item" id="adminNavButton" onclick="showSection('adminSection', this)" style="display:none;">🛡 Админ-панель</button>
       </nav>
 
@@ -773,7 +2532,9 @@ supabaseClient
 
     <!-- Основная область -->
     <main class="main-content">
-
+<button class="mobile-menu-btn" type="button" onclick="toggleSidebar()">
+  ☰
+</button>
       <header class="content-header">
         <div>
           <h1>Black Russia Manager</h1>
@@ -839,7 +2600,18 @@ supabaseClient
           <h3>Добавить аккаунт</h3>
           <input id="nickname" placeholder="Игровой ник">
           <input id="server" placeholder="Название сервера">
-          <input id="gamePassword" type="password" placeholder="Пароль игрового аккаунта">
+          <div class="password-wrapper">
+  <input
+    id="gamePassword"
+    type="password"
+    placeholder="Пароль игрового аккаунта"
+  >
+  <button
+    type="button"
+    class="password-toggle"
+    onclick="togglePassword('gamePassword', this)"
+  >👁</button>
+</div>
           <button onclick="addAccount()">Добавить аккаунт</button>
           <p class="note">Пароль будет храниться в зашифрованном виде.</p>
         </div>
@@ -864,6 +2636,7 @@ supabaseClient
     <div id="points"></div>
   </div>
 </section>
+
 
 <!-- Управление ботом -->
 <section class="content-section" id="botSection">
@@ -906,123 +2679,130 @@ supabaseClient
     </p>
   </div>
 
-</section>
-      <!-- Журнал бота -->
-      <section class="content-section" id="botLogsSection">
-        <div class="card">
-          <h2>Журнал бота</h2>
-          <button class="secondary" onclick="clearBotLogs()">Очистить журнал бота</button>
-          <div id="botLogs">Записей пока нет.</div>
-        </div>
-      </section>
+  <!-- Уведомления бота -->
+  <div class="card">
+    <h2>🔔 Уведомления бота</h2>
+    <p class="note">Ошибки и события, связанные с ботом.</p>
 
-      <!-- Общий журнал -->
-      <section class="content-section" id="logsSection">
-        <div class="card">
-          <h2>Общий журнал</h2>
-          <button class="secondary" onclick="clearLogs()">Очистить журнал</button>
-          <div id="logs" class="note"></div>
-        </div>
-      </section>
-
-      <!-- Избранное -->
-      <section class="content-section" id="favoritesSection">
-        <div class="card">
-          <h2>⭐ Избранные точки</h2>
-          <div id="favoritePoints"></div>
-        </div>
-      </section>
-
-      <!-- Профиль -->
-      <section class="content-section" id="profileSection">
-        <div class="card">
-          <h2>👤 Мой профиль</h2>
-          <div id="profileCard">
-            <p class="note">Информация профиля будет добавлена следующим шагом.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Админ-панель -->
-      <section class="content-section" id="adminSection">
-        <div class="card" id="adminPanel" style="display:none;">
-          <h2>Панель администратора</h2>
-          <p>Управление пользователями и настройками BR Family Manager.</p>
-
-          <button class="secondary" type="button" onclick="toggleMonitoring()">📊 Мониторинг</button>
-
-          <div class="admin-statistics" id="adminMonitoring" hidden>
-            <h3>📊 Общая статистика</h3>
-
-            <div class="stats-grid">
-              <div class="stat-card"><span>Всего пользователей</span><strong id="statTotalUsers">—</strong></div>
-              <div class="stat-card"><span>Сейчас на сайте</span><strong id="statOnlineUsers">—</strong></div>
-              <div class="stat-card"><span>Игровые аккаунты</span><strong id="statTotalAccounts">—</strong></div>
-              <div class="stat-card"><span>Аккаунты онлайн</span><strong id="statOnlineAccounts">—</strong></div>
-              <div class="stat-card"><span>Точки набора</span><strong id="statTotalPoints">—</strong></div>
-              <div class="stat-card"><span>Заблокированные</span><strong id="statBannedUsers">—</strong></div>
-            </div>
-
-            <div class="registration-chart">
-              <h3>📈 Регистрации за последние 7 дней</h3>
-              <div id="registrationChart">Загрузка графика...</div>
-            </div>
-          </div>
-
-          <div class="item" id="activityLogSection">
-            <button class="secondary" type="button" onclick="toggleActivityLogs()" style="width:100%;text-align:left;">
-              📜 История действий ▼
-            </button>
-
-            <div id="activityLogsPanel" hidden style="margin-top:12px;">
-              <h3>🏆 Самые активные пользователи</h3>
-
-              <select id="activityRankingPeriod" onchange="loadActivityRanking()">
-                <option value="all">За всё время</option>
-                <option value="7">За последние 7 дней</option>
-                <option value="30">За последние 30 дней</option>
-              </select>
-
-              <button class="secondary" type="button" onclick="loadActivityRanking()">🔄 Обновить рейтинг</button>
-              <div id="activityRanking" style="max-height:300px;overflow-y:auto;margin:10px 0 20px;">
-                Рейтинг ещё не загружен.
-              </div>
-
-              <hr>
-
-              <h3>📜 История действий</h3>
-              <button class="secondary" type="button" onclick="markAllNotificationsRead()">✓ Прочитать всё</button>
-              <button class="secondary" type="button" onclick="deleteReadNotifications()">🗑 Удалить прочитанное</button>
-              <button class="secondary" type="button" onclick="loadActivityLogs()">🔄 Обновить историю</button>
-              <div id="activityLogs" style="max-height:300px;overflow-y:auto;margin-top:10px;">
-                История ещё не загружена.
-              </div>
-            </div>
-          </div>
-
-          <h3>Зарегистрированные пользователи</h3>
-          <div id="adminUsers">Загрузка пользователей...</div>
-
-          <div id="adminPointModal" class="modal" style="display:none;">
-            <div class="modal-content">
-              <h3>Создание точки пользователя</h3>
-              <input id="adminPointName" placeholder="Название точки">
-              <input id="adminPointServer" placeholder="Название сервера">
-              <input id="adminPointX" type="number" step="any" placeholder="Координата X">
-              <input id="adminPointY" type="number" step="any" placeholder="Координата Y">
-              <input id="adminPointZ" type="number" step="any" placeholder="Координата Z">
-              <input id="adminPointRadius" type="number" min="1" max="100" value="10" placeholder="Радиус">
-              <button onclick="adminSavePointForUser()">Создать точку</button>
-              <button class="secondary" onclick="adminClosePointModal()">Отмена</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-    </main>
-  </div>
+   <button onclick="markAllBotNotificationsRead()">
+  Прочитать все
+</button>
+<button
+  onclick="deleteReadBotNotifications()"
+  style="background:#dc3545;"
+>
+  🗑️ Удалить прочитанные
+</button>
+<div id="botNotifications">
+  Уведомления ещё не загружены.
 </div>
+  </div>
 
+</section>
+
+<!-- Журнал бота -->
+<section class="content-section" id="botLogsSection">
+  <div class="card">
+    <h2>Журнал бота</h2>
+    <button class="secondary" onclick="clearBotLogs()">Очистить журнал бота</button>
+    <div id="botLogs">Записей пока нет.</div>
+  </div>
+</section>
+
+<!-- Общий журнал -->
+<section class="content-section" id="logsSection">
+  <div class="card">
+    <h2>Общий журнал</h2>
+    <button class="secondary" onclick="clearLogs()">Очистить журнал</button>
+    <div id="logs" class="note"></div>
+  </div>
+</section>
+
+<!-- Профиль -->
+<section class="content-section" id="profileSection">
+  <div class="card">
+    <h2>👤 Мой профиль</h2>
+    <div id="profileCard">
+      <p class="note">Информация профиля будет добавлена следующим шагом.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Админ-панель -->
+<section class="content-section" id="adminSection">
+  <div class="card" id="adminPanel" style="display:none;">
+    <h2>Панель администратора</h2>
+    <p>Управление пользователями и настройками BR Family Manager.</p>
+
+    <button class="secondary" type="button" onclick="toggleMonitoring()">📊 Мониторинг</button>
+
+    <div class="admin-statistics" id="adminMonitoring" hidden>
+      <h3>📊 Общая статистика</h3>
+
+      <div class="stats-grid">
+        <div class="stat-card"><span>Всего пользователей</span><strong id="statTotalUsers">—</strong></div>
+        <div class="stat-card"><span>Сейчас на сайте</span><strong id="statOnlineUsers">—</strong></div>
+        <div class="stat-card"><span>Игровые аккаунты</span><strong id="statTotalAccounts">—</strong></div>
+        <div class="stat-card"><span>Аккаунты онлайн</span><strong id="statOnlineAccounts">—</strong></div>
+        <div class="stat-card"><span>Точки набора</span><strong id="statTotalPoints">—</strong></div>
+        <div class="stat-card"><span>Заблокированные</span><strong id="statBannedUsers">—</strong></div>
+      </div>
+
+      <div class="registration-chart">
+        <h3>📈 Регистрации за последние 7 дней</h3>
+        <div id="registrationChart">Загрузка графика...</div>
+      </div>
+    </div>
+
+    <div class="item" id="activityLogSection">
+      <button class="secondary" type="button" onclick="toggleActivityLogs()" style="width:100%;text-align:left;">
+        📜 История действий ▼
+      </button>
+
+      <div id="activityLogsPanel" hidden style="margin-top:12px;">
+        <h3>🏆 Самые активные пользователи</h3>
+
+        <select id="activityRankingPeriod" onchange="loadActivityRanking()">
+          <option value="all">За всё время</option>
+          <option value="7">За последние 7 дней</option>
+          <option value="30">За последние 30 дней</option>
+        </select>
+
+        <button class="secondary" type="button" onclick="loadActivityRanking()">🔄 Обновить рейтинг</button>
+        <div id="activityRanking" style="max-height:300px;overflow-y:auto;margin:10px 0 20px;">
+          Рейтинг ещё не загружен.
+        </div>
+
+        <hr>
+
+        <h3>📜 История действий</h3>
+        <button class="secondary" type="button" onclick="markAllNotificationsRead()">✓ Прочитать всё</button>
+        <button class="secondary" type="button" onclick="deleteReadNotifications()">🗑 Удалить прочитанное</button>
+        <button class="secondary" type="button" onclick="loadActivityLogs()">🔄 Обновить историю</button>
+        <div id="activityLogs" style="max-height:300px;overflow-y:auto;margin-top:10px;">
+          История ещё не загружена.
+        </div>
+      </div>
+    </div>
+
+    <h3>Зарегистрированные пользователи</h3>
+    <div id="adminUsers">Загрузка пользователей...</div>
+
+    <div id="adminPointModal" class="modal" style="display:none;">
+      <div class="modal-content">
+        <h3>Создание точки пользователя</h3>
+        <input id="adminPointName" placeholder="Название точки">
+        <input id="adminPointServer" placeholder="Название сервера">
+        <input id="adminPointX" type="number" step="any" placeholder="Координата X">
+        <input id="adminPointY" type="number" step="any" placeholder="Координата Y">
+        <input id="adminPointZ" type="number" step="any" placeholder="Координата Z">
+        <input id="adminPointRadius" type="number" min="1" max="100" value="10" placeholder="Радиус">
+        <button onclick="adminSavePointForUser()">Создать точку</button>
+        <button class="secondary" onclick="adminClosePointModal()">Отмена</button>
+      </div>
+    </div>
+  </div>
+</section>
 
 <script>
 let accounts = JSON.parse(localStorage.getItem("br_accounts") || "[]");
@@ -1120,22 +2900,232 @@ async function log(message) {
   renderLogs();
 }
 function changeBotPoint(value) {
+  const point = points.find(p => p.id === value);
+
+  if (value && !point) {
+    createBotNotification(
+      "Не удалось назначить точку боту: выбранная точка не найдена.",
+      "error"
+    );
+    return;
+  }
+
   botPoint = value;
   save();
 
-  const point = points.find(p => p.id === value);
   const pointName = point ? point.name : "Точка не выбрана";
 
   log("Назначенная точка бота изменена");
   logBot("Назначена точка: " + pointName);
 }
+async function createBotNotification(message, type = "error") {
+  const now = Date.now();
 
+  if (
+    createBotNotification.lastMessage === message &&
+    createBotNotification.lastType === type &&
+    now - (createBotNotification.lastTime || 0) < 30000
+  ) {
+    return;
+  }
+
+  createBotNotification.lastMessage = message;
+  createBotNotification.lastType = type;
+  createBotNotification.lastTime = now;
+
+  const { data: userData, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    console.error("Не удалось определить пользователя для уведомления");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("bot_notifications")
+    .insert({
+      user_id: userData.user.id,
+      notification_type: type,
+      message: message
+    });
+
+  if (error) {
+    console.error("Ошибка создания уведомления бота:", error.message);
+  }
+}
+window.addEventListener("error", function(event) {
+  createBotNotification(
+    "Ошибка JavaScript: " + (event.message || "Неизвестная ошибка"),
+    "error"
+  );
+});
+
+window.addEventListener("unhandledrejection", function(event) {
+  const reason = event.reason;
+  const message = reason && reason.message
+    ? reason.message
+    : String(reason || "Неизвестная ошибка");
+
+  createBotNotification(
+    "Необработанная ошибка Promise: " + message,
+    "error"
+  );
+});
+async function loadBotNotifications() {
+  const container = document.getElementById("botNotifications");
+
+  if (!container || !currentUserId) return;
+
+  container.textContent = "Загрузка уведомлений...";
+
+  let query = supabaseClient
+    .from("bot_notifications")
+    .select("id, user_id, notification_type, message, is_read, created_at")
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (
+    currentUserRole !== "admin" &&
+    currentUserRole !== "admin_helper"
+  ) {
+    query = query.eq("user_id", currentUserId);
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    container.textContent =
+      "Ошибка загрузки уведомлений: " + error.message;
+    console.error("Ошибка уведомлений бота:", error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.textContent = "Уведомлений пока нет.";
+    return;
+  }
+
+  container.innerHTML = data.map(item => `
+    <div class="item">
+      <strong>
+        ${item.is_read ? "Прочитано" : "🔴 Новое"}
+        — ${safe(item.notification_type)}
+      </strong>
+
+      <p>${safe(item.message)}</p>
+
+      <small>
+        ${safe(new Date(item.created_at).toLocaleString("ru-RU"))}
+      </small>
+
+<div style="display:flex; gap:8px; margin-top:8px;">
+  ${!item.is_read ? `
+    <button onclick="markBotNotificationRead('${safe(item.id)}')">
+      Прочитано
+    </button>
+  ` : ""}
+
+  <button
+    onclick="deleteBotNotification('${safe(item.id)}')"
+    style="background:#dc3545;"
+  >
+    🗑️ Удалить
+  </button>
+</div>
+    </div>
+  `).join("");
+}
+async function markBotNotificationRead(id) {
+  const { error } = await supabaseClient
+    .from("bot_notifications")
+    .update({ is_read: true })
+    .eq("id", id)
+    .eq("user_id", currentUserId);
+
+  if (error) {
+    console.error("Ошибка отметки уведомления:", error.message);
+
+    await createBotNotification(
+      "Не удалось отметить уведомление прочитанным: " + error.message,
+      "error"
+    );
+
+    return;
+  }
+
+  await loadBotNotifications();
+}
+async function markAllBotNotificationsRead() {
+  const { error } = await supabaseClient
+    .from("bot_notifications")
+    .update({ is_read: true })
+    .eq("user_id", currentUserId)
+    .eq("is_read", false);
+
+  if (error) {
+    console.error("Ошибка отметки уведомлений:", error.message);
+    return;
+  }
+
+  await loadBotNotifications();
+}
+async function deleteReadBotNotifications() {
+  const confirmed = await showModal(
+    "Удаление уведомлений",
+    "Удалить все прочитанные уведомления? Новые уведомления останутся.",
+    "confirm"
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabaseClient
+    .from("bot_notifications")
+    .delete()
+    .eq("user_id", currentUserId)
+    .eq("is_read", true);
+
+  if (error) {
+    console.error("Ошибка удаления прочитанных уведомлений:", error.message);
+    await showModal("Ошибка", "Не удалось удалить прочитанные уведомления.");
+    return;
+  }
+
+  await loadBotNotifications();
+}
+async function deleteBotNotification(id) {
+  const confirmed = await showModal(
+    "Удаление уведомления",
+    "Ты действительно хочешь удалить это уведомление? Восстановить его будет нельзя.",
+    "confirm"
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabaseClient
+    .from("bot_notifications")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", currentUserId);
+
+  if (error) {
+    console.error("Ошибка удаления уведомления:", error.message);
+    await showModal("Ошибка", "Не удалось удалить уведомление.");
+    return;
+  }
+
+  await loadBotNotifications();
+}
 async function logBot(message) {
   const { data: userData, error: userError } =
     await supabaseClient.auth.getUser();
 
   if (userError || !userData.user) {
     console.error("Не удалось определить пользователя для журнала бота");
+
+    await createBotNotification(
+      "Ошибка журнала: не удалось определить пользователя.",
+      "error"
+    );
     return;
   }
 
@@ -1148,6 +3138,11 @@ async function logBot(message) {
 
   if (error) {
     console.error("Ошибка записи журнала бота:", error.message);
+
+    await createBotNotification(
+      "Не удалось записать событие в журнал бота: " + error.message,
+      "error"
+    );
     return;
   }
 
@@ -1162,11 +3157,21 @@ async function logBot(message) {
 
 async function startBot() {
   if (botRunning) {
+    await createBotNotification(
+      "Не удалось запустить бота: он уже запущен.",
+      "error"
+    );
+
     await showModal("Внимание", "Бот уже запущен!");
     return;
   }
 
   if (!botPoint) {
+    await createBotNotification(
+      "Не удалось запустить бота: не выбрана точка набора.",
+      "error"
+    );
+
     await showModal("Внимание", "Сначала выбери точку набора!");
     return;
   }
@@ -1180,10 +3185,13 @@ async function startBot() {
   if (!confirmed) return;
 
   const status = document.getElementById("botStatus");
-status.textContent = "Запущен (тест)";
-status.className = "bot-status online";
+
+  status.textContent = "Запущен (тест)";
+  status.className = "bot-status online";
+
   botRunning = true;
   save();
+
   log("Бот запущен в тестовом режиме");
   logBot("Бот запущен");
 }
@@ -1191,6 +3199,11 @@ status.className = "bot-status online";
 
 async function stopBot() {
   if (!botRunning) {
+    await createBotNotification(
+      "Запрос остановки: бот уже остановлен.",
+      "warning"
+    );
+
     await showModal("Внимание", "Бот уже остановлен!");
     return;
   }
@@ -1204,10 +3217,13 @@ async function stopBot() {
   if (!confirmed) return;
 
   const status = document.getElementById("botStatus");
-status.textContent = "Остановлен";
-status.className = "bot-status offline";
+
+  status.textContent = "Остановлен";
+  status.className = "bot-status offline";
+
   botRunning = false;
   save();
+
   log("Бот остановлен");
   logBot("Бот остановлен");
 }
@@ -3648,7 +5664,10 @@ function showSection(sectionId, button = null) {
       activeButton.classList.add("active");
     }
   }
-
+if (window.innerWidth <= 850) {
+  document.querySelector(".sidebar")?.classList.remove("open");
+  document.querySelector(".sidebar-overlay")?.classList.remove("active");
+}
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function renderHomeProfile(user) {
@@ -3868,9 +5887,10 @@ presenceInterval = setInterval(() => {
     await loadUsersFromSupabase();
   }
 
-  await loadBotLogsFromSupabase();
+await loadBotLogsFromSupabase();
+await loadBotNotifications();
 
-  const savedScrollY = sessionStorage.getItem("brfmScrollY");
+const savedScrollY = sessionStorage.getItem("brfmScrollY");
 
   if (savedScrollY !== null) {
     window.scrollTo(0, Number(savedScrollY));
@@ -4107,6 +6127,11 @@ function openRegistrationModal() {
 function closeRegistrationModal() {
   document.getElementById("registrationModal").style.display = "none";
 }
+function toggleSidebar() {
+  document.querySelector(".sidebar")?.classList.toggle("open");
+  document.querySelector(".sidebar-overlay")?.classList.toggle("active");
+}
+
 </script>
 </div>
 </div>
