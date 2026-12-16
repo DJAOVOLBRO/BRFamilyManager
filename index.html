@@ -515,6 +515,7 @@ supabaseClient
 </div>
 </div>
 
+
 <div class="item" id="activityLogSection">
 
   <button
@@ -527,6 +528,33 @@ supabaseClient
   </button>
 
   <div id="activityLogsPanel" hidden style="margin-top: 12px;">
+
+    <h3>🏆 Самые активные пользователи</h3>
+
+    <select id="activityRankingPeriod" onchange="loadActivityRanking()">
+      <option value="all">За всё время</option>
+      <option value="7">За последние 7 дней</option>
+      <option value="30">За последние 30 дней</option>
+    </select>
+
+    <button
+      class="secondary"
+      type="button"
+      onclick="loadActivityRanking()"
+    >
+      🔄 Обновить рейтинг
+    </button>
+
+    <div
+      id="activityRanking"
+      style="max-height: 300px; overflow-y: auto; margin: 10px 0 20px;"
+    >
+      Рейтинг ещё не загружен.
+    </div>
+
+    <hr>
+
+    <h3>📜 История действий</h3>
 
     <button
       class="secondary"
@@ -705,6 +733,8 @@ let botPoint = localStorage.getItem("br_botPoint") || "";
 let botRunning = localStorage.getItem("br_botRunning") === "true";
 let currentUserRole = "player";
 let currentUserId = null;
+let favoritePointIds = new Set();
+let selectedPointIds = new Set();
 let presenceInterval = null;
 
 
@@ -1225,108 +1255,123 @@ async function addAccount() {
 
  
 
+
 async function addPoint() {
-  const name = document.getElementById("pointName").value.trim();
-  const server = document.getElementById("pointServer").value.trim();
-  const x = document.getElementById("coordX").value.trim();
-  const y = document.getElementById("coordY").value.trim();
-  const z = document.getElementById("coordZ").value.trim();
-  const radius = Number(document.getElementById("radius").value);
+  // Защита от повторного нажатия
+  if (addPoint.isRunning) return;
+  addPoint.isRunning = true;
 
-  if (!name || !server || x === "" || y === "" || z === "") {
-    await showModal(
-      "Не все данные заполнены",
-      "Заполни название, сервер и координаты."
-    );
-    return;
-  }
+  try {
+    const name = document.getElementById("pointName").value.trim();
+    const server = document.getElementById("pointServer").value.trim();
+    const x = document.getElementById("coordX").value.trim();
+    const y = document.getElementById("coordY").value.trim();
+    const z = document.getElementById("coordZ").value.trim();
+    const radius = Number(document.getElementById("radius").value);
 
-  if (![x, y, z].every(v => Number.isFinite(Number(v)))) {
-    await showModal(
-      "Ошибка координат",
-      "Координаты X, Y и Z должны быть числами."
-    );
-    return;
-  }
+    if (!name || !server || x === "" || y === "" || z === "") {
+      await showModal(
+        "Не все данные заполнены",
+        "Заполни название, сервер и координаты."
+      );
+      return;
+    }
 
-  if (!Number.isFinite(radius) || radius < 1 || radius > 100) {
-    await showModal(
-      "Ошибка радиуса",
-      "Радиус должен быть от 1 до 100 метров."
-    );
-    return;
-  }
+    if (![x, y, z].every(v => Number.isFinite(Number(v)))) {
+      await showModal(
+        "Ошибка координат",
+        "Координаты X, Y и Z должны быть числами."
+      );
+      return;
+    }
 
-  const { data: userData, error: userError } =
-    await supabaseClient.auth.getUser();
+    if (!Number.isFinite(radius) || radius < 1 || radius > 100) {
+      await showModal(
+        "Ошибка радиуса",
+        "Радиус должен быть от 1 до 100 метров."
+      );
+      return;
+    }
 
-  if (userError || !userData.user) {
-    await showModal(
-      "Ошибка",
-      "Не удалось определить пользователя. Войди в аккаунт заново."
-    );
-    return;
-  }
+    const { data: userData, error: userError } =
+      await supabaseClient.auth.getUser();
 
-  const { data, error } = await supabaseClient
-    .from("gathering_points")
-    .insert({
-      user_id: userData.user.id,
-      name,
-      server,
-      x: Number(x),
-      y: Number(y),
-      z: Number(z),
-      radius
-    })
-    .select()
-    .single();
+    if (userError || !userData.user) {
+      await showModal(
+        "Ошибка",
+        "Не удалось определить пользователя. Войди в аккаунт заново."
+      );
+      return;
+    }
 
-  if (error) {
-    await showModal("Ошибка сохранения", error.message);
-    return;
-  }
+    const { data, error } = await supabaseClient
+      .from("gathering_points")
+      .insert({
+        user_id: userData.user.id,
+        name,
+        server,
+        x: Number(x),
+        y: Number(y),
+        z: Number(z),
+        radius
+      })
+      .select()
+      .single();
 
-  points.push({
-    id: data.id,
-    user_id: data.user_id,
-    name: data.name,
-    server: data.server,
-    x: data.x,
-    y: data.y,
-    z: data.z,
-    radius: data.radius
-  });
+    if (error) {
+      await showModal("Ошибка сохранения", error.message);
+      return;
+    }
 
-  // Записываем действие в историю
-  const { error: logError } = await supabaseClient
-    .from("activity_logs")
-    .insert({
-      user_id: userData.user.id,
-      action: "Создание точки",
-      details: "Создана точка: " + name
+    points.push({
+      id: data.id,
+      user_id: data.user_id,
+      name: data.name,
+      server: data.server,
+      x: data.x,
+      y: data.y,
+      z: data.z,
+      radius: data.radius
     });
 
-  if (logError) {
-    console.error("Ошибка записи истории:", logError.message);
+    // Записываем действие в историю
+    const { error: logError } = await supabaseClient
+      .from("activity_logs")
+      .insert({
+        user_id: userData.user.id,
+        action: "Создание точки",
+        details: "Создана точка: " + name
+      });
+
+    if (logError) {
+      console.error("Ошибка записи истории:", logError.message);
+    }
+
+    save();
+    log("Добавлена точка: " + name);
+    renderPoints();
+    renderAssignments();
+    renderBotPoints();
+
+    ["pointName", "pointServer", "coordX", "coordY", "coordZ"]
+      .forEach(id => document.getElementById(id).value = "");
+
+    document.getElementById("radius").value = 10;
+
+    await showModal(
+      "Готово",
+      "Точка «" + name + "» сохранена в Supabase!"
+    );
+
+  } catch (error) {
+    console.error("Ошибка создания точки:", error);
+    await showModal("Ошибка", error.message || "Не удалось создать точку.");
+  } finally {
+    // Разрешаем следующее создание
+    addPoint.isRunning = false;
   }
-
-  save();
-  log("Добавлена точка: " + name);
-  renderPoints();
-  renderAssignments();
-  renderBotPoints();
-
-  ["pointName", "pointServer", "coordX", "coordY", "coordZ"]
-    .forEach(id => document.getElementById(id).value = "");
-
-  document.getElementById("radius").value = 10;
-
-  await showModal(
-    "Готово",
-    "Точка «" + name + "» сохранена в Supabase!"
-  );
 }
+
 
 
 
@@ -1370,98 +1415,6 @@ async function assignPoint(accountIndex, pointId) {
 }
 
 
-
-
-async function addPoint() {
-  const name = document.getElementById("pointName").value.trim();
-  const server = document.getElementById("pointServer").value.trim();
-  const x = document.getElementById("coordX").value.trim();
-  const y = document.getElementById("coordY").value.trim();
-  const z = document.getElementById("coordZ").value.trim();
-  const radius = Number(document.getElementById("radius").value);
-
-  if (!name || !server || x === "" || y === "" || z === "") {
-    await showModal(
-      "Не все данные заполнены",
-      "Заполни название, сервер и координаты."
-    );
-    return;
-  }
-
-  if (![x, y, z].every(v => Number.isFinite(Number(v)))) {
-    await showModal(
-      "Ошибка координат",
-      "Координаты X, Y и Z должны быть числами."
-    );
-    return;
-  }
-
-  if (!Number.isFinite(radius) || radius < 1 || radius > 100) {
-    await showModal(
-      "Ошибка радиуса",
-      "Радиус должен быть от 1 до 100 метров."
-    );
-    return;
-  }
-
-  const { data: userData, error: userError } =
-    await supabaseClient.auth.getUser();
-
-  if (userError || !userData.user) {
-    await showModal(
-      "Ошибка",
-      "Не удалось определить пользователя. Войди в аккаунт заново."
-    );
-    return;
-  }
-
-  const { data, error } = await supabaseClient
-    .from("gathering_points")
-    .insert({
-      user_id: userData.user.id,
-      name,
-      server,
-      x: Number(x),
-      y: Number(y),
-      z: Number(z),
-      radius
-    })
-    .select()
-    .single();
-
-  if (error) {
-    await showModal("Ошибка сохранения", error.message);
-    return;
-  }
-
-  points.push({
-    id: data.id,
-    user_id: data.user_id,
-    name: data.name,
-    server: data.server,
-    x: data.x,
-    y: data.y,
-    z: data.z,
-    radius: data.radius
-  });
-
-  save();
-  await log("Добавлена точка: " + name);
-
-  renderPoints();
-  renderAssignments();
-  renderBotPoints();
-
-  ["pointName", "pointServer", "coordX", "coordY", "coordZ"]
-    .forEach(id => document.getElementById(id).value = "");
-
-  document.getElementById("radius").value = 10;
-
-  await showModal(
-    "Готово",
-    "Точка «" + name + "» сохранена в Supabase!"
-  );
-}
 
 async function assignPoint(accountIndex, pointId) {
   const account = accounts[accountIndex];
@@ -1781,89 +1734,92 @@ function renderPoints() {
     currentUserRole === "admin" ||
     currentUserRole === "admin_helper";
 
-  document.getElementById("points").innerHTML =
-    points.length ? points.map((p, i) => `
-      <div class="item">
+  const renderPointCard = (p, i) => {
+    const canDelete =
+      p.user_id === currentUserId || canManageAllPoints;
+
+    return `
+      <div class="item" style="position:relative; padding:12px 55px 12px 12px;">
+
+        ${canDelete ? `
+          <label style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+            <input
+              type="checkbox"
+              style="width:18px; height:18px; margin:0;"
+              ${selectedPointIds.has(String(p.id)) ? "checked" : ""}
+              onchange="toggleSelectedPointByIndex(${i})"
+            >
+            <span class="note">Выбрать для удаления</span>
+          </label>
+        ` : ""}
+
+        <button
+          onclick="toggleFavoritePointByIndex(${i})"
+          title="Избранное"
+          style="
+            position:absolute;
+            top:10px;
+            right:10px;
+            width:36px;
+            height:36px;
+            padding:0;
+            margin:0;
+            background:transparent;
+            border:0;
+            font-size:25px;
+            color:${favoritePointIds.has(String(p.id)) ? "#ffd700" : "#89909c"};
+          "
+        >★</button>
+
         <b>${safe(p.name)}</b>
         <p class="note">Сервер: ${safe(p.server)}</p>
         <p>X: ${safe(p.x)} | Y: ${safe(p.y)} | Z: ${safe(p.z)}</p>
         <p>Радиус: ${safe(p.radius)} м</p>
 
-        ${p.user_id === currentUserId || canManageAllPoints ? `
+        ${canDelete ? `
           <button class="secondary" onclick="editPoint(${i})">Редактировать</button>
           <button class="secondary" onclick="deletePoint(${i})">Удалить точку</button>
         ` : ""}
       </div>
-    `).join("") : '<p class="note">Точек пока нет.</p>';
-}
-
-
-async function loadActivityLogs() {
-  const container = document.getElementById("activityLogs");
-
-  if (!container) return;
-
-  if (
-    currentUserRole !== "admin" &&
-    currentUserRole !== "admin_helper"
-  ) {
-    container.textContent = "Нет доступа.";
-    return;
-  }
-
-  container.textContent = "Загрузка истории...";
-
-  const { data, error } = await supabaseClient
-    .from("activity_logs")
-    .select("id, user_id, action, details, created_at")
-    .order("created_at", { ascending: false })
-    .limit(100);
-
-  if (error) {
-    container.textContent = "Ошибка загрузки: " + error.message;
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    container.textContent = "Действий пока нет.";
-    return;
-  }
-
-  const { data: reads, error: readsError } = await supabaseClient
-    .from("activity_notification_reads")
-    .select("activity_log_id")
-    .eq("user_id", currentUserId);
-
-  if (readsError) {
-    container.textContent = "Ошибка загрузки статусов: " + readsError.message;
-    return;
-  }
-
-  const readIds = new Set(
-    (reads || []).map(item => item.activity_log_id)
-  );
-
-  container.innerHTML = data.map(item => {
-    const isRead = readIds.has(item.id);
-
-    return `
-      <div class="item">
-        <strong>
-          ${isRead ? "✓ Прочитано" : "🔴 Новое"}
-          — ${safe(item.action)}
-        </strong>
-        <p>${safe(item.details || "")}</p>
-        <small>${safe(
-          new Date(item.created_at).toLocaleString("ru-RU")
-        )}</small>
-        <p class="note">
-          ID пользователя: ${safe(
-            item.user_id || "Удалённый пользователь"
-          )}
-        </p>
-      </div>
     `;
-  }).join("");
+  };
+
+  const favoritePoints = points
+    .map((p, i) => ({ point: p, index: i }))
+    .filter(item => favoritePointIds.has(String(item.point.id)));
+
+  const otherPoints = points
+    .map((p, i) => ({ point: p, index: i }))
+    .filter(item => !favoritePointIds.has(String(item.point.id)));
+
+  document.getElementById("points").innerHTML = `
+      ${selectedPointIds.size > 0 ? `
+      <div class="item">
+        <p>Выбрано точек: ${selectedPointIds.size}</p>
+        <button
+          onclick="deleteSelectedPoints()"
+          style="background:#b91c1c;"
+        >
+          🗑 Удалить выбранные
+        </button>
+      </div>
+    ` : ""}
+    ${favoritePoints.length ? `
+      <h3>⭐ Избранное</h3>
+      ${favoritePoints.map(item =>
+        renderPointCard(item.point, item.index)
+      ).join("")}
+    ` : ""}
+
+    ${otherPoints.length ? `
+      <h3>${favoritePoints.length ? "Все остальные точки" : "Все точки"}</h3>
+      ${otherPoints.map(item =>
+        renderPointCard(item.point, item.index)
+      ).join("")}
+    ` : ""}
+
+    ${points.length === 0 ? '<p class="note">Точек пока нет.</p>' : ""}
+  `;
 }
 
 
@@ -1916,6 +1872,7 @@ function showAdminNotification(title, message) {
 
 let activityNotificationChannel = null;
 
+
 function startActivityNotifications() {
   if (
     currentUserRole !== "admin" &&
@@ -1935,7 +1892,7 @@ function startActivityNotifications() {
         schema: "public",
         table: "activity_logs"
       },
-      (payload) => {
+      async (payload) => {
         const item = payload.new;
 
         showAdminNotification(
@@ -1943,10 +1900,15 @@ function startActivityNotifications() {
           (item.action || "Действие") +
           (item.details ? ": " + item.details : "")
         );
+
+        // Обновляем историю и уведомления без перезагрузки
+        await loadActivityLogs();
+        await loadNotificationCenter();
       }
     )
     .subscribe();
 }
+
 
 loadNotificationCenter();
 
@@ -3050,9 +3012,319 @@ async function loadPointsFromSupabase() {
   renderBotPoints();
   renderAssignments();
 }
+async function loadFavoritePoints() {
+  if (!currentUserId) return;
 
+  const { data, error } = await supabaseClient
+    .from("favorite_points")
+    .select("point_id")
+    .eq("user_id", currentUserId);
 
+  if (error) {
+    console.error("Ошибка загрузки избранного:", error.message);
+    return;
+  }
 
+  favoritePointIds = new Set(
+    data.map(item => String(item.point_id))
+  );
+
+  renderPoints();
+}
+async function toggleFavoritePointByIndex(index) {
+  const point = points[index];
+
+  if (!point || !currentUserId) return;
+
+  const pointId = String(point.id);
+
+  if (favoritePointIds.has(pointId)) {
+    const { error } = await supabaseClient
+      .from("favorite_points")
+      .delete()
+      .eq("user_id", currentUserId)
+      .eq("point_id", pointId);
+
+    if (error) {
+      await showModal("Ошибка", error.message);
+      return;
+    }
+
+    favoritePointIds.delete(pointId);
+  } else {
+    const { error } = await supabaseClient
+      .from("favorite_points")
+      .insert({
+        user_id: currentUserId,
+        point_id: pointId
+      });
+
+    if (error) {
+      await showModal("Ошибка", error.message);
+      return;
+    }
+
+    favoritePointIds.add(pointId);
+  }
+
+  renderPoints();
+}
+function toggleSelectedPointByIndex(index) {
+  const point = points[index];
+
+  if (!point) return;
+
+  const canManageAllPoints =
+    currentUserRole === "admin" ||
+    currentUserRole === "admin_helper";
+
+  const canDelete =
+    point.user_id === currentUserId || canManageAllPoints;
+
+  if (!canDelete) return;
+
+  const pointId = String(point.id);
+
+  if (selectedPointIds.has(pointId)) {
+    selectedPointIds.delete(pointId);
+  } else {
+    selectedPointIds.add(pointId);
+  }
+
+  renderPoints();
+}
+async function deleteSelectedPoints() {
+  if (selectedPointIds.size === 0) {
+    await showModal("Внимание", "Сначала выбери точки для удаления.");
+    return;
+  }
+
+  const isAdmin =
+    currentUserRole === "admin" ||
+    currentUserRole === "admin_helper";
+
+  const selectedPoints = points.filter(point =>
+    selectedPointIds.has(String(point.id)) &&
+    (point.user_id === currentUserId || isAdmin)
+  );
+
+  if (selectedPoints.length === 0) {
+    await showModal("Ошибка", "Нет доступных для удаления точек.");
+    return;
+  }
+
+  const confirmed = await showModal(
+    "Массовое удаление",
+    "Удалить выбранные точки: " + selectedPoints.length + "?",
+    "confirm"
+  );
+
+  if (!confirmed) return;
+
+  const ids = selectedPoints.map(point => String(point.id));
+
+  let query = supabaseClient
+    .from("gathering_points")
+    .delete()
+    .in("id", ids);
+
+  if (!isAdmin) {
+    query = query.eq("user_id", currentUserId);
+  }
+
+  const { error } = await query;
+
+  if (error) {
+    await showModal("Ошибка удаления", error.message);
+    return;
+  }
+
+  points = points.filter(
+    point => !ids.includes(String(point.id))
+  );
+
+  ids.forEach(id => {
+    selectedPointIds.delete(id);
+
+    if (String(botPoint) === id) {
+      botPoint = "";
+    }
+
+    accounts.forEach(account => {
+      if (String(account.pointId) === id) {
+        account.pointId = "";
+      }
+    });
+  });
+
+  save();
+
+  await log("Массово удалено точек: " + ids.length);
+
+  renderPoints();
+  renderBotPoints();
+  renderAssignments();
+  renderAccounts();
+
+  await showModal(
+    "Готово",
+    "Удалено точек: " + ids.length
+  );
+}
+
+async function loadActivityRanking() {
+  const container = document.getElementById("activityRanking");
+
+  if (!container) return;
+
+  if (
+    currentUserRole !== "admin" &&
+    currentUserRole !== "admin_helper"
+  ) {
+    container.textContent = "Нет доступа.";
+    return;
+  }
+
+  container.textContent = "Загружаем рейтинг...";
+
+  const periodSelect = document.getElementById("activityRankingPeriod");
+  const period = periodSelect ? periodSelect.value : "all";
+
+  let query = supabaseClient
+    .from("activity_logs")
+    .select("user_id, created_at");
+
+  if (period !== "all") {
+    const days = Number(period);
+    const date = new Date();
+    date.setDate(date.getDate() - days);
+
+    query = query.gte("created_at", date.toISOString());
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    container.textContent = "Ошибка загрузки рейтинга: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.textContent = "За этот период действий пока нет.";
+    return;
+  }
+
+  const counts = {};
+
+  data.forEach(item => {
+    if (!item.user_id) return;
+
+    counts[item.user_id] = (counts[item.user_id] || 0) + 1;
+  });
+
+  const ranking = Object.entries(counts)
+    .map(([userId, count]) => ({ userId, count }))
+    .sort((a, b) => b.count - a.count);
+
+  const userIds = ranking.map(item => item.userId);
+
+  let emailMap = {};
+
+  const { data: emailData, error: emailError } =
+    await supabaseClient.functions.invoke(
+      "admin-get-user-emails",
+      {
+        body: { userIds }
+      }
+    );
+
+  if (!emailError && emailData) {
+    emailData.forEach(item => {
+      emailMap[item.id] = item.email;
+    });
+  }
+
+  container.innerHTML = ranking.map((item, index) => {
+    const email = emailMap[item.userId] || item.userId;
+
+    return `
+      <div class="item">
+        <strong>
+          ${index + 1}. ${safe(email)}
+        </strong>
+        <p>Действий: ${item.count}</p>
+      </div>
+    `;
+  }).join("");
+}
+
+async function loadActivityLogs() {
+  const container = document.getElementById("activityLogs");
+
+  if (!container) return;
+
+  if (
+    currentUserRole !== "admin" &&
+    currentUserRole !== "admin_helper"
+  ) {
+    container.textContent = "Нет доступа.";
+    return;
+  }
+
+  container.textContent = "Загрузка истории...";
+
+  const { data, error } = await supabaseClient
+    .from("activity_logs")
+    .select("id, user_id, action, details, created_at")
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) {
+    container.textContent = "Ошибка загрузки: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.textContent = "Действий пока нет.";
+    return;
+  }
+
+  const { data: reads, error: readsError } = await supabaseClient
+    .from("activity_notification_reads")
+    .select("activity_log_id")
+    .eq("user_id", currentUserId);
+
+  if (readsError) {
+    container.textContent = "Ошибка загрузки статусов: " + readsError.message;
+    return;
+  }
+
+  const readIds = new Set(
+    (reads || []).map(item => item.activity_log_id)
+  );
+
+  container.innerHTML = data.map(item => {
+    const isRead = readIds.has(item.id);
+
+    return `
+      <div class="item">
+        <strong>
+          ${isRead ? "✓ Прочитано" : "🔴 Новое"}
+          — ${safe(item.action)}
+        </strong>
+        <p>${safe(item.details || "")}</p>
+        <small>${safe(
+          new Date(item.created_at).toLocaleString("ru-RU")
+        )}</small>
+        <p class="note">
+          ID пользователя: ${safe(
+            item.user_id || "Удалённый пользователь"
+          )}
+        </p>
+      </div>
+    `;
+  }).join("");
+}
 
 async function restoreSession() {
   const loginCard = document.getElementById("loginCard");
@@ -3174,6 +3446,7 @@ presenceInterval = setInterval(() => {
   renderAssignments();
 
   await loadPointsFromSupabase();
+  await loadFavoritePoints();
   await loadLogsFromSupabase();
 
   if (
