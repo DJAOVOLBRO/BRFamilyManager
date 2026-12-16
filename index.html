@@ -762,7 +762,6 @@ supabaseClient
         <button class="nav-item" onclick="showSection('botSection', this)">🤖 Управление ботом</button>
         <button class="nav-item" onclick="showSection('botLogsSection', this)">📜 Журнал бота</button>
         <button class="nav-item" onclick="showSection('logsSection', this)">📋 Общий журнал</button>
-        <button class="nav-item" onclick="showSection('favoritesSection', this)">⭐ Избранное</button>
         <button class="nav-item" onclick="showSection('profileSection', this)">👤 Мой профиль</button>
         <button class="nav-item" id="adminNavButton" onclick="showSection('adminSection', this)" style="display:none;">🛡 Админ-панель</button>
       </nav>
@@ -848,7 +847,6 @@ supabaseClient
 
       <!-- Назначение точек -->
 <section class="content-section" id="assignmentsSection">
-
   <div class="card">
     <h2>Создание точек набора</h2>
 
@@ -865,6 +863,10 @@ supabaseClient
     <button onclick="addPoint()">Сохранить точку</button>
     <div id="points"></div>
   </div>
+</section>
+
+<!-- Управление ботом -->
+<section class="content-section" id="botSection">
 
   <div class="card">
     <h2>Назначение точек аккаунтам</h2>
@@ -874,16 +876,12 @@ supabaseClient
 
   <div class="card">
     <h2>Назначенная точка для бота</h2>
+    <p class="note">Выбери точку, на которую должен отправиться бот.</p>
 
     <select id="botPoint" onchange="changeBotPoint(this.value)">
       <option value="">Точка не выбрана</option>
     </select>
   </div>
-
-</section>
-
-<!-- Управление ботом -->
-<section class="content-section" id="botSection">
 
   <div class="card">
     <h2>Управление ботом</h2>
