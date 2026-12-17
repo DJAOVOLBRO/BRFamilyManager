@@ -462,17 +462,28 @@ select option {
 
 .content-section {
   display: none;
-  animation: sectionFadeIn .2s ease;
+  opacity: 0;
 }
 
 .content-section.active {
   display: block;
+  animation: sectionFadeIn 0.45s ease both;
+}
+
+@keyframes sectionFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .content-section > .card {
   margin-bottom: 18px;
 }
-
 @keyframes sectionFadeIn {
   from {
     opacity: 0;
@@ -2537,12 +2548,14 @@ body:not(.app-ready) > .container {
 }
 
 body:not(.app-ready)::before {
-  content: "Black Russia FAMILY MANAGER";
+  content: "Black Russia MANAGER";
   position: fixed;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding-top: 90px;
+  box-sizing: border-box;
   background: #090d18;
   color: #a78bfa;
   font-size: 20px;
@@ -2551,6 +2564,353 @@ body:not(.app-ready)::before {
   text-shadow: 0 0 15px #8b5cf6;
   z-index: 999999;
 }
+body:not(.app-ready)::after {
+  content: "BR";
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 64px;
+  height: 64px;
+  margin: -65px 0 0 -32px;
+  border: 4px solid rgba(139, 92, 246, 0.2);
+  border-top-color: #a78bfa;
+  border-right-color: #6366f1;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 19px;
+  font-weight: 900;
+  box-shadow: 0 0 25px rgba(139, 92, 246, 0.35);
+  animation: brLoaderSpin 1s linear infinite;
+  z-index: 1000000;
+}
+
+@keyframes brLoaderSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Плавное появление приложения */
+#appContent {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+body.app-ready #appContent {
+  opacity: 1;
+}
+
+/* Плавное появление карточек */
+.card {
+  animation: cardAppear 0.45s ease both;
+}
+
+@keyframes cardAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Premium Gaming — свечение карточек */
+.card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(139, 92, 246, 0.6);
+  box-shadow:
+    0 8px 30px rgba(139, 92, 246, 0.18),
+    0 0 15px rgba(59, 130, 246, 0.12);
+}
+
+/* Premium Gaming — анимация кнопок */
+button {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.15);
+  box-shadow: 0 5px 20px rgba(139, 92, 246, 0.3);
+}
+
+button:active {
+  transform: scale(0.96);
+  filter: brightness(0.95);
+}
+
+/* Premium Gaming — боковое меню */
+.sidebar .nav-item {
+  transition: all 0.25s ease;
+  border-radius: 10px;
+}
+
+.sidebar .nav-item:hover {
+  background: rgba(139, 92, 246, 0.15);
+  color: #c4b5fd;
+  transform: translateX(5px);
+  box-shadow: 0 0 15px rgba(139, 92, 246, 0.15);
+}
+
+.sidebar .nav-item.active {
+  background: linear-gradient(
+    90deg,
+    rgba(139, 92, 246, 0.28),
+    rgba(59, 130, 246, 0.12)
+  );
+  color: #c4b5fd;
+  border-left: 3px solid #a78bfa;
+  box-shadow: 0 0 18px rgba(139, 92, 246, 0.18);
+}
+
+
+/* Black Russia Manager — Premium Toast */
+
+#toastContainer {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 9999999;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.toast {
+  position: relative;
+  min-width: 280px;
+  max-width: 360px;
+  padding: 17px 20px 21px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #151b2d, #0d1220);
+  color: #fff;
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.35),
+              0 0 20px rgba(139, 92, 246, 0.12);
+  animation: toastIn 0.4s cubic-bezier(.2,.8,.2,1) both;
+}
+
+.toast.success {
+  border-left: 4px solid #22c55e;
+}
+
+.toast.error {
+  border-left: 4px solid #ef4444;
+}
+
+.toast.warning {
+  border-left: 4px solid #f59e0b;
+}
+
+.toast.hide {
+  animation: toastOut 0.35s ease forwards;
+}
+
+.toast-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  background: #a78bfa;
+  transform-origin: left;
+  animation: toastProgress 3s linear forwards;
+}
+
+.toast.success .toast-progress {
+  background: #22c55e;
+}
+
+.toast.error .toast-progress {
+  background: #ef4444;
+}
+
+.toast.warning .toast-progress {
+  background: #f59e0b;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateX(40px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes toastOut {
+  to {
+    opacity: 0;
+    transform: translateX(40px) scale(0.95);
+  }
+}
+
+@keyframes toastProgress {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+
+/* Toast — адаптация для телефонов */
+@media (max-width: 600px) {
+  #toastContainer {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    gap: 10px;
+  }
+
+  .toast {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    box-sizing: border-box;
+    padding: 15px 16px 19px;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+
+  .toast span {
+    overflow-wrap: anywhere;
+  }
+}
+
+
+/* Индикатор соединения Supabase */
+
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 12px 10px 5px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(139, 92, 246, 0.10);
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  color: #c4b5fd;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.connection-dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #f59e0b;
+  box-shadow: 0 0 9px currentColor;
+}
+
+.connection-status.online .connection-dot {
+  background: #22c55e;
+}
+
+.connection-status.offline .connection-dot {
+  background: #ef4444;
+}
+
+.connection-status.checking .connection-dot {
+  background: #f59e0b;
+}
+
+
+.connection-wrapper {
+  margin: 14px 10px 8px;
+}
+
+.connection-label {
+  margin: 0 0 6px 3px;
+  color: #8b95a9;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.connection-status {
+  margin: 0;
+  padding: 10px;
+  min-width: 0;
+}
+
+.connection-time {
+  margin-top: 4px;
+  color: #8b95a9;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+
+#connectionLostAlert {
+  position: fixed;
+  inset: 0;
+  z-index: 10000000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(7px);
+}
+
+.connection-lost-box {
+  width: 100%;
+  max-width: 430px;
+  padding: 35px 25px;
+  text-align: center;
+  background: linear-gradient(145deg, #260b12, #13080d);
+  border: 2px solid #ef4444;
+  border-radius: 20px;
+  box-shadow: 0 0 45px rgba(239, 68, 68, 0.4);
+  animation: connectionAlertIn 0.4s ease both;
+}
+
+.connection-lost-icon {
+  font-size: 55px;
+  font-weight: 900;
+  color: #ef4444;
+}
+
+.connection-lost-title {
+  margin: 12px 0;
+  color: #ff3333;
+  font-size: 27px;
+  font-weight: 900;
+  text-shadow: 0 0 18px rgba(239, 68, 68, 0.6);
+}
+
+.connection-lost-message {
+  color: #fecaca;
+  font-size: 15px;
+}
+
+@keyframes connectionAlertIn {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2650,6 +3010,21 @@ supabaseClient
       <div class="sidebar-brand">
         <h2>BR Manager</h2>
         <span>Family Control</span>
+
+
+<div class="connection-wrapper" id="connectionWrapper" style="display:none;">
+  <div class="connection-label">База данных</div>
+
+  <div id="connectionStatus" class="connection-status checking">
+    <span class="connection-dot"></span>
+    <div>
+      <div class="connection-text">Проверка соединения...</div>
+      <div class="connection-time">Ожидание проверки...</div>
+    </div>
+  </div>
+</div>
+
+
       </div>
 
       <nav class="sidebar-nav">
@@ -3042,6 +3417,7 @@ async function log(message) {
   save();
   renderLogs();
 }
+
 function changeBotPoint(value) {
   const point = points.find(p => p.id === value);
 
@@ -3050,6 +3426,8 @@ function changeBotPoint(value) {
       "Не удалось назначить точку боту: выбранная точка не найдена.",
       "error"
     );
+
+    showToast("Выбранная точка не найдена!", "error");
     return;
   }
 
@@ -3060,7 +3438,14 @@ function changeBotPoint(value) {
 
   log("Назначенная точка бота изменена");
   logBot("Назначена точка: " + pointName);
+
+  if (point) {
+    showToast("Боту назначена точка: " + pointName, "success");
+  } else {
+    showToast("Точка бота снята!", "warning");
+  }
 }
+
 async function createBotNotification(message, type = "error") {
   const now = Date.now();
 
@@ -3298,6 +3683,7 @@ async function logBot(message) {
   renderBotLogs();
 }
 
+
 async function startBot() {
   if (botRunning) {
     await createBotNotification(
@@ -3305,7 +3691,7 @@ async function startBot() {
       "error"
     );
 
-    await showModal("Внимание", "Бот уже запущен!");
+    showToast("Бот уже запущен!", "warning");
     return;
   }
 
@@ -3315,7 +3701,7 @@ async function startBot() {
       "error"
     );
 
-    await showModal("Внимание", "Сначала выбери точку набора!");
+    showToast("Сначала выбери точку набора!", "warning");
     return;
   }
 
@@ -3337,8 +3723,9 @@ async function startBot() {
 
   log("Бот запущен в тестовом режиме");
   logBot("Бот запущен");
-}
 
+  showToast("Бот успешно запущен!", "success");
+}
 
 async function stopBot() {
   if (!botRunning) {
@@ -3347,7 +3734,7 @@ async function stopBot() {
       "warning"
     );
 
-    await showModal("Внимание", "Бот уже остановлен!");
+    showToast("Бот уже остановлен!", "warning");
     return;
   }
 
@@ -3369,10 +3756,17 @@ async function stopBot() {
 
   log("Бот остановлен");
   logBot("Бот остановлен");
+
+  showToast("Бот успешно остановлен!", "success");
 }
+
+
 
 async function toggleAccountStatus(index) {
   const account = accounts[index];
+
+  if (!account) return;
+
   const newStatus = account.online ? "Оффлайн" : "Онлайн";
   const now = new Date().toISOString();
 
@@ -3394,7 +3788,8 @@ async function toggleAccountStatus(index) {
     .single();
 
   if (error) {
-    await showModal("Ошибка изменения статуса", error.message);
+    console.error("Ошибка изменения статуса:", error);
+    showToast("Не удалось изменить статус аккаунта!", "error");
     return;
   }
 
@@ -3405,7 +3800,13 @@ async function toggleAccountStatus(index) {
   save();
   log("Статус аккаунта " + account.nickname + ": " + data.status);
   renderAccounts();
+
+  showToast(
+    account.nickname + " теперь " + data.status + "!",
+    "success"
+  );
 }
+
 
 
 async function adminToggleAccountStatus(accountId) {
@@ -3583,16 +3984,18 @@ async function adminAssignPoint(accountId, pointId) {
   await loadUsersFromSupabase();
 }
 
+
 async function deleteAccount(index) {
   const account = accounts[index];
 
   if (!account) {
-    await showModal("Ошибка", "Аккаунт не найден.");
+    showToast("Аккаунт не найден!", "error");
     return;
   }
 
   const nickname = account.nickname;
 
+  // Подтверждение удаления оставляем
   const confirmed = await showModal(
     "Удаление аккаунта",
     "Точно удалить аккаунт " + nickname + "?",
@@ -3607,7 +4010,8 @@ async function deleteAccount(index) {
     .eq("id", account.id);
 
   if (error) {
-    await showModal("Ошибка удаления", error.message);
+    console.error("Ошибка удаления аккаунта:", error);
+    showToast("Не удалось удалить аккаунт!", "error");
     return;
   }
 
@@ -3619,32 +4023,32 @@ async function deleteAccount(index) {
   renderAccounts();
   renderAssignments();
 
-  await showModal(
-    "Готово",
-    "Аккаунт " + nickname + " удалён из Supabase!"
-  );
+  showToast("Аккаунт " + nickname + " успешно удалён!", "success");
 }
 
 
+
 let isAddingAccount = false;
+
 
 async function addAccount() {
   if (isAddingAccount) return;
 
   if (accounts.length >= 5) {
-    await showModal("Лимит аккаунтов", "Можно добавить максимум 5 аккаунтов!");
+    showToast("Можно добавить максимум 5 аккаунтов!", "warning");
     return;
   }
 
   const nickname = document.getElementById("nickname").value.trim();
   const server = document.getElementById("server").value.trim();
   const password = document.getElementById("gamePassword").value;
+
   const addButton = document.querySelector(
     '#accountsSection button[onclick="addAccount()"]'
   );
 
   if (!nickname || !server || !password) {
-    await showModal("Не все данные заполнены", "Заполни ник, сервер и пароль.");
+    showToast("Заполни ник, сервер и пароль!", "warning");
     return;
   }
 
@@ -3660,7 +4064,7 @@ async function addAccount() {
       await supabaseClient.auth.getUser();
 
     if (userError || !userData.user) {
-      await showModal("Ошибка", "Не удалось определить пользователя.");
+      showToast("Не удалось определить пользователя!", "error");
       return;
     }
 
@@ -3676,7 +4080,8 @@ async function addAccount() {
       .single();
 
     if (error) {
-      await showModal("Ошибка сохранения", error.message);
+      console.error("Ошибка сохранения аккаунта:", error);
+      showToast("Ошибка сохранения аккаунта!", "error");
       return;
     }
 
@@ -3696,10 +4101,11 @@ async function addAccount() {
         .eq("id", data.id)
         .eq("user_id", userData.user.id);
 
-      await showModal(
-        "Ошибка сохранения пароля",
-        passwordData?.error || passwordError?.message ||
-        "Не удалось зашифровать пароль."
+      showToast(
+        passwordData?.error ||
+        passwordError?.message ||
+        "Не удалось сохранить зашифрованный пароль!",
+        "error"
       );
       return;
     }
@@ -3722,14 +4128,12 @@ async function addAccount() {
     document.getElementById("server").value = "";
     document.getElementById("gamePassword").value = "";
 
-    await showModal(
-      "Готово",
-      "Аккаунт " + nickname + " и его зашифрованный пароль сохранены!"
-    );
+    showToast("Аккаунт " + nickname + " успешно добавлен!", "success");
 
   } catch (error) {
     console.error("Ошибка добавления аккаунта:", error);
-    await showModal("Ошибка", "Не удалось добавить аккаунт. Попробуй ещё раз.");
+    showToast("Не удалось добавить аккаунт. Попробуй ещё раз.", "error");
+
   } finally {
     isAddingAccount = false;
 
@@ -3742,7 +4146,9 @@ async function addAccount() {
 
 
 
+
  
+
 
 
 async function addPoint() {
@@ -3759,26 +4165,17 @@ async function addPoint() {
     const radius = Number(document.getElementById("radius").value);
 
     if (!name || !server || x === "" || y === "" || z === "") {
-      await showModal(
-        "Не все данные заполнены",
-        "Заполни название, сервер и координаты."
-      );
+      showToast("Заполни название, сервер и координаты!", "warning");
       return;
     }
 
     if (![x, y, z].every(v => Number.isFinite(Number(v)))) {
-      await showModal(
-        "Ошибка координат",
-        "Координаты X, Y и Z должны быть числами."
-      );
+      showToast("Координаты X, Y и Z должны быть числами!", "warning");
       return;
     }
 
     if (!Number.isFinite(radius) || radius < 1 || radius > 100) {
-      await showModal(
-        "Ошибка радиуса",
-        "Радиус должен быть от 1 до 100 метров."
-      );
+      showToast("Радиус должен быть от 1 до 100 метров!", "warning");
       return;
     }
 
@@ -3786,10 +4183,7 @@ async function addPoint() {
       await supabaseClient.auth.getUser();
 
     if (userError || !userData.user) {
-      await showModal(
-        "Ошибка",
-        "Не удалось определить пользователя. Войди в аккаунт заново."
-      );
+      showToast("Не удалось определить пользователя. Войди заново!", "error");
       return;
     }
 
@@ -3808,7 +4202,8 @@ async function addPoint() {
       .single();
 
     if (error) {
-      await showModal("Ошибка сохранения", error.message);
+      console.error("Ошибка сохранения точки:", error);
+      showToast("Ошибка сохранения точки!", "error");
       return;
     }
 
@@ -3847,19 +4242,18 @@ async function addPoint() {
 
     document.getElementById("radius").value = 10;
 
-    await showModal(
-      "Готово",
-      "Точка «" + name + "» сохранена в Supabase!"
-    );
+    showToast("Точка «" + name + "» успешно сохранена!", "success");
 
   } catch (error) {
     console.error("Ошибка создания точки:", error);
-    await showModal("Ошибка", error.message || "Не удалось создать точку.");
+    showToast(error.message || "Не удалось создать точку.", "error");
+
   } finally {
     // Разрешаем следующее создание
     addPoint.isRunning = false;
   }
 }
+
 
 
 
@@ -3905,6 +4299,7 @@ async function assignPoint(accountIndex, pointId) {
 
 
 
+
 async function assignPoint(accountIndex, pointId) {
   const account = accounts[accountIndex];
 
@@ -3913,7 +4308,7 @@ async function assignPoint(accountIndex, pointId) {
   const cloudPointId = pointId ? Number(pointId) : null;
 
   if (pointId && !Number.isSafeInteger(cloudPointId)) {
-    await showModal("Ошибка", "Некорректный ID точки.");
+    showToast("Некорректный ID точки!", "error");
     return;
   }
 
@@ -3925,7 +4320,8 @@ async function assignPoint(accountIndex, pointId) {
     .single();
 
   if (error) {
-    await showModal("Ошибка сохранения точки", error.message);
+    console.error("Ошибка сохранения точки:", error);
+    showToast("Не удалось сохранить точку аккаунта!", "error");
     return;
   }
 
@@ -3937,8 +4333,14 @@ async function assignPoint(accountIndex, pointId) {
   renderAccounts();
   renderAssignments();
 
-  await showModal("Готово", "Точка аккаунта успешно сохранена в Supabase!");
+  if (data.point_id) {
+    showToast("Точка успешно назначена аккаунту " + account.nickname + "!", "success");
+  } else {
+    showToast("Точка снята с аккаунта " + account.nickname + "!", "success");
+  }
 }
+
+
 
 async function deletePoint(index) {
   const point = points[index];
@@ -3952,7 +4354,7 @@ async function deletePoint(index) {
     await supabaseClient.auth.getUser();
 
   if (userError || !userData.user) {
-    await showModal("Ошибка", "Не удалось определить пользователя.");
+    showToast("Не удалось определить пользователя!", "error");
     return;
   }
 
@@ -3962,10 +4364,11 @@ async function deletePoint(index) {
     currentUserRole === "admin_helper";
 
   if (!isOwner && !isAdmin) {
-    await showModal("Доступ запрещён", "Нельзя удалить чужую точку.");
+    showToast("Нельзя удалить чужую точку!", "error");
     return;
   }
 
+  // Подтверждение удаления оставляем
   const confirmed = await showModal(
     "Удаление точки",
     "Точно удалить точку «" + name + "»?",
@@ -3986,7 +4389,8 @@ async function deletePoint(index) {
   const { error } = await query;
 
   if (error) {
-    await showModal("Ошибка удаления", error.message);
+    console.error("Ошибка удаления точки:", error);
+    showToast("Не удалось удалить точку!", "error");
     return;
   }
 
@@ -4010,11 +4414,9 @@ async function deletePoint(index) {
   renderAssignments();
   renderAccounts();
 
-  await showModal(
-    "Готово",
-    "Точка «" + name + "» удалена из Supabase!"
-  );
+  showToast("Точка «" + name + "» успешно удалена!", "success");
 }
+
 
 let editingPointIndex = null;
 
@@ -4312,54 +4714,16 @@ function renderPoints() {
 }
 
 
+
 function showAdminNotification(title, message) {
-  if (
-    currentUserRole !== "admin" &&
-    currentUserRole !== "admin_helper"
-  ) {
-    return;
-  }
-
-  let notification = document.getElementById("adminNotification");
-
-  if (!notification) {
-    notification = document.createElement("div");
-    notification.id = "adminNotification";
-
-    notification.style.cssText = `
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      z-index: 99999;
-      width: 300px;
-      max-width: calc(100vw - 40px);
-      padding: 15px;
-      background: #202b38;
-      color: white;
-      border: 1px solid #53677d;
-      border-radius: 12px;
-      box-shadow: 0 5px 20px rgba(0,0,0,0.3);
-      display: none;
-    `;
-
-    document.body.appendChild(notification);
-  }
-
-  notification.innerHTML = `
-    <strong>${safe(title)}</strong>
-    <p>${safe(message)}</p>
-  `;
-
-  notification.style.display = "block";
-
-  clearTimeout(notification.hideTimer);
-
-  notification.hideTimer = setTimeout(() => {
-    notification.style.display = "none";
-  }, 5000);
+  // Старые всплывающие уведомления отключены.
+  // История действий и центр уведомлений продолжают работать.
+  return;
 }
 
+
 let activityNotificationChannel = null;
+let connectionLostAlertShown = false;
 
 
 function startActivityNotifications() {
@@ -5483,7 +5847,13 @@ async function loadPointsFromSupabase() {
     await showModal("Ошибка загрузки точек", error.message);
     return;
   }
-
+if (!Array.isArray(data)) {
+  await showModal(
+    "Ошибка загрузки точек",
+    "Сервер не вернул корректный список точек. Существующие данные сохранены."
+  );
+  return;
+}
   points = data.map(point => ({
     id: String(point.id),
     user_id: point.user_id,
@@ -6072,6 +6442,72 @@ const savedScrollY = sessionStorage.getItem("brfmScrollY");
 }
 
 
+
+async function checkSupabaseConnection() {
+  const wrapper = document.getElementById("connectionWrapper");
+  const status = document.getElementById("connectionStatus");
+  const alert = document.getElementById("connectionLostAlert");
+
+  if (!wrapper || !status) return;
+
+  if (
+    currentUserRole !== "admin" &&
+    currentUserRole !== "admin_helper"
+  ) {
+    wrapper.style.display = "none";
+
+    if (alert) {
+      alert.style.display = "none";
+    }
+
+    return;
+  }
+
+  wrapper.style.display = "block";
+
+  const text = status.querySelector(".connection-text");
+  const time = status.querySelector(".connection-time");
+
+  status.className = "connection-status checking";
+  text.textContent = "Проверка соединения...";
+
+  try {
+    const { error } = await supabaseClient
+      .from("gathering_points")
+      .select("id")
+      .limit(1);
+
+    if (error) throw error;
+
+    status.className = "connection-status online";
+    text.textContent = "Соединение активно";
+
+    const now = new Date().toLocaleTimeString("ru-RU", {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit"
+    });
+
+    time.textContent = "Проверено: " + now;
+
+    if (alert) {
+      alert.style.display = "none";
+    }
+
+    connectionLostAlertShown = false;
+
+  } catch (error) {
+    status.className = "connection-status offline";
+    text.textContent = "Нет соединения";
+
+    if (alert && !connectionLostAlertShown) {
+      alert.style.display = "flex";
+      connectionLostAlertShown = true;
+    }
+  }
+}
+
+
 let invitationTimerInterval = null;
 
 function startInvitationTimer(expiresAt) {
@@ -6129,9 +6565,22 @@ async function generateInvitationCode() {
 window.addEventListener("beforeunload", () => {
   sessionStorage.setItem("brfmScrollY", String(window.scrollY));
 });
+
 restoreSession().finally(() => {
   document.body.classList.add("app-ready");
+
+  if (
+    currentUserRole === "admin" ||
+    currentUserRole === "admin_helper"
+  ) {
+    checkSupabaseConnection();
+
+    setInterval(() => {
+      checkSupabaseConnection();
+    }, 15000);
+  }
 });
+
 
 async function logout() {
     const confirmed = await showModal(
@@ -6331,6 +6780,7 @@ function loadTheme() {
 
 loadTheme();
 
+
 </script>
 </div>
 </div>
@@ -6363,6 +6813,68 @@ loadTheme();
     </div>
   </div>
 </div>
+<div id="toastContainer"></div>
 
+<div id="connectionLostAlert" style="display:none;">
+  <div class="connection-lost-box">
+    <div class="connection-lost-icon">!</div>
+    <div class="connection-lost-title">ПОТЕРЯНА СВЯЗЬ!</div>
+    <div class="connection-lost-message">
+      Нет соединения с базой данных
+    </div>
+  </div>
+</div>
+
+<script>
+
+function showToast(message, type = "success") {
+  const container = document.getElementById("toastContainer");
+
+  if (!container) return;
+
+  const icons = {
+    success: "✓",
+    error: "✕",
+    warning: "⚠"
+  };
+
+  const toast = document.createElement("div");
+  toast.className = `toast ${type}`;
+
+  const content = document.createElement("div");
+  content.style.display = "flex";
+  content.style.alignItems = "center";
+  content.style.gap = "12px";
+
+  const icon = document.createElement("span");
+  icon.textContent = icons[type] || icons.success;
+  icon.style.fontSize = "22px";
+  icon.style.fontWeight = "900";
+
+  const text = document.createElement("span");
+  text.textContent = message;
+
+  content.appendChild(icon);
+  content.appendChild(text);
+
+  const progress = document.createElement("div");
+  progress.className = "toast-progress";
+
+  toast.appendChild(content);
+  toast.appendChild(progress);
+
+  container.appendChild(toast);
+
+  setTimeout(() => {
+    toast.classList.add("hide");
+
+    setTimeout(() => {
+      toast.remove();
+    }, 350);
+  }, 3000);
+}
+
+showToast("Black Russia Manager запущен!", "success");
+</script>
 </body>
 </html>
