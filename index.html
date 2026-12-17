@@ -2409,10 +2409,15 @@ button[onclick*="togglePass"]:hover {
     transform: translateX(0);
   }
 
-  .sidebar-nav {
-    display: flex;
-    flex-direction: column;
-  }
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+}
 
   .sidebar-overlay {
     display: none;
