@@ -2427,9 +2427,7 @@ button[onclick*="togglePass"]:hover {
     background: rgba(0, 0, 0, 0.65);
     z-index: 1000;
   }
-body.sidebar-open {
-  overflow: hidden;
-}
+
   .sidebar-overlay.active {
     display: block;
   }
@@ -3037,20 +3035,21 @@ supabaseClient
 
       </div>
 
-      <nav class="sidebar-nav">
-        <button class="nav-item active" onclick="showSection('home', this)">🏠 Главная</button>
-        <button class="nav-item" onclick="showSection('accountsSection', this)">🎮 Игровые аккаунты</button>
-        <button class="nav-item" onclick="showSection('assignmentsSection', this)">🔗 Назначение точек</button>
-        <button class="nav-item" onclick="showSection('botSection', this)">🤖 Управление ботом</button>
-        <button class="nav-item" onclick="showSection('botLogsSection', this)">📜 Журнал бота</button>
-        <button class="nav-item" onclick="showSection('logsSection', this)">📋 Общий журнал</button>
-        <button class="nav-item" id="adminNavButton" onclick="showSection('adminSection', this)" style="display:none;">🛡 Админ-панель</button>
-      </nav>
+<nav class="sidebar-nav">
+  <button class="nav-item active" onclick="showSection('home', this)">🏠 Главная</button>
+  <button class="nav-item" onclick="showSection('accountsSection', this)">🎮 Игровые аккаунты</button>
+  <button class="nav-item" onclick="showSection('assignmentsSection', this)">🔗 Назначение точек</button>
+  <button class="nav-item" onclick="showSection('botSection', this)">🤖 Управление ботом</button>
+  <button class="nav-item" onclick="showSection('botLogsSection', this)">📜 Журнал бота</button>
+  <button class="nav-item" onclick="showSection('logsSection', this)">📋 Общий журнал</button>
+  <button class="nav-item" id="adminNavButton" onclick="showSection('adminSection', this)" style="display:none;">🛡 Админ-панель</button>
 
-      <div class="sidebar-bottom">
-        <button class="nav-item" onclick="logout()">🚪 Выйти из аккаунта</button>
-      </div>
-    </aside>
+  <button class="nav-item" onclick="logout()" style="color:#ff7777; margin-top:20px; border-top:1px solid #303747; padding-top:20px;">
+    🚪 Выйти из аккаунта
+  </button>
+</nav>
+
+</aside>
 
     <!-- Основная область -->
     <main class="main-content">
