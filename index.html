@@ -2531,6 +2531,26 @@ body.theme-neon button {
   border-radius: 12px !important;
   box-shadow: 0 0 12px rgba(208, 0, 255, 0.3);
 }
+/* Не показываем страницу до проверки авторизации */
+body:not(.app-ready) > .container {
+  visibility: hidden;
+}
+
+body:not(.app-ready)::before {
+  content: "Black Russia FAMILY MANAGER";
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #090d18;
+  color: #a78bfa;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  text-shadow: 0 0 15px #8b5cf6;
+  z-index: 999999;
+}
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -6109,7 +6129,9 @@ async function generateInvitationCode() {
 window.addEventListener("beforeunload", () => {
   sessionStorage.setItem("brfmScrollY", String(window.scrollY));
 });
-restoreSession();
+restoreSession().finally(() => {
+  document.body.classList.add("app-ready");
+});
 
 async function logout() {
     const confirmed = await showModal(
