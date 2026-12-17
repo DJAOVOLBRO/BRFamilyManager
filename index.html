@@ -2414,6 +2414,123 @@ button[onclick*="togglePass"]:hover {
   }
 }
 
+/* Переключатель тем */
+.theme-switcher {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.theme-switcher select {
+  min-width: 175px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(120, 140, 255, 0.4);
+  background: linear-gradient(135deg, #202943, #30234a);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.theme-switcher select option {
+  background: #20243a;
+  color: #fff;
+}
+
+.content-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+@media (max-width: 600px) {
+  .content-header {
+    flex-wrap: wrap;
+  }
+
+  .theme-switcher {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .theme-switcher select {
+    width: 100%;
+  }
+}
+
+
+/* ===== NEON THEME ===== */
+body.theme-neon {
+  background: #080014 !important;
+  color: #f5eaff !important;
+}
+
+body.theme-neon .card {
+  background: rgba(25, 5, 45, 0.95) !important;
+  border: 1px solid #d000ff !important;
+  box-shadow: 0 0 15px rgba(208, 0, 255, 0.2) !important;
+}
+
+body.theme-neon h1,
+body.theme-neon h2,
+body.theme-neon h3 {
+  color: #ff4dff !important;
+  text-shadow: 0 0 12px rgba(255, 0, 255, 0.5) !important;
+}
+
+body.theme-neon input,
+body.theme-neon select,
+body.theme-neon textarea {
+  background: #160025 !important;
+  color: #ffffff !important;
+  border: 1px solid #d000ff !important;
+}
+
+body.theme-neon button {
+  background: linear-gradient(120deg, #d000ff, #6200ff) !important;
+  color: #ffffff !important;
+}
+/* ===== NEON LOGIN & REGISTRATION ===== */
+
+#loginCard {
+  background: linear-gradient(145deg, #160025, #090014) !important;
+  border: 1px solid #d000ff !important;
+  border-radius: 22px !important;
+  box-shadow:
+    0 0 15px rgba(208, 0, 255, 0.35),
+    0 0 45px rgba(98, 0, 255, 0.18) !important;
+  color: #ffffff !important;
+}
+
+#loginCard h2 {
+  color: #ff4dff !important;
+  text-align: center;
+  text-shadow: 0 0 12px #d000ff !important;
+}
+
+#loginCard input {
+  background: #10001c !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(208, 0, 255, 0.65) !important;
+  border-radius: 12px !important;
+  box-shadow: inset 0 0 10px rgba(208, 0, 255, 0.08);
+}
+
+#loginCard input:focus {
+  border-color: #ff4dff !important;
+  box-shadow: 0 0 12px rgba(255, 0, 255, 0.4) !important;
+}
+
+#loginCard button {
+  background: linear-gradient(120deg, #d000ff, #6200ff) !important;
+  color: #ffffff !important;
+  border: 1px solid #ed8aff !important;
+  border-radius: 12px !important;
+  box-shadow: 0 0 12px rgba(208, 0, 255, 0.3);
+}
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2535,13 +2652,19 @@ supabaseClient
 <button class="mobile-menu-btn" type="button" onclick="toggleSidebar()">
   ☰
 </button>
-      <header class="content-header">
-        <div>
-          <h1>Black Russia Manager</h1>
-          <p class="note">Панель управления аккаунтами и точками набора</p>
-        </div>
-      </header>
+<header class="content-header">
+  <div>
+    <h1>Black Russia Manager</h1>
+    <p class="note">Панель управления аккаунтами и точками набора</p>
+  </div>
 
+  <div class="theme-switcher">
+    <select id="themeSelect" onchange="changeTheme(this.value)">
+  <option value="dark">🌙 Premium Dark</option>
+  <option value="neon">⚡ Neon</option>
+</select>
+  </div>
+</header>
       
 <section class="content-section active" id="home">
 
@@ -6161,6 +6284,30 @@ function toggleSidebar() {
   document.querySelector(".sidebar")?.classList.toggle("open");
   document.querySelector(".sidebar-overlay")?.classList.toggle("active");
 }
+
+function changeTheme(theme) {
+  const allowedThemes = ["dark", "neon"];
+  if (!allowedThemes.includes(theme)) return;
+
+  document.body.classList.remove("theme-dark", "theme-light", "theme-neon");
+  document.body.classList.add("theme-" + theme);
+
+  localStorage.setItem("brManagerTheme", theme);
+}
+
+function loadTheme() {
+  const savedTheme = localStorage.getItem("brManagerTheme") || "dark";
+  const allowedThemes = ["dark", "neon"];
+  const theme = allowedThemes.includes(savedTheme) ? savedTheme : "dark";
+
+  document.body.classList.remove("theme-dark", "theme-light", "theme-neon");
+  document.body.classList.add("theme-" + theme);
+
+  const selector = document.getElementById("themeSelect");
+  if (selector) selector.value = theme;
+}
+
+loadTheme();
 
 </script>
 </div>
