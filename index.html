@@ -6448,28 +6448,22 @@ async function checkSupabaseConnection() {
   const status = document.getElementById("connectionStatus");
   const alert = document.getElementById("connectionLostAlert");
 
-  if (!wrapper || !status) return;
+  const isAdmin =
+    currentUserRole === "admin" ||
+    currentUserRole === "admin_helper";
 
-  if (
-    currentUserRole !== "admin" &&
-    currentUserRole !== "admin_helper"
-  ) {
-    wrapper.style.display = "none";
-
-    if (alert) {
-      alert.style.display = "none";
-    }
-
-    return;
+  // Индикатор базы виден только администраторам
+  if (wrapper) {
+    wrapper.style.display = isAdmin ? "block" : "none";
   }
 
-  wrapper.style.display = "block";
+  const text = status?.querySelector(".connection-text");
+  const time = status?.querySelector(".connection-time");
 
-  const text = status.querySelector(".connection-text");
-  const time = status.querySelector(".connection-time");
-
-  status.className = "connection-status checking";
-  text.textContent = "Проверка соединения...";
+  if (isAdmin && status && text) {
+    status.className = "connection-status checking";
+    text.textContent = "Проверка соединения...";
+  }
 
   try {
     const { error } = await supabaseClient
@@ -6479,16 +6473,20 @@ async function checkSupabaseConnection() {
 
     if (error) throw error;
 
-    status.className = "connection-status online";
-    text.textContent = "Соединение активно";
+    if (isAdmin && status && text) {
+      status.className = "connection-status online";
+      text.textContent = "Соединение активно";
 
-    const now = new Date().toLocaleTimeString("ru-RU", {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit"
-    });
+      if (time) {
+        const now = new Date().toLocaleTimeString("ru-RU", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit"
+        });
 
-    time.textContent = "Проверено: " + now;
+        time.textContent = "Проверено: " + now;
+      }
+    }
 
     if (alert) {
       alert.style.display = "none";
@@ -6497,8 +6495,10 @@ async function checkSupabaseConnection() {
     connectionLostAlertShown = false;
 
   } catch (error) {
-    status.className = "connection-status offline";
-    text.textContent = "Нет соединения";
+    if (isAdmin && status && text) {
+      status.className = "connection-status offline";
+      text.textContent = "Нет соединения";
+    }
 
     if (alert && !connectionLostAlertShown) {
       alert.style.display = "flex";
@@ -6569,16 +6569,11 @@ window.addEventListener("beforeunload", () => {
 restoreSession().finally(() => {
   document.body.classList.add("app-ready");
 
-  if (
-    currentUserRole === "admin" ||
-    currentUserRole === "admin_helper"
-  ) {
-    checkSupabaseConnection();
+  checkSupabaseConnection();
 
-    setInterval(() => {
-      checkSupabaseConnection();
-    }, 15000);
-  }
+  setInterval(() => {
+    checkSupabaseConnection();
+  }, 15000);
 });
 
 
