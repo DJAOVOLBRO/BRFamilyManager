@@ -3482,7 +3482,12 @@ async function deleteAccount(index) {
   );
 }
 
+
+let isAddingAccount = false;
+
 async function addAccount() {
+  if (isAddingAccount) return;
+
   if (accounts.length >= 5) {
     await showModal("Лимит аккаунтов", "Можно добавить максимум 5 аккаунтов!");
     return;
@@ -3491,82 +3496,107 @@ async function addAccount() {
   const nickname = document.getElementById("nickname").value.trim();
   const server = document.getElementById("server").value.trim();
   const password = document.getElementById("gamePassword").value;
+  const addButton = document.querySelector(
+    '#accountsSection button[onclick="addAccount()"]'
+  );
 
   if (!nickname || !server || !password) {
     await showModal("Не все данные заполнены", "Заполни ник, сервер и пароль.");
     return;
   }
 
-  const { data: userData, error: userError } =
-    await supabaseClient.auth.getUser();
+  isAddingAccount = true;
 
-  if (userError || !userData.user) {
-    await showModal("Ошибка", "Не удалось определить пользователя.");
-    return;
+  if (addButton) {
+    addButton.disabled = true;
+    addButton.textContent = "Сохранение...";
   }
 
-  const { data, error } = await supabaseClient
-    .from("game_accounts")
-    .insert({
-      nickname: nickname,
-      server: server,
-      status: "Оффлайн",
-      user_id: userData.user.id
-    })
-    .select()
-    .single();
+  try {
+    const { data: userData, error: userError } =
+      await supabaseClient.auth.getUser();
 
-  if (error) {
-    await showModal("Ошибка сохранения", error.message);
-    return;
-  }
+    if (userError || !userData.user) {
+      await showModal("Ошибка", "Не удалось определить пользователя.");
+      return;
+    }
 
-  const { data: passwordData, error: passwordError } =
-    await supabaseClient.functions.invoke("manage-game-password", {
-      body: {
-        action: "save",
-        accountId: data.id,
-        password: password
-      }
+    const { data, error } = await supabaseClient
+      .from("game_accounts")
+      .insert({
+        nickname: nickname,
+        server: server,
+        status: "Оффлайн",
+        user_id: userData.user.id
+      })
+      .select()
+      .single();
+
+    if (error) {
+      await showModal("Ошибка сохранения", error.message);
+      return;
+    }
+
+    const { data: passwordData, error: passwordError } =
+      await supabaseClient.functions.invoke("manage-game-password", {
+        body: {
+          action: "save",
+          accountId: data.id,
+          password: password
+        }
+      });
+
+    if (passwordError || passwordData?.error || !passwordData?.success) {
+      await supabaseClient
+        .from("game_accounts")
+        .delete()
+        .eq("id", data.id)
+        .eq("user_id", userData.user.id);
+
+      await showModal(
+        "Ошибка сохранения пароля",
+        passwordData?.error || passwordError?.message ||
+        "Не удалось зашифровать пароль."
+      );
+      return;
+    }
+
+    accounts.push({
+      id: data.id,
+      nickname: data.nickname,
+      server: data.server,
+      pointId: "",
+      online: false
     });
 
-  if (passwordError || passwordData?.error || !passwordData?.success) {
-    await supabaseClient
-      .from("game_accounts")
-      .delete()
-      .eq("id", data.id)
-      .eq("user_id", userData.user.id);
+    save();
+    await log("Добавлен аккаунт: " + nickname);
+
+    renderAccounts();
+    renderAssignments();
+
+    document.getElementById("nickname").value = "";
+    document.getElementById("server").value = "";
+    document.getElementById("gamePassword").value = "";
 
     await showModal(
-      "Ошибка сохранения пароля",
-      passwordData?.error || passwordError?.message || "Не удалось зашифровать пароль."
+      "Готово",
+      "Аккаунт " + nickname + " и его зашифрованный пароль сохранены!"
     );
-    return;
+
+  } catch (error) {
+    console.error("Ошибка добавления аккаунта:", error);
+    await showModal("Ошибка", "Не удалось добавить аккаунт. Попробуй ещё раз.");
+  } finally {
+    isAddingAccount = false;
+
+    if (addButton) {
+      addButton.disabled = false;
+      addButton.textContent = "Добавить аккаунт";
+    }
   }
-
-  accounts.push({
-    id: data.id,
-    nickname: data.nickname,
-    server: data.server,
-    pointId: "",
-    online: false
-  });
-
-  save();
-  await log("Добавлен аккаунт: " + nickname);
-
-  renderAccounts();
-  renderAssignments();
-
-  document.getElementById("nickname").value = "";
-  document.getElementById("server").value = "";
-  document.getElementById("gamePassword").value = "";
-
-  await showModal(
-    "Готово",
-    "Аккаунт " + nickname + " и его зашифрованный пароль сохранены!"
-  );
 }
+
 
 
  
