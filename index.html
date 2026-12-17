@@ -2398,6 +2398,8 @@ button[onclick*="togglePass"]:hover {
     min-width: 0;
     height: 100vh;
     overflow-y: auto;
+    overscroll-behavior-y: contain;
+-webkit-overflow-scrolling: touch;
     z-index: 1001;
     transform: translateX(-100%);
     transition: transform 0.3s ease;
@@ -2419,7 +2421,9 @@ button[onclick*="togglePass"]:hover {
     background: rgba(0, 0, 0, 0.65);
     z-index: 1000;
   }
-
+body.sidebar-open {
+  overflow: hidden;
+}
   .sidebar-overlay.active {
     display: block;
   }
@@ -6747,8 +6751,16 @@ function closeRegistrationModal() {
   document.getElementById("registrationModal").style.display = "none";
 }
 function toggleSidebar() {
-  document.querySelector(".sidebar")?.classList.toggle("open");
-  document.querySelector(".sidebar-overlay")?.classList.toggle("active");
+  const sidebar = document.querySelector(".sidebar");
+  const overlay = document.querySelector(".sidebar-overlay");
+
+  sidebar?.classList.toggle("open");
+  overlay?.classList.toggle("active");
+
+  document.body.classList.toggle(
+    "sidebar-open",
+    sidebar?.classList.contains("open")
+  );
 }
 
 function changeTheme(theme) {
