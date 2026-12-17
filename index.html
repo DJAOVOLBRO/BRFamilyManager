@@ -3576,20 +3576,23 @@ async function loadBotNotifications() {
   `).join("");
 }
 async function markBotNotificationRead(id) {
-  const { error } = await supabaseClient
+  let query = supabaseClient
     .from("bot_notifications")
     .update({ is_read: true })
-    .eq("id", id)
-    .eq("user_id", currentUserId);
+    .eq("id", id);
+
+  if (
+    currentUserRole !== "admin" &&
+    currentUserRole !== "admin_helper"
+  ) {
+    query = query.eq("user_id", currentUserId);
+  }
+
+  const { error } = await query;
 
   if (error) {
     console.error("Ошибка отметки уведомления:", error.message);
-
-    await createBotNotification(
-      "Не удалось отметить уведомление прочитанным: " + error.message,
-      "error"
-    );
-
+    await showModal("Ошибка", "Не удалось отметить уведомление прочитанным: " + error.message);
     return;
   }
 
@@ -3641,15 +3644,23 @@ async function deleteBotNotification(id) {
 
   if (!confirmed) return;
 
-  const { error } = await supabaseClient
+  let query = supabaseClient
     .from("bot_notifications")
     .delete()
-    .eq("id", id)
-    .eq("user_id", currentUserId);
+    .eq("id", id);
+
+  if (
+    currentUserRole !== "admin" &&
+    currentUserRole !== "admin_helper"
+  ) {
+    query = query.eq("user_id", currentUserId);
+  }
+
+  const { error } = await query;
 
   if (error) {
     console.error("Ошибка удаления уведомления:", error.message);
-    await showModal("Ошибка", "Не удалось удалить уведомление.");
+    await showModal("Ошибка", "Не удалось удалить уведомление: " + error.message);
     return;
   }
 
