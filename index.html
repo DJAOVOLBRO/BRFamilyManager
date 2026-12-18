@@ -3393,7 +3393,7 @@ window.addEventListener("DOMContentLoaded", function() {
   if (!status) return;
 
   if (botRunning) {
-    status.textContent = "Запущен (тест)";
+    status.textContent = "Запущен";
     status.className = "bot-status online";
   } else {
     status.textContent = "Остановлен";
@@ -3709,78 +3709,105 @@ async function logBot(message) {
 
 async function startBot() {
   if (botRunning) {
-    await createBotNotification(
-      "Не удалось запустить бота: он уже запущен.",
-      "error"
-    );
-
     showToast("Бот уже запущен!", "warning");
     return;
   }
 
-  if (!botPoint) {
-    await createBotNotification(
-      "Не удалось запустить бота: не выбрана точка набора.",
-      "error"
-    );
+  const confirmed = await showModal("Запуск бота", "Запустить бота?", "confirm");
+  if (!confirmed) return;
 
-    showToast("Сначала выбери точку набора!", "warning");
+  const { data: userData } = await supabaseClient.auth.getUser();
+  if (!userData?.user) {
+    showToast("Нет пользователя!", "error");
     return;
   }
 
-  const confirmed = await showModal(
-    "Запуск бота",
-    "Вы уверены, что хотите запустить бота?",
-    "confirm"
-  );
+  // Ищем аккаунт пользователя с назначенной точкой
+  const { data: accs, error: accError } = await supabaseClient
+    .from("game_accounts")
+    .select("id, point_id, nickname")
+    .eq("user_id", userData.user.id)
+    .not("point_id", "is", null)
+    .limit(1);
 
-  if (!confirmed) return;
+  if (accError) {
+    showToast("Ошибка: " + accError.message, "error");
+    return;
+  }
 
-  const status = document.getElementById("botStatus");
+  if (!accs || !accs.length) {
+    showToast("Назначь точку аккаунту в разделе 'Назначение точек'!", "warning");
+    return;
+  }
 
-  status.textContent = "Запущен (тест)";
-  status.className = "bot-status online";
+  const accountId = accs[0].id;
+  const pointId = accs[0].point_id;
+
+  // САМОЕ ГЛАВНОЕ: пишем команду в Supabase
+  const { error } = await supabaseClient.from("bot_commands").insert({
+    user_id: userData.user.id,
+    account_id: accountId,
+    command: "start",
+    payload: { point_id: pointId }
+  });
+
+  if (error) {
+    await createBotNotification("Не удалось отправить команду start: " + error.message, "error");
+    showToast("Ошибка отправки команды!", "error");
+    return;
+  }
 
   botRunning = true;
   save();
 
-  log("Бот запущен в тестовом режиме");
-  logBot("Бот запущен");
+  const status = document.getElementById("botStatus");
+  status.textContent = "Запущен";
+  status.className = "bot-status online";
 
-  showToast("Бот успешно запущен!", "success");
+  await log("Команда start отправлена боту");
+  await logBot("Команда start отправлена боту (account_id=" + accountId + ", point_id=" + pointId + ")");
+
+  showToast("Команда запуска отправлена боту!", "success");
 }
 
 async function stopBot() {
   if (!botRunning) {
-    await createBotNotification(
-      "Запрос остановки: бот уже остановлен.",
-      "warning"
-    );
-
     showToast("Бот уже остановлен!", "warning");
     return;
   }
 
-  const confirmed = await showModal(
-    "Остановка бота",
-    "Вы уверены, что хотите остановить бота?",
-    "confirm"
-  );
-
+  const confirmed = await showModal("Остановка бота", "Остановить бота?", "confirm");
   if (!confirmed) return;
 
-  const status = document.getElementById("botStatus");
+  const { data: userData } = await supabaseClient.auth.getUser();
+  if (!userData?.user) {
+    showToast("Нет пользователя!", "error");
+    return;
+  }
 
-  status.textContent = "Остановлен";
-  status.className = "bot-status offline";
+  const { error } = await supabaseClient.from("bot_commands").insert({
+    user_id: userData.user.id,
+    command: "stop",
+    payload: {}
+  });
+
+  if (error) {
+    await createBotNotification("Не удалось отправить команду stop: " + error.message, "error");
+    showToast("Ошибка отправки команды!", "error");
+    return;
+  }
 
   botRunning = false;
   save();
 
-  log("Бот остановлен");
-  logBot("Бот остановлен");
+  const status = document.getElementById("botStatus");
+  status.textContent = "Остановлен";
+  status.className = "bot-status offline";
 
-  showToast("Бот успешно остановлен!", "success");
+  await log("Команда stop отправлена боту");
+  await logBot("Команда stop отправлена боту");
+
+  showToast("Команда остановки отправлена!", "success");
 }
 
 
@@ -5854,7 +5881,7 @@ renderAccounts();
 renderPoints();
 renderBotPoints();
 document.getElementById("botStatus").textContent =
-  botRunning ? "Запущен (тест)" : "Остановлен";
+  botRunning ? "Запущен" : "Остановлен";
 renderAssignments();
 renderLogs();
 renderBotLogs();
