@@ -3519,7 +3519,7 @@ supabaseClient
 
     <p class="bot-status-line">
       Статус бота:
-      <span id="botStatus" class="bot-status offline">Не подключён</span>
+      <span id="botStatus" class="bot-status offline">Ожидание...</span>
     </p>
 
     <div class="bot-controls">
@@ -3532,9 +3532,7 @@ supabaseClient
       </button>
     </div>
 
-    <p class="note bot-note">
-      Управление игровым ботом пока работает в тестовом режиме.
-    </p>
+  
   </div>
 
   <!-- Live-статус бота -->
@@ -3708,7 +3706,6 @@ let points = JSON.parse(localStorage.getItem("br_points") || "[]");
 let logs = JSON.parse(localStorage.getItem("br_logs") || "[]");
 let botLogs = JSON.parse(localStorage.getItem("br_botLogs") || "[]");
 let botPoint = localStorage.getItem("br_botPoint") || "";
-let botRunning = localStorage.getItem("br_botRunning") === "true";
 let currentUserRole = "player";
 let currentUserId = null;
 let favoritePointIds = new Set();
@@ -3753,20 +3750,12 @@ function save() {
   localStorage.setItem("br_logs", JSON.stringify(logs));
   localStorage.setItem("br_botLogs", JSON.stringify(botLogs));
   localStorage.setItem("br_botPoint", botPoint);
-  localStorage.setItem("br_botRunning", String(botRunning));
 }
 window.addEventListener("DOMContentLoaded", function() {
   const status = document.getElementById("botStatus");
 
   if (!status) return;
 
-  if (botRunning) {
-    status.textContent = "Запущен";
-    status.className = "bot-status online";
-  } else {
-    status.textContent = "Остановлен";
-    status.className = "bot-status offline";
-  }
 });
 
 async function log(message) {
@@ -4076,7 +4065,14 @@ async function logBot(message) {
 
 
 async function startBot() {
-  if (botRunning) {
+  // Проверяем реальный статус бота из Supabase
+  const { data: statusData } = await supabaseClient
+    .from("bot_status")
+    .select("online, running")
+    .eq("id", consoleAccountId)
+    .limit(1);
+
+  if (statusData && statusData.length && statusData[0].online && statusData[0].running) {
     showToast("Бот уже запущен!", "warning");
     return;
   }
@@ -4128,13 +4124,6 @@ async function startBot() {
     return;
   }
 
-  botRunning = true;
-  save();
-
-  const status = document.getElementById("botStatus");
-  status.textContent = "Запущен";
-  status.className = "bot-status online";
-
   await log("Команда start отправлена боту");
   await logBot("Команда start отправлена боту (account_id=" + accountId + ", point_id=" + pointId + ")");
 
@@ -4142,7 +4131,14 @@ async function startBot() {
 }
 
 async function stopBot() {
-  if (!botRunning) {
+  // Проверяем реальный статус бота из Supabase
+  const { data: statusData2 } = await supabaseClient
+    .from("bot_status")
+    .select("online, running")
+    .eq("id", consoleAccountId)
+    .limit(1);
+
+  if (!statusData2 || !statusData2.length || !statusData2[0].online) {
     showToast("Бот уже остановлен!", "warning");
     return;
   }
@@ -4171,13 +4167,6 @@ async function stopBot() {
     showToast("Ошибка отправки команды!", "error");
     return;
   }
-
-  botRunning = false;
-  save();
-
-  const status = document.getElementById("botStatus");
-  status.textContent = "Остановлен";
-  status.className = "bot-status offline";
 
   await log("Команда stop отправлена боту");
   await logBot("Команда stop отправлена боту");
@@ -6489,8 +6478,7 @@ async function clearBotLogs() {
 renderAccounts();
 renderPoints();
 renderBotPoints();
-document.getElementById("botStatus").textContent =
-  botRunning ? "Запущен" : "Остановлен";
+
 renderAssignments();
 renderLogs();
 renderBotLogs();
