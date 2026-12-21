@@ -3405,6 +3405,13 @@ supabaseClient
     <div id="botLiveStats" style="margin-top:8px;"></div>
   </div>
 
+  <!-- Панель запущенных ботов -->
+  <div class="card">
+    <h2>🚀 Запущенные боты</h2>
+    <p class="note">Список ботов, которые сейчас двигаются к точке. Обновляется каждые 2 сек.</p>
+    <div id="runningBotsList" style="max-height:400px;overflow:auto;">Загрузка...</div>
+  </div>
+
   <div class="card">
     <h2>💬 Чат бота (live)</h2>
     <p class="note">Сообщения сервера и чата бота.</p>
@@ -5453,11 +5460,37 @@ async function loadBotLiveStatus() {
       const y = s.y != null ? Number(s.y).toFixed(1) : "—";
       const z = s.z != null ? Number(s.z).toFixed(1) : "—";
       const veh = s.in_vehicle ? ("в транспорте #" + (s.vehicle_id ?? "?")) : "пешком";
+      const ping = s.ping != null ? s.ping : "—";
+
+      // Calculate distance to target and progress
+      let progressHtml = "";
+      if (s.moving && s.target_x != null && s.x != null) {
+        const dx = s.target_x - s.x;
+        const dy = s.target_y - s.y;
+        const dz = s.target_z - s.z;
+        const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+        // Progress: 0% when far (>100m), 100% when close (<5m)
+        const progress = Math.max(0, Math.min(100, (100 - dist) * 1.0));
+        const tx = Number(s.target_x).toFixed(1);
+        const ty = Number(s.target_y).toFixed(1);
+        const tz = Number(s.target_z).toFixed(1);
+        progressHtml = `
+          <div style="margin-top:6px;">
+            <div style="font-size:12px; color:#aab2c0;">Цель: ${safe(tx)}, ${safe(ty)}, ${safe(tz)} · Осталось: ${dist.toFixed(1)} м</div>
+            <div style="background:#1a1a2e; border-radius:4px; height:8px; margin-top:4px; overflow:hidden;">
+              <div style="background:linear-gradient(90deg,#7c3aed,#a78bfa); height:100%; width:${progress.toFixed(0)}%; transition:width 0.5s;"></div>
+            </div>
+            <div style="font-size:11px; color:#aab2c0; text-align:right;">${progress.toFixed(0)}%</div>
+          </div>`;
+      }
+
       statsEl.innerHTML =
         `координаты: ${safe(x)}, ${safe(y)}, ${safe(z)} · ${safe(veh)} · ` +
         `движение: ${s.moving ? "да" : "нет"} · ` +
+        `пинг: <b>${safe(ping)} мс</b> · ` +
         `сердцебиение: ${safe(hb)}` +
-        (s.last_error ? ` · <span style="color:#ff6b6b">ошибка: ${safe(s.last_error)}</span>` : "");
+        (s.last_error ? ` · <span style="color:#ff6b6b">ошибка: ${safe(s.last_error)}</span>` : "") +
+        progressHtml;
     }
 
     // синхронизируем верхний статус-бейдж
@@ -5468,6 +5501,72 @@ async function loadBotLiveStatus() {
     }
   } catch (e) {
     console.error("loadBotLiveStatus:", e);
+  }
+}
+
+async function loadRunningBots() {
+  try {
+    const { data, error } = await supabaseClient
+      .from("bot_status")
+      .select("*")
+      .eq("running", true)
+      .order("updated_at", { ascending: false });
+
+    const el = document.getElementById("runningBotsList");
+    if (!el) return;
+
+    if (error || !data || !data.length) {
+      el.innerHTML = "Нет запущенных ботов.";
+      return;
+    }
+
+    el.innerHTML = data.map(s => {
+      const nick = safe(s.nick || "Бот #" + s.id);
+      const x = s.x != null ? Number(s.x).toFixed(1) : "—";
+      const y = s.y != null ? Number(s.y).toFixed(1) : "—";
+      const z = s.z != null ? Number(s.z).toFixed(1) : "—";
+      const ping = s.ping != null ? s.ping : "—";
+      const hp = s.health != null ? s.health : "—";
+      const money = s.money != null ? s.money : "—";
+      const interior = s.interior != null ? s.interior : "0";
+
+      // Progress bar
+      let progressHtml = "";
+      if (s.target_x != null && s.x != null) {
+        const dx = s.target_x - s.x;
+        const dy = s.target_y - s.y;
+        const dz = s.target_z - s.z;
+        const dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+        const progress = Math.max(0, Math.min(100, (100 - dist) * 1.0));
+        const tx = Number(s.target_x).toFixed(1);
+        const ty = Number(s.target_y).toFixed(1);
+        const tz = Number(s.target_z).toFixed(1);
+        progressHtml = `
+          <div style="margin-top:4px;">
+            <div style="font-size:11px; color:#aab2c0;">Цель: ${safe(tx)}, ${safe(ty)}, ${safe(tz)} · Осталось: ${dist.toFixed(1)} м</div>
+            <div style="background:#1a1a2e; border-radius:4px; height:6px; margin-top:2px; overflow:hidden;">
+              <div style="background:linear-gradient(90deg,#7c3aed,#a78bfa); height:100%; width:${progress.toFixed(0)}%; transition:width 0.5s;"></div>
+            </div>
+            <div style="font-size:10px; color:#aab2c0; text-align:right;">${progress.toFixed(0)}%</div>
+          </div>`;
+      }
+
+      return `<div style="padding:8px; border:1px solid #2a2a3e; border-radius:6px; margin-bottom:6px; background:#0d1117;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="color:#fff; font-weight:bold;">${safe(nick)}</span>
+          <span style="color:#4ade80; font-size:12px;">🟢 Онлайн · движется</span>
+        </div>
+        <div style="font-size:12px; color:#aab2c0; margin-top:4px;">
+          ID: ${safe(s.player_id ?? "—")} · HP: ${safe(hp)} · Деньги: ${safe(money)} · Интерьер: ${safe(interior)}
+        </div>
+        <div style="font-size:12px; color:#aab2c0;">
+          Координаты: ${safe(x)}, ${safe(y)}, ${safe(z)} · Пинг: <b style="color:#fff;">${safe(ping)} мс</b>
+        </div>
+        ${progressHtml}
+      </div>`;
+    }).join("");
+  } catch (e) {
+    console.error("loadRunningBots:", e);
   }
 }
 
@@ -5643,6 +5742,8 @@ function startBotLivePolling() {
   setInterval(loadBotLiveStatus, 2000);
   setInterval(loadBotLiveChat, 3000);
   setInterval(loadBotCommandResults, 4000);
+  loadRunningBots();
+  setInterval(loadRunningBots, 2000);
 }
 
 
