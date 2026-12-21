@@ -5300,8 +5300,63 @@ function renderBotPoints() {
 }
 
 
+async function driveAccountToPoint(accountId) {
+  const account = accounts.find(a => String(a.id) === String(accountId));
+
+  if (!account) {
+    showToast("Аккаунт не найден!", "error");
+    return;
+  }
+
+  if (!account.pointId) {
+    showToast("Сначала выбери точку для " + account.nickname + "!", "warning");
+    return;
+  }
+
+  const point = points.find(p => String(p.id) === String(account.pointId));
+  const pointName = point ? point.name : ("ID " + account.pointId);
+
+  const { data: userData } = await supabaseClient.auth.getUser();
+  if (!userData?.user) {
+    showToast("Нет пользователя!", "error");
+    return;
+  }
+
+  // Включаем аккаунт на сайте, чтобы runner поднял бота
+  const { error: statusError } = await supabaseClient
+    .from("game_accounts")
+    .update({ status: "Онлайн", last_login: new Date().toISOString() })
+    .eq("id", account.id);
+
+  if (statusError) {
+    showToast("Ошибка статуса: " + statusError.message, "error");
+    return;
+  }
+
+  const { error } = await supabaseClient.from("bot_commands").insert({
+    user_id: userData.user.id,
+    account_id: account.id,
+    command: "start",
+    payload: { point_id: Number(account.pointId) }
+  });
+
+  if (error) {
+    showToast("Команда не отправлена: " + error.message, "error");
+    return;
+  }
+
+  account.online = true;
+  save();
+  renderAccounts();
+
+  await logBot(`Команда start отправлена: ${account.nickname} -> ${pointName}`);
+  showToast(`Бот ${account.nickname} едет к точке: ${pointName}`, "success");
+}
+
 function renderAssignments() {
   const container = document.getElementById("assignments");
+
+  if (!container) return;
 
   if (accounts.length === 0) {
     container.innerHTML = '<p class="note">Сначала добавь аккаунт.</p>';
@@ -5336,6 +5391,12 @@ function renderAssignments() {
         ${availablePoints.length === 0
           ? '<p class="note">Нет доступных точек набора.</p>'
           : ''}
+
+        <button class="bot-start" style="margin-top:8px;width:100%;"
+          ${hasSelectedPoint ? "" : "disabled"}
+          onclick="driveAccountToPoint(${safe(account.id)})">
+          ▶ Ехать к выбранной точке
+        </button>
       </div>
     `;
   }).join("");
