@@ -3330,6 +3330,48 @@ supabaseClient
           showToast("Команда остановки отправлена");
         };
 
+        document.getElementById("enterBtn").onclick = async () => {
+          if (!currentAccountId) { showToast("Выберите аккаунт", "warning"); return; }
+          const { data: userData } = await supabaseClient.auth.getUser();
+          if (!userData?.user) { showToast("Нет пользователя!", "error"); return; }
+          const { error } = await supabaseClient.from("bot_commands").insert({
+            user_id: userData.user.id,
+            account_id: currentAccountId,
+            command: "cmd",
+            payload: { text: "/enter" }
+          });
+          if (error) { showToast("Команда не отправлена", "error"); return; }
+          showToast("Команда входа в интерьер отправлена");
+        };
+
+        document.getElementById("exitBtn").onclick = async () => {
+          if (!currentAccountId) { showToast("Выберите аккаунт", "warning"); return; }
+          const { data: userData } = await supabaseClient.auth.getUser();
+          if (!userData?.user) { showToast("Нет пользователя!", "error"); return; }
+          const { error } = await supabaseClient.from("bot_commands").insert({
+            user_id: userData.user.id,
+            account_id: currentAccountId,
+            command: "cmd",
+            payload: { text: "/exit" }
+          });
+          if (error) { showToast("Команда не отправлена", "error"); return; }
+          showToast("Команда выхода из интерьера отправлена");
+        };
+
+        document.getElementById("interiorBtn").onclick = async () => {
+          if (!currentAccountId) { showToast("Выберите аккаунт", "warning"); return; }
+          const { data: userData } = await supabaseClient.auth.getUser();
+          if (!userData?.user) { showToast("Нет пользователя!", "error"); return; }
+          const { error } = await supabaseClient.from("bot_commands").insert({
+            user_id: userData.user.id,
+            account_id: currentAccountId,
+            command: "cmd",
+            payload: { text: "/interior" }
+          });
+          if (error) { showToast("Команда не отправлена", "error"); return; }
+          showToast("Запрос интерьера отправлен");
+        };
+
         // Saved points management
         function getSavedPoints() {
           try { return JSON.parse(localStorage.getItem("br_savedPoints") || "[]"); }
@@ -3448,6 +3490,12 @@ supabaseClient
       <button id="driveBtn" class="bot-start" style="flex:1;">Ехать к точке</button>
       <button id="stopMoveBtn" class="bot-stop" style="flex:1;">Остановить</button>
     </div>
+
+    <div style="margin-top:8px; display:flex; gap:8px;">
+      <button id="enterBtn" class="secondary" style="flex:1;">🚪 Войти в интерьер</button>
+      <button id="exitBtn" class="secondary" style="flex:1;">🚪 Выйти из интерьера</button>
+    </div>
+    <button id="interiorBtn" class="secondary" style="width:100%; margin-top:4px;">📋 Показать текущий интерьер</button>
 
     <div style="margin-top:12px;">
       <input id="savePointName" type="text" placeholder="Название точки (для сохранения)" style="margin-bottom:8px;">
