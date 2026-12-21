@@ -2933,6 +2933,21 @@ const supabaseClient = supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
 );
+
+// Отдельный клиент только для чтения статуса бота.
+// Не привязан к сессии пользователя, поэтому работает с анонимными правами.
+const supabaseRead = supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY,
+    {
+        auth: {
+            persistSession: false,
+            autoRefreshToken: false,
+            detectSessionInUrl: false,
+            storageKey: "sb-read-noauth"
+        }
+    }
+);
 supabaseClient
     .from("game_accounts")
     .select("id")
@@ -5427,7 +5442,7 @@ let consoleAccountId = Number(localStorage.getItem("br_console_account_id") || 1
 
 async function loadBotLiveStatus() {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseRead
       .from("bot_status")
       .select("*")
       .eq("id", consoleAccountId)
@@ -5524,7 +5539,7 @@ async function loadBotLiveStatus() {
 
 async function loadRunningBots() {
   try {
-    const { data, error } = await supabaseClient
+    const { data, error } = await supabaseRead
       .from("bot_status")
       .select("*")
       .eq("online", true)
