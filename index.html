@@ -3298,146 +3298,8 @@ supabaseClient
         };
 
       
-        document.getElementById("driveBtn").onclick = async () => {
-          if (!currentAccountId) { showToast("Выберите аккаунт", "warning"); return; }
-          const x = document.getElementById("targetX").value.trim();
-          const y = document.getElementById("targetY").value.trim();
-          const z = document.getElementById("targetZ").value.trim();
-          if (!x || !y || !z) { showToast("Введите координаты X, Y, Z", "warning"); return; }
-          const { data: userData } = await supabaseClient.auth.getUser();
-          if (!userData?.user) { showToast("Нет пользователя!", "error"); return; }
-          const { error } = await supabaseClient.from("bot_commands").insert({
-            user_id: userData.user.id,
-            account_id: currentAccountId,
-            command: "cmd",
-            payload: { text: "/move " + x + " " + y + " " + z }
-          });
-          if (error) { showToast("Команда не отправлена", "error"); return; }
-          showToast("Команда на перемещение отправлена");
-        };
-
-        document.getElementById("stopMoveBtn").onclick = async () => {
-          if (!currentAccountId) { showToast("Выберите аккаунт", "warning"); return; }
-          const { data: userData } = await supabaseClient.auth.getUser();
-          if (!userData?.user) { showToast("Нет пользователя!", "error"); return; }
-          const { error } = await supabaseClient.from("bot_commands").insert({
-            user_id: userData.user.id,
-            account_id: currentAccountId,
-            command: "cmd",
-            payload: { text: "/stopmove" }
-          });
-          if (error) { showToast("Команда не отправлена", "error"); return; }
-          showToast("Команда остановки отправлена");
-        };
-
-        document.getElementById("enterBtn").onclick = async () => {
-          if (!currentAccountId) { showToast("Выберите аккаунт", "warning"); return; }
-          const { data: userData } = await supabaseClient.auth.getUser();
-          if (!userData?.user) { showToast("Нет пользователя!", "error"); return; }
-          const { error } = await supabaseClient.from("bot_commands").insert({
-            user_id: userData.user.id,
-            account_id: currentAccountId,
-            command: "cmd",
-            payload: { text: "/enter" }
-          });
-          if (error) { showToast("Команда не отправлена", "error"); return; }
-          showToast("Команда входа в интерьер отправлена");
-        };
-
-        document.getElementById("exitBtn").onclick = async () => {
-          if (!currentAccountId) { showToast("Выберите аккаунт", "warning"); return; }
-          const { data: userData } = await supabaseClient.auth.getUser();
-          if (!userData?.user) { showToast("Нет пользователя!", "error"); return; }
-          const { error } = await supabaseClient.from("bot_commands").insert({
-            user_id: userData.user.id,
-            account_id: currentAccountId,
-            command: "cmd",
-            payload: { text: "/exit" }
-          });
-          if (error) { showToast("Команда не отправлена", "error"); return; }
-          showToast("Команда выхода из интерьера отправлена");
-        };
-
-        document.getElementById("interiorBtn").onclick = async () => {
-          if (!currentAccountId) { showToast("Выберите аккаунт", "warning"); return; }
-          const { data: userData } = await supabaseClient.auth.getUser();
-          if (!userData?.user) { showToast("Нет пользователя!", "error"); return; }
-          const { error } = await supabaseClient.from("bot_commands").insert({
-            user_id: userData.user.id,
-            account_id: currentAccountId,
-            command: "cmd",
-            payload: { text: "/interior" }
-          });
-          if (error) { showToast("Команда не отправлена", "error"); return; }
-          showToast("Запрос интерьера отправлен");
-        };
-
-        // Saved points management
-        function getSavedPoints() {
-          try { return JSON.parse(localStorage.getItem("br_savedPoints") || "[]"); }
-          catch { return []; }
-        }
-
-        function setSavedPoints(points) {
-          localStorage.setItem("br_savedPoints", JSON.stringify(points));
-        }
-
-        function renderSavedPoints() {
-          const select = document.getElementById("savedPointsSelect");
-          if (!select) return;
-          const points = getSavedPoints();
-          select.innerHTML = '<option value="">Выберите точку</option>';
-          points.forEach((p, i) => {
-            const opt = document.createElement("option");
-            opt.value = i;
-            opt.textContent = p.name + " (" + p.x + ", " + p.y + ", " + p.z + ")";
-            select.appendChild(opt);
-          });
-        }
-
-        document.getElementById("savePointBtn").onclick = () => {
-          const name = document.getElementById("savePointName").value.trim();
-          const x = document.getElementById("targetX").value.trim();
-          const y = document.getElementById("targetY").value.trim();
-          const z = document.getElementById("targetZ").value.trim();
-          if (!name) { showToast("Введите название точки", "warning"); return; }
-          if (!x || !y || !z) { showToast("Введите координаты X, Y, Z", "warning"); return; }
-          const points = getSavedPoints();
-          points.push({ name, x, y, z });
-          setSavedPoints(points);
-          renderSavedPoints();
-          showToast("Точка '" + name + "' сохранена");
-          document.getElementById("savePointName").value = "";
-        };
-
-        document.getElementById("loadPointBtn").onclick = () => {
-          const select = document.getElementById("savedPointsSelect");
-          const idx = select.value;
-          if (idx === "") { showToast("Выберите точку", "warning"); return; }
-          const points = getSavedPoints();
-          const p = points[Number(idx)];
-          if (!p) { showToast("Точка не найдена", "error"); return; }
-          document.getElementById("targetX").value = p.x;
-          document.getElementById("targetY").value = p.y;
-          document.getElementById("targetZ").value = p.z;
-          showToast("Координаты загружены: " + p.name);
-        };
-
-        document.getElementById("deletePointBtn").onclick = () => {
-          const select = document.getElementById("savedPointsSelect");
-          const idx = select.value;
-          if (idx === "") { showToast("Выберите точку для удаления", "warning"); return; }
-          const points = getSavedPoints();
-          const name = points[Number(idx)].name;
-          points.splice(Number(idx), 1);
-          setSavedPoints(points);
-          renderSavedPoints();
-          showToast("Точка '" + name + "' удалена");
-        };
-
-        // Load saved points on init
-        renderSavedPoints();
 </script>
+/script>
 <section class="content-section" id="assignmentsSection">
   <div class="card">
     <h2>Создание точек набора</h2>
@@ -7530,6 +7392,147 @@ function showToast(message, type = "success") {
 }
 
 showToast("Black Russia Manager запущен!", "success");
+
+        // Navigation handlers (moved from accounts section)
+        document.getElementById("driveBtn").onclick = async () => {
+          if (!consoleAccountId) { showToast("Выберите аккаунт", "warning"); return; }
+          const x = document.getElementById("targetX").value.trim();
+          const y = document.getElementById("targetY").value.trim();
+          const z = document.getElementById("targetZ").value.trim();
+          if (!x || !y || !z) { showToast("Введите координаты X, Y, Z", "warning"); return; }
+          const { data: userData } = await supabaseClient.auth.getUser();
+          if (!userData?.user) { showToast("Нет пользователя!", "error"); return; }
+          const { error } = await supabaseClient.from("bot_commands").insert({
+            user_id: userData.user.id,
+            account_id: consoleAccountId,
+            command: "cmd",
+            payload: { text: "/move " + x + " " + y + " " + z }
+          });
+          if (error) { showToast("Команда не отправлена", "error"); return; }
+          showToast("Команда на перемещение отправлена");
+        };
+
+        document.getElementById("stopMoveBtn").onclick = async () => {
+          if (!consoleAccountId) { showToast("Выберите аккаунт", "warning"); return; }
+          const { data: userData } = await supabaseClient.auth.getUser();
+          if (!userData?.user) { showToast("Нет пользователя!", "error"); return; }
+          const { error } = await supabaseClient.from("bot_commands").insert({
+            user_id: userData.user.id,
+            account_id: consoleAccountId,
+            command: "cmd",
+            payload: { text: "/stopmove" }
+          });
+          if (error) { showToast("Команда не отправлена", "error"); return; }
+          showToast("Команда остановки отправлена");
+        };
+
+        document.getElementById("enterBtn").onclick = async () => {
+          if (!consoleAccountId) { showToast("Выберите аккаунт", "warning"); return; }
+          const { data: userData } = await supabaseClient.auth.getUser();
+          if (!userData?.user) { showToast("Нет пользователя!", "error"); return; }
+          const { error } = await supabaseClient.from("bot_commands").insert({
+            user_id: userData.user.id,
+            account_id: consoleAccountId,
+            command: "cmd",
+            payload: { text: "/enter" }
+          });
+          if (error) { showToast("Команда не отправлена", "error"); return; }
+          showToast("Команда входа в интерьер отправлена");
+        };
+
+        document.getElementById("exitBtn").onclick = async () => {
+          if (!consoleAccountId) { showToast("Выберите аккаунт", "warning"); return; }
+          const { data: userData } = await supabaseClient.auth.getUser();
+          if (!userData?.user) { showToast("Нет пользователя!", "error"); return; }
+          const { error } = await supabaseClient.from("bot_commands").insert({
+            user_id: userData.user.id,
+            account_id: consoleAccountId,
+            command: "cmd",
+            payload: { text: "/exit" }
+          });
+          if (error) { showToast("Команда не отправлена", "error"); return; }
+          showToast("Команда выхода из интерьера отправлена");
+        };
+
+        document.getElementById("interiorBtn").onclick = async () => {
+          if (!consoleAccountId) { showToast("Выберите аккаунт", "warning"); return; }
+          const { data: userData } = await supabaseClient.auth.getUser();
+          if (!userData?.user) { showToast("Нет пользователя!", "error"); return; }
+          const { error } = await supabaseClient.from("bot_commands").insert({
+            user_id: userData.user.id,
+            account_id: consoleAccountId,
+            command: "cmd",
+            payload: { text: "/interior" }
+          });
+          if (error) { showToast("Команда не отправлена", "error"); return; }
+          showToast("Запрос интерьера отправлен");
+        };
+
+        // Saved points management
+        function getSavedPoints() {
+          try { return JSON.parse(localStorage.getItem("br_savedPoints") || "[]"); }
+          catch { return []; }
+        }
+
+        function setSavedPoints(points) {
+          localStorage.setItem("br_savedPoints", JSON.stringify(points));
+        }
+
+        function renderSavedPoints() {
+          const select = document.getElementById("savedPointsSelect");
+          if (!select) return;
+          const points = getSavedPoints();
+          select.innerHTML = '<option value="">Выберите точку</option>';
+          points.forEach((p, i) => {
+            const opt = document.createElement("option");
+            opt.value = i;
+            opt.textContent = p.name + " (" + p.x + ", " + p.y + ", " + p.z + ")";
+            select.appendChild(opt);
+          });
+        }
+
+        document.getElementById("savePointBtn").onclick = () => {
+          const name = document.getElementById("savePointName").value.trim();
+          const x = document.getElementById("targetX").value.trim();
+          const y = document.getElementById("targetY").value.trim();
+          const z = document.getElementById("targetZ").value.trim();
+          if (!name) { showToast("Введите название точки", "warning"); return; }
+          if (!x || !y || !z) { showToast("Введите координаты X, Y, Z", "warning"); return; }
+          const points = getSavedPoints();
+          points.push({ name, x, y, z });
+          setSavedPoints(points);
+          renderSavedPoints();
+          showToast("Точка '" + name + "' сохранена");
+          document.getElementById("savePointName").value = "";
+        };
+
+        document.getElementById("loadPointBtn").onclick = () => {
+          const select = document.getElementById("savedPointsSelect");
+          const idx = select.value;
+          if (idx === "") { showToast("Выберите точку", "warning"); return; }
+          const points = getSavedPoints();
+          const p = points[Number(idx)];
+          if (!p) { showToast("Точка не найдена", "error"); return; }
+          document.getElementById("targetX").value = p.x;
+          document.getElementById("targetY").value = p.y;
+          document.getElementById("targetZ").value = p.z;
+          showToast("Координаты загружены: " + p.name);
+        };
+
+        document.getElementById("deletePointBtn").onclick = () => {
+          const select = document.getElementById("savedPointsSelect");
+          const idx = select.value;
+          if (idx === "") { showToast("Выберите точку для удаления", "warning"); return; }
+          const points = getSavedPoints();
+          const name = points[Number(idx)].name;
+          points.splice(Number(idx), 1);
+          setSavedPoints(points);
+          renderSavedPoints();
+          showToast("Точка '" + name + "' удалена");
+        };
+
+        // Load saved points on init
+        renderSavedPo
 </script>
 </body>
 </html>
