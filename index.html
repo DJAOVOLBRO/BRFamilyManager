@@ -5433,7 +5433,19 @@ async function loadBotLiveStatus() {
       .eq("id", consoleAccountId)
       .limit(1);
 
-    if (error || !data || !data.length) return;
+    if (error) {
+      console.error("loadBotLiveStatus error:", error);
+      const statusEl = document.getElementById("botLiveStatus");
+      if (statusEl) statusEl.innerHTML = `<span style="color:#ff6b6b">Ошибка: ${safe(error.message)}</span>`;
+      return;
+    }
+    if (!data || !data.length) {
+      const statusEl = document.getElementById("botLiveStatus");
+      if (statusEl) statusEl.innerHTML = "Бот не найден (account_id=" + consoleAccountId + "). Выберите аккаунт.";
+      const statsEl = document.getElementById("botLiveStats");
+      if (statsEl) statsEl.innerHTML = "";
+      return;
+    }
 
     const s = data[0];
     const online = !!s.online;
@@ -5515,7 +5527,12 @@ async function loadRunningBots() {
     const el = document.getElementById("runningBotsList");
     if (!el) return;
 
-    if (error || !data || !data.length) {
+    if (error) {
+      console.error("loadRunningBots error:", error);
+      el.innerHTML = `<span style="color:#ff6b6b">Ошибка: ${safe(error.message)}</span>`;
+      return;
+    }
+    if (!data || !data.length) {
       el.innerHTML = "Нет запущенных ботов.";
       return;
     }
