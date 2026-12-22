@@ -6101,6 +6101,35 @@ function isAccountLiveOnline(s) {
   return !!(s && s.online && isStatusFresh(s));
 }
 
+async function refreshAccountCounts() {
+  if (!currentUserId) return;
+  try {
+    const { data, error } = await supabaseClient
+      .from("game_accounts")
+      .select("id, invited_count, declined_count")
+      .eq("user_id", currentUserId);
+    if (error || !data) return;
+    let changed = false;
+    data.forEach(row => {
+      const acc = accounts.find(a => String(a.id) === String(row.id));
+      if (!acc) return;
+      const inv = Number(row.invited_count || 0);
+      const dec = Number(row.declined_count || 0);
+      if (Number(acc.invitedCount || 0) !== inv || Number(acc.declinedCount || 0) !== dec) {
+        acc.invitedCount = inv;
+        acc.declinedCount = dec;
+        changed = true;
+      }
+    });
+    if (changed) {
+      save();
+      renderAccounts();
+      renderConsoleAccounts();
+      renderRouteCards();
+    }
+  } catch (e) { console.error("refreshAccountCounts:", e); }
+}
+
 async function loadAllLiveStatuses() {
   try {
     const { data, error } = await supabaseRead
@@ -6115,6 +6144,7 @@ async function loadAllLiveStatuses() {
     liveBotStatuses = map;
     renderConsoleAccounts();
     renderRouteCards();
+    refreshAccountCounts();
   } catch (e) {
     console.error("loadAllLiveStatuses:", e);
   }
@@ -6312,6 +6342,8 @@ function renderConsoleAccounts() {
     const s = liveBotStatuses[String(account.id)];
     const online = isAccountLiveOnline(s);
     const accState = getAccountState(s);
+    const inv = Number(account.invitedCount || 0);
+    const dec = Number(account.declinedCount || 0);
     const stateLabel = accountStateLabel(accState);
     const point = getAccountSavedPoint(account.id);
     const pointIdx = routeMap[String(account.id)];
@@ -6327,11 +6359,13 @@ function renderConsoleAccounts() {
           <span>${safe(account.nickname)}</span>
           <span class="acc-live-text ${online ? "online" : "offline"}">${online ? "В сети" : "Не в сети"}</span>
           ${accState ? `<span class="acc-state-chip ${accState}">${stateLabel}</span>` : ""}
+          <span class="acc-live-text" style="margin-left:6px;">✓ ${inv} · ✗ ${dec}</span>
           ${selected ? '<span class="console-acc-selected">консоль</span>' : ""}
           <span class="acc-live-text" style="margin-left:auto;">${point ? safe(point.name) : "точка не назначена"}</span>
         </summary>
         <div class="console-acc-body">
-          <div class="note">${accState ? `<b style="color:${accState === "ban" ? "#f87171" : "#fb923c"}">${stateLabel}</b> · ` : ""}${online ? safe(coords || "Бот в сети") : (accState ? "Бот сейчас не в сети" : "Бот сейчас не в сети")}</div>
+          <div class="note">${accState ? `<b style="color:${accState === "ban" ? "#f87171" : "#fb923c"}">${stateLabel}</b> · ` : ""}${online ? safe(coords || "Бот в сети") : "Бот сейчас не в сети"}</div>
+          <div class="note">Приглашено: ${inv} · Отклонено: ${dec}</div>
           <select onchange="setAccountSavedPoint(${safe(account.id)}, this.value)">
             <option value="">Точка не выбрана</option>
             ${savedPoints.map((p, i) => `
@@ -6390,6 +6424,8 @@ function renderRouteCards() {
     const s = liveBotStatuses[String(account.id)] || null;
     const point = getAccountSavedPoint(account.id);
     const st = routeStageFor(account, s, point);
+    const inv = Number(account.invitedCount || 0);
+    const dec = Number(account.declinedCount || 0);
     const initial = (account.nickname || "?").trim().charAt(0).toUpperCase() || "?";
     const lvl = s && s.level != null ? `LVL ${safe(s.level)}` : "";
     const money = s && s.money != null ? Number(s.money).toLocaleString("ru-RU") + " ₽" : "";
@@ -6405,6 +6441,7 @@ function renderRouteCards() {
               <span class="dot ${st.online ? "online" : "offline"}"></span>
               <span>${st.online ? "В сети" : "Не в сети"}</span>
               ${lvl ? `<span class="route-badge">${lvl}</span>` : ""}
+              <span class="route-badge">✓ ${inv} · ✗ ${dec}</span>
               ${s && s.ping != null ? `<span class="route-badge">Пинг: ${safe(s.ping)} мс</span>` : ""}
               ${getAccountState(s) ? `<span class="route-badge">${accountStateLabel(getAccountState(s))}</span>` : ""}
             </div>
