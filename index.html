@@ -4755,7 +4755,7 @@ function renderAccounts() {
         <span class="status" style="color:${a.online ? '#22c55e' : '#ef4444'}">
           ● ${a.online ? "Онлайн" : "Оффлайн"}
         </span>
-        ${liveState ? `<span class="acc-state-chip ${liveState}">${accountStateLabel(liveState)}</span>` : ""}
+        ${liveState ? `<span class="acc-state-chip ${liveState}">${accountStateLabel(liveState, getBanReason(live))}</span>` : ""}
         <span class="note">${safe(pingText)}</span>
 
         <button class="secondary" onclick="toggleAccountStatus(${i})">
@@ -5843,13 +5843,21 @@ function isStatusFresh(s) {
 function getAccountState(s) {
   if (!s) return null;
   const raw = String(s.last_error || "").trim().toLowerCase();
-  if (raw === "ban") return "ban";
-  if (raw === "demorgan") return "demorgan";
+  if (raw === "ban" || raw.startsWith("ban|")) return "ban";
+  if (raw === "demorgan" || raw.startsWith("demorgan|")) return "demorgan";
   return null;
 }
 
-function accountStateLabel(state) {
-  if (state === "ban") return "Бан";
+function getBanReason(s) {
+  if (!s) return "";
+  const raw = String(s.last_error || "").trim();
+  const lower = raw.toLowerCase();
+  if (lower.startsWith("ban|")) return raw.slice(4).trim();
+  return "";
+}
+
+function accountStateLabel(state, reason) {
+  if (state === "ban") return reason ? ("Бан: " + reason) : "Бан";
   if (state === "demorgan") return "Деморган";
   return "";
 }
@@ -6101,7 +6109,7 @@ function renderConsoleAccounts() {
     const accState = getAccountState(s);
     const inv = Number(account.invitedCount || 0);
     const dec = Number(account.declinedCount || 0);
-    const stateLabel = accountStateLabel(accState);
+    const stateLabel = accountStateLabel(accState, getBanReason(s));
     const point = getAccountSavedPoint(account.id);
     const pointIdx = routeMap[String(account.id)];
     const selected = String(consoleAccountId) === String(account.id);
@@ -6205,7 +6213,7 @@ function renderRouteCards() {
               ${lvl ? `<span class="route-badge">${lvl}</span>` : ""}
               <span class="route-badge">✓ ${inv} · ✗ ${dec}</span>
               ${s && s.ping != null ? `<span class="route-badge">Пинг: ${safe(s.ping)} мс</span>` : ""}
-              ${getAccountState(s) ? `<span class="route-badge">${accountStateLabel(getAccountState(s))}</span>` : ""}
+              ${getAccountState(s) ? `<span class="route-badge">${accountStateLabel(getAccountState(s), getBanReason(s))}</span>` : ""}
             </div>
           </div>
           <div class="route-money">${safe(money)}</div>
