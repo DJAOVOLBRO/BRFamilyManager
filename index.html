@@ -3055,18 +3055,16 @@ button:active {
   transform: translateY(-50%);
 }
 .route-rider {
-  position: absolute; left: 22%; bottom: 12px; font-size: 38px;
+  position: absolute; bottom: 12px; font-size: 38px;
   filter: drop-shadow(0 4px 5px rgba(0,0,0,.5));
   z-index: 2;
-  transition: left .6s ease;
+  transition: left .8s ease;
+  transform: translateX(-50%);
 }
-.route-rider.moving {
-  animation: route-ride 1.8s ease-in-out infinite;
-}
-@keyframes route-ride {
-  0% { left: 8%; }
-  50% { left: 82%; }
-  100% { left: 8%; }
+.route-flag {
+  position: absolute; right: 6px; bottom: 12px; font-size: 26px;
+  filter: drop-shadow(0 4px 5px rgba(0,0,0,.5));
+  z-index: 2;
 }
 .route-pill {
   position: absolute; right: 12px; top: 12px;
@@ -6455,6 +6453,11 @@ function renderRouteCards() {
     const money = s && s.money != null ? Number(s.money).toLocaleString("ru-RU") + " ₽" : "";
     const distText = st.dist != null ? `Осталось: ${st.dist.toFixed(0)} м` : "";
     const rider = st.moving ? "🛵" : "🧍";
+    // Ползунок: положение бота на дороге по оставшейся дистанции (0 м -> у точки справа).
+    const MAX_DIST = 500;
+    const riderLeft = st.dist != null
+      ? Math.max(6, Math.min(94, 100 - (Math.min(Number(st.dist), MAX_DIST) / MAX_DIST) * 100))
+      : 22;
     return `
       <div class="route-card">
         <div class="route-head">
@@ -6476,7 +6479,8 @@ function renderRouteCards() {
           <div class="route-peaks"></div>
           <div class="route-snow"></div>
           <div class="route-road"></div>
-          <div class="route-rider ${st.moving ? "moving" : ""}">${rider}</div>
+          <div class="route-rider" style="left:${riderLeft}%;">${rider}</div>
+          <div class="route-flag">🏁</div>
           <div class="route-pill ${st.moving ? "moving" : ""}">${safe(st.pill)}</div>
           <div class="route-subline">${safe(st.sub)}</div>
         </div>
