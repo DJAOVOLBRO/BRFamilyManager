@@ -3058,6 +3058,15 @@ button:active {
   position: absolute; left: 22%; bottom: 12px; font-size: 38px;
   filter: drop-shadow(0 4px 5px rgba(0,0,0,.5));
   z-index: 2;
+  transition: left .6s ease;
+}
+.route-rider.moving {
+  animation: route-ride 1.8s ease-in-out infinite;
+}
+@keyframes route-ride {
+  0% { left: 8%; }
+  50% { left: 82%; }
+  100% { left: 8%; }
 }
 .route-pill {
   position: absolute; right: 12px; top: 12px;
@@ -6467,7 +6476,7 @@ function renderRouteCards() {
           <div class="route-peaks"></div>
           <div class="route-snow"></div>
           <div class="route-road"></div>
-          <div class="route-rider">${rider}</div>
+          <div class="route-rider ${st.moving ? "moving" : ""}">${rider}</div>
           <div class="route-pill ${st.moving ? "moving" : ""}">${safe(st.pill)}</div>
           <div class="route-subline">${safe(st.sub)}</div>
         </div>
