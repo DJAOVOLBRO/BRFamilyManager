@@ -682,12 +682,17 @@ select option {
   --text-muted: #a8b3ca;
 }
 
+html, body {
+  overscroll-behavior-y: none;
+}
+
 body {
   background:
     radial-gradient(ellipse at 15% 0%, rgba(80, 105, 220, 0.16), transparent 40%),
     radial-gradient(ellipse at 90% 15%, rgba(145, 75, 255, 0.12), transparent 35%),
     var(--bg-main);
   color: #f4f6ff;
+  overscroll-behavior-y: none;
 }
 
 .container {
