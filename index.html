@@ -3491,6 +3491,18 @@ supabaseClient
       </div>
     </div>
 
+    <div class="card" id="proxyPoolCard">
+      <h2>🌐 Пул прокси (для ботов)</h2>
+      <p class="note">При входе аккаунта в игру бот получает свободный прокси с минимальным пингом; после выхода прокси освобождается.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <input id="proxyLabel" placeholder="Название (необязательно)" style="flex:1;min-width:120px;" />
+        <input id="proxyAddress" placeholder="host:port или host:port:login:pass" style="flex:2;min-width:200px;" />
+        <input id="proxyPing" type="number" placeholder="пинг (мс)" style="width:100px;" />
+        <button onclick="addProxy()" style="width:auto;padding:12px 18px;">➕ Добавить</button>
+      </div>
+      <div id="proxyList">Загрузка прокси...</div>
+    </div>
+
     <h3>Зарегистрированные пользователи</h3>
     <div id="adminUsers">Загрузка пользователей...</div>
 
@@ -3512,6 +3524,7 @@ supabaseClient
 
 <script>
 let accounts = JSON.parse(localStorage.getItem("br_accounts") || "[]");
+let accountProxies = {};
 let points = JSON.parse(localStorage.getItem("br_points") || "[]");
 let logs = JSON.parse(localStorage.getItem("br_logs") || "[]");
 let botLogs = JSON.parse(localStorage.getItem("br_botLogs") || "[]");
@@ -5907,6 +5920,17 @@ async function refreshAccountCounts() {
   } catch (e) { console.error("refreshAccountCounts:", e); }
 }
 
+async function loadAccountProxies() {
+  try {
+    const { data, error } = await supabaseClient
+      .from("game_accounts")
+      .select("id, proxy");
+    if (error || !data) return;
+    accountProxies = {};
+    data.forEach(r => { accountProxies[String(r.id)] = r.proxy; });
+  } catch (e) { console.error("loadAccountProxies:", e); }
+}
+
 async function loadAllLiveStatuses() {
   try {
     const { data, error } = await supabaseRead
@@ -5925,6 +5949,50 @@ async function loadAllLiveStatuses() {
   } catch (e) {
     console.error("loadAllLiveStatuses:", e);
   }
+}
+
+async function loadProxies() {
+  try {
+    const { data, error } = await supabaseClient
+      .from("proxies")
+      .select("*")
+      .order("ping", { ascending: true });
+    if (error) { console.error("loadProxies:", error); return; }
+    const list = data || [];
+    const el = document.getElementById("proxyList");
+    if (!el) return;
+    if (!list.length) { el.innerHTML = "<p class=\"note\">Прокси не добавлены.</p>"; return; }
+    el.innerHTML = list.map(p => `
+      <div class="item" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="flex:1;min-width:160px;"><b>${escapeHtml(p.label || "")}</b> ${escapeHtml(p.address)}</span>
+        <span class="note">пинг: ${p.ping || 0} мс ${p.is_active ? "" : "(выкл)"}</span>
+        <button class="secondary" style="width:auto;padding:6px 12px;" onclick="deleteProxy('${p.id}')">🗑</button>
+      </div>
+    `).join("");
+  } catch (e) { console.error("loadProxies:", e); }
+}
+
+async function addProxy() {
+  const label = (document.getElementById("proxyLabel").value || "").trim();
+  const address = (document.getElementById("proxyAddress").value || "").trim();
+  const ping = parseInt(document.getElementById("proxyPing").value || "0", 10) || 0;
+  if (!address) { showToast("Укажи адрес прокси!", "error"); return; }
+  const { error } = await supabaseClient
+    .from("proxies")
+    .insert([{ label: label || null, address, ping, is_active: true }]);
+  if (error) { showToast("Ошибка добавления: " + error.message, "error"); return; }
+  document.getElementById("proxyLabel").value = "";
+  document.getElementById("proxyAddress").value = "";
+  document.getElementById("proxyPing").value = "";
+  showToast("Прокси добавлен", "success");
+  await loadProxies();
+}
+
+async function deleteProxy(id) {
+  const { error } = await supabaseClient.from("proxies").delete().eq("id", id);
+  if (error) { showToast("Ошибка удаления: " + error.message, "error"); return; }
+  showToast("Прокси удалён", "success");
+  await loadProxies();
 }
 
 function selectConsoleAccount(accountId) {
@@ -6143,6 +6211,7 @@ function renderConsoleAccounts() {
         <div class="console-acc-body">
           <div class="note">${accState ? `<b style="color:${accState === "ban" ? "#f87171" : "#fb923c"}">${stateLabel}</b> · ` : ""}${online ? safe(coords || "Бот в сети") : "Бот сейчас не в сети"}</div>
           <div class="note">Приняли: ${inv} · Отклонили: ${dec}</div>
+          <div class="note">Прокси: ${accountProxies[String(account.id)] ? escapeHtml(accountProxies[String(account.id)]) : "не назначен"}</div>
           <select onchange="setAccountSavedPoint(${safe(account.id)}, this.value)">
             <option value="">Точка не выбрана</option>
             ${savedPoints.map((p, i) => `
@@ -6251,9 +6320,12 @@ function startConsolePolling() {
   loadConsoleStatus();
   loadConsoleLog();
   loadAllLiveStatuses();
+  loadAccountProxies();
+  loadProxies();
   setInterval(loadConsoleStatus, 2000);
   setInterval(loadConsoleLog, 2000);
   setInterval(loadAllLiveStatuses, 2000);
+  setInterval(loadAccountProxies, 5000);
 }
 
 
@@ -7334,6 +7406,9 @@ function showSection(sectionId, button = null) {
 
   if (sectionId === "accountsManageSection" && typeof renderConsoleAccounts === "function") {
     try { renderConsoleAccounts(); } catch (e) {}
+  }
+  if (sectionId === "adminSection") {
+    try { loadProxies(); } catch (e) {}
   }
   if (sectionId === "botSection") {
     setTimeout(() => {
