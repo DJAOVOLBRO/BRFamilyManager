@@ -5016,7 +5016,7 @@ function renderAccounts() {
 
         <p class="note">Точка: ${p ? safe(p.name) : "Не назначена"}</p>
 
-        <p class="note">Приглашено: ${safe(a.invitedCount || 0)} · Отклонено: ${safe(a.declinedCount || 0)}</p>
+        <p class="note">Приняли: ${safe(a.invitedCount || 0)} · Отклонили: ${safe(a.declinedCount || 0)}</p>
 
         <p>
           Пароль:
@@ -6370,7 +6370,7 @@ function renderConsoleAccounts() {
         </summary>
         <div class="console-acc-body">
           <div class="note">${accState ? `<b style="color:${accState === "ban" ? "#f87171" : "#fb923c"}">${stateLabel}</b> · ` : ""}${online ? safe(coords || "Бот в сети") : "Бот сейчас не в сети"}</div>
-          <div class="note">Приглашено: ${inv} · Отклонено: ${dec}</div>
+          <div class="note">Приняли: ${inv} · Отклонили: ${dec}</div>
           <select onchange="setAccountSavedPoint(${safe(account.id)}, this.value)">
             <option value="">Точка не выбрана</option>
             ${savedPoints.map((p, i) => `
