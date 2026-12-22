@@ -7884,25 +7884,48 @@ async function login() {
 
     message.textContent = "Выполняется вход...";
 
-    let result;
+    // Прямой запрос к Supabase Auth, чтобы увидеть реальную ошибку/таймаут.
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    let json = null;
+    let httpStatus = 0;
     try {
-        result = await Promise.race([
-            supabaseClient.auth.signInWithPassword({ email: email, password: password }),
-            new Promise((_, reject) => setTimeout(() => reject(new Error("Таймаут входа (15 с)")), 15000))
-        ]);
+        const res = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "apikey": SUPABASE_KEY
+            },
+            body: JSON.stringify({ email: email, password: password }),
+            signal: controller.signal
+        });
+        clearTimeout(timer);
+        httpStatus = res.status;
+        json = await res.json().catch(() => null);
+        if (!res.ok) {
+            const msg = (json && (json.error_description || json.msg || json.error)) || ("HTTP " + res.status);
+            console.error("auth http error:", res.status, json);
+            message.textContent = "Ошибка входа: " + msg;
+            return;
+        }
     } catch (e) {
-        console.error("login error:", e);
-        message.textContent = "Ошибка входа: " + (e && e.message ? e.message : e);
+        clearTimeout(timer);
+        console.error("auth fetch error:", e);
+        message.textContent = "Ошибка входа: " + (e && e.name === "AbortError" ? "Таймаут входа (15 с)" : (e && e.message ? e.message : e));
         return;
     }
 
-    const { data, error } = result || {};
-
-    if (error) {
-        console.error("login supabase error:", error);
-        message.textContent = "Ошибка входа: " + error.message;
-        return;
+    // Сохраняем сессию в клиенте.
+    try {
+        await supabaseClient.auth.setSession({
+            access_token: json.access_token,
+            refresh_token: json.refresh_token
+        });
+    } catch (e) {
+        console.error("setSession error:", e);
     }
+
+    const data = { user: json.user || null };
 
     document.getElementById("loginCard").style.display = "none";
     document.getElementById("appContent").style.display = "block";
