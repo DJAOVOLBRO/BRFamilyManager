@@ -2965,6 +2965,9 @@ button:active {
 .console-acc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 .console-acc-actions button { margin: 0; width: auto; padding: 9px 14px; }
 .console-acc-selected { font-size: 11px; color: #7dd3fc; border: 1px solid #1e4b6b; border-radius: 999px; padding: 1px 8px; }
+.acc-state-chip { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 8px; border: 1px solid transparent; white-space: nowrap; }
+.acc-state-chip.ban { color: #fecaca; background: rgba(220, 38, 38, .25); border-color: rgba(248, 113, 113, .6); }
+.acc-state-chip.demorgan { color: #fed7aa; background: rgba(234, 88, 12, .22); border-color: rgba(251, 146, 60, .6); }
 
 /* ===== Вкладка «Путь» ===== */
 .route-list { display: flex; flex-direction: column; gap: 14px; }
@@ -3373,7 +3376,8 @@ supabaseClient
               document.getElementById("vip").innerText = s.vip_status !== undefined ? (s.vip_status === true || s.vip_status === "true" ? "Да" : (s.vip_status ? s.vip_status : "-")) : "-";
               document.getElementById("coords").innerText = s.x !== undefined && s.y !== undefined && s.z !== undefined ? `${s.x}, ${s.y}, ${s.z}` : "-";
               document.getElementById("ping").innerText = s.ping !== undefined ? s.ping : "-";
-              document.getElementById("state").innerText = s.online ? "Онлайн" : "Оффлайн";
+              const stVal = getAccountState(s);
+              document.getElementById("state").innerText = (s.online ? "Онлайн" : "Оффлайн") + (stVal ? " · " + accountStateLabel(stVal) : "");
               const detEl = document.getElementById("detentionRow");
               if (s.last_error) { detEl.style.display = "block"; document.getElementById("detentionTime").innerText = "см. лог"; }
               else { detEl.style.display = "none"; }
@@ -4981,6 +4985,9 @@ function renderAccounts() {
   document.getElementById("accounts").innerHTML =
     accounts.length ? accounts.map((a, i) => {
       let p = points.find(p => p.id === a.pointId);
+      const live = liveBotStatuses[String(a.id)] || null;
+      const liveState = getAccountState(live);
+      const pingText = live && live.ping != null ? ` · Пинг: ${live.ping} мс` : "";
 
       return `<div class="item">
         <b>${safe(a.nickname)}</b> — ${safe(a.server)}
@@ -4988,6 +4995,8 @@ function renderAccounts() {
         <span class="status" style="color:${a.online ? '#22c55e' : '#ef4444'}">
           ● ${a.online ? "Онлайн" : "Оффлайн"}
         </span>
+        ${liveState ? `<span class="acc-state-chip ${liveState}">${accountStateLabel(liveState)}</span>` : ""}
+        <span class="note">${safe(pingText)}</span>
 
         <button class="secondary" onclick="toggleAccountStatus(${i})">
           Изменить статус
@@ -5766,6 +5775,7 @@ async function loadBotLiveStatus() {
     const s = data[0];
     const online = !!s.online;
     const running = !!s.running;
+    const accState = getAccountState(s);
     const hb = s.last_heartbeat ? new Date(s.last_heartbeat).toLocaleString("ru-RU") : "—";
 
     const statusEl = document.getElementById("botLiveStatus");
@@ -5779,7 +5789,8 @@ async function loadBotLiveStatus() {
         `броня: ${safe(s.armour ?? "—")} · ` +
         `деньги: ${safe(s.money ?? "—")} · ` +
         `пинг: ${safe(s.ping ?? "—")} · ` +
-        `интерьер: ${safe(s.interior ?? "—")}`;
+        `интерьер: ${safe(s.interior ?? "—")}` +
+        (accState ? ` · состояние: ${accState === "ban" ? "Бан" : "Деморган"}` : "");
     }
 
     const statsEl = document.getElementById("botLiveStats");
@@ -5817,7 +5828,7 @@ async function loadBotLiveStatus() {
         `движение: ${s.moving ? "да" : "нет"} · ` +
         `пинг: <b>${safe(ping)} мс</b> · ` +
         `сердцебиение: ${safe(hb)}` +
-        (s.last_error ? ` · <span style="color:#ff6b6b">ошибка: ${safe(s.last_error)}</span>` : "") +
+        (s.last_error && !accState ? ` · <span style="color:#ff6b6b">ошибка: ${safe(s.last_error)}</span>` : "") +
         progressHtml;
     }
 
@@ -5890,7 +5901,7 @@ async function loadRunningBots() {
           <span style="color:${s.running ? '#4ade80' : '#facc15'}; font-size:12px;">${s.running ? '🟢 Онлайн · движется' : '🟡 Онлайн · стоит'}</span>
         </div>
         <div style="font-size:12px; color:#aab2c0; margin-top:4px;">
-          ID: ${safe(s.player_id ?? "—")} · HP: ${safe(hp)} · Деньги: ${safe(money)} · Интерьер: ${safe(interior)}
+          ID: ${safe(s.player_id ?? "—")} · HP: ${safe(hp)} · Деньги: ${safe(money)} · Интерьер: ${safe(interior)} · Пинг: <b style="color:#fff;">${safe(ping)} мс</b>${getAccountState(s) ? " · " + (getAccountState(s) === "ban" ? "Бан" : "Деморган") : ""}
         </div>
         <div style="font-size:12px; color:#aab2c0;">
           Координаты: ${safe(x)}, ${safe(y)}, ${safe(z)} · Пинг: <b style="color:#fff;">${safe(ping)} мс</b>
@@ -6063,6 +6074,20 @@ function isStatusFresh(s) {
   const hb = s.last_heartbeat || s.updated_at;
   if (!hb) return false;
   return (Date.now() - new Date(hb).getTime()) < 15000;
+}
+
+function getAccountState(s) {
+  if (!s) return null;
+  const raw = String(s.last_error || "").trim().toLowerCase();
+  if (raw === "ban") return "ban";
+  if (raw === "demorgan") return "demorgan";
+  return null;
+}
+
+function accountStateLabel(state) {
+  if (state === "ban") return "Бан";
+  if (state === "demorgan") return "Деморган";
+  return "";
 }
 
 function isAccountLiveOnline(s) {
@@ -6279,11 +6304,14 @@ function renderConsoleAccounts() {
   container.innerHTML = accounts.map(account => {
     const s = liveBotStatuses[String(account.id)];
     const online = isAccountLiveOnline(s);
+    const accState = getAccountState(s);
+    const stateLabel = accountStateLabel(accState);
     const point = getAccountSavedPoint(account.id);
     const pointIdx = routeMap[String(account.id)];
     const selected = String(consoleAccountId) === String(account.id);
     const coords = online && s.x != null
-      ? `X: ${Number(s.x).toFixed(1)}, Y: ${Number(s.y).toFixed(1)}, Z: ${Number(s.z).toFixed(1)}`
+      ? `X: ${Number(s.x).toFixed(1)}, Y: ${Number(s.y).toFixed(1)}, Z: ${Number(s.z).toFixed(1)}` +
+        (s.ping != null ? ` · Пинг: ${s.ping} мс` : "")
       : "";
     return `
       <details class="console-acc" data-acc-id="${safe(account.id)}" ${openIds.has(String(account.id)) ? "open" : ""}>
@@ -6291,11 +6319,12 @@ function renderConsoleAccounts() {
           <span class="acc-live-dot ${online ? "online" : ""}"></span>
           <span>${safe(account.nickname)}</span>
           <span class="acc-live-text ${online ? "online" : "offline"}">${online ? "В сети" : "Не в сети"}</span>
+          ${accState ? `<span class="acc-state-chip ${accState}">${stateLabel}</span>` : ""}
           ${selected ? '<span class="console-acc-selected">консоль</span>' : ""}
           <span class="acc-live-text" style="margin-left:auto;">${point ? safe(point.name) : "точка не назначена"}</span>
         </summary>
         <div class="console-acc-body">
-          <div class="note">${online ? safe(coords) : "Бот сейчас не в сети"}</div>
+          <div class="note">${accState ? `<b style="color:${accState === "ban" ? "#f87171" : "#fb923c"}">${stateLabel}</b> · ` : ""}${online ? safe(coords || "Бот в сети") : (accState ? "Бот сейчас не в сети" : "Бот сейчас не в сети")}</div>
           <select onchange="setAccountSavedPoint(${safe(account.id)}, this.value)">
             <option value="">Точка не выбрана</option>
             ${savedPoints.map((p, i) => `
@@ -6369,6 +6398,8 @@ function renderRouteCards() {
               <span class="dot ${st.online ? "online" : "offline"}"></span>
               <span>${st.online ? "В сети" : "Не в сети"}</span>
               ${lvl ? `<span class="route-badge">${lvl}</span>` : ""}
+              ${s && s.ping != null ? `<span class="route-badge">Пинг: ${safe(s.ping)} мс</span>` : ""}
+              ${getAccountState(s) ? `<span class="route-badge">${accountStateLabel(getAccountState(s))}</span>` : ""}
             </div>
           </div>
           <div class="route-money">${safe(money)}</div>
@@ -6383,7 +6414,7 @@ function renderRouteCards() {
         </div>
         <div class="route-foot">
           <span>${point ? "Точка: " + safe(point.name) : "Точка не назначена"}</span>
-          <span class="route-arrow">${safe(distText)}</span>
+          <span class="route-arrow">${safe(distText)}${s && s.ping != null ? ` · Пинг: ${safe(s.ping)} мс` : ""}</span>
         </div>
       </div>`;
   }).join("");
