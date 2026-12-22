@@ -3208,6 +3208,7 @@ supabaseClient
 <nav class="sidebar-nav">
   <button class="nav-item active" onclick="showSection('home', this)">🏠 Главная</button>
   <button class="nav-item" onclick="showSection('accountsSection', this)">🎮 Игровые аккаунты</button>
+  <button class="nav-item" onclick="showSection('accountsManageSection', this)">🗂 Управление аккаунтами</button>
   <button class="nav-item" onclick="showSection('assignmentsSection', this)">🔗 Назначение точек</button>
   <button class="nav-item" onclick="showSection('botSection', this)">🤖 Управление ботом</button>
   <button class="nav-item" onclick="showSection('botLogsSection', this)">📜 Журнал бота</button>
@@ -3420,6 +3421,9 @@ supabaseClient
           if (sectionId === "accountsSection") {
             initAccountPanels();
           }
+          if (sectionId === "accountsManageSection") {
+            if (typeof renderConsoleAccounts === "function") renderConsoleAccounts();
+          }
         };
 
         // Button handlers
@@ -3617,12 +3621,6 @@ supabaseClient
 <!-- Игровая консоль -->
 <section class="content-section" id="gameConsoleSection">
   <div class="card">
-    <h2>👥 Аккаунты</h2>
-    <p class="note">Статус в сети обновляется каждые 2 секунды. Нажми на ник, чтобы открыть шторку аккаунта.</p>
-    <div id="consoleAccounts" class="console-accounts">Загрузка...</div>
-  </div>
-
-  <div class="card">
     <h2>🖥 Игровая консоль</h2>
     <p class="note">Позиция бота, чат и команды в реальном времени.</p>
     <div id="consoleStatus" class="item">Загрузка...</div>
@@ -3637,6 +3635,15 @@ supabaseClient
       <button onclick="sendConsoleMessage()" style="width:auto;padding:12px 18px;">Отправить</button>
     </div>
     <p class="note">Текст без / отправляется в чат, с / — как команда.</p>
+  </div>
+</section>
+
+<!-- Управление аккаунтами -->
+<section class="content-section" id="accountsManageSection">
+  <div class="card">
+    <h2>🗂 Управление аккаунтами</h2>
+    <p class="note">Статус в сети обновляется каждые 2 секунды. Нажми на ник, чтобы открыть шторку аккаунта.</p>
+    <div id="consoleAccounts" class="console-accounts">Загрузка...</div>
   </div>
 </section>
 
