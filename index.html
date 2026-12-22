@@ -3218,7 +3218,6 @@ supabaseClient
 <nav class="sidebar-nav">
   <button class="nav-item active" onclick="showSection('home', this)">🏠 Главная</button>
   <button class="nav-item" onclick="showSection('accountsManageSection', this)">🗂 Управление аккаунтами</button>
-  <button class="nav-item" onclick="showSection('assignmentsSection', this)">🔗 Назначение точек</button>
   <button class="nav-item" onclick="showSection('botSection', this)">🤖 Управление ботом</button>
   <button class="nav-item" onclick="showSection('botLogsSection', this)">📜 Журнал бота</button>
   <button class="nav-item" onclick="showSection('gameConsoleSection', this)">🖥 Игровая консоль</button>
@@ -3320,7 +3319,9 @@ supabaseClient
         </div>
       </section>
 
-<section class="content-section" id="assignmentsSection">
+<!-- Управление ботом -->
+<section class="content-section" id="botSection">
+
   <div class="card">
     <h2>Создание точек набора</h2>
 
@@ -3337,11 +3338,6 @@ supabaseClient
     <button onclick="addPoint()">Сохранить точку</button>
     <div id="points"></div>
   </div>
-</section>
-
-
-<!-- Управление ботом -->
-<section class="content-section" id="botSection">
 
   <div class="card">
     <h2>Назначение точек аккаунтам</h2>
@@ -4010,7 +4006,7 @@ async function startBot() {
   }
 
   if (!accs || !accs.length) {
-    showToast("Назначь точку аккаунту в разделе 'Назначение точек'!", "warning");
+    showToast("Назначь точку аккаунту в разделе 'Управление ботом'!", "warning");
     return;
   }
 
@@ -5008,7 +5004,9 @@ function renderPoints() {
     .map((p, i) => ({ point: p, index: i }))
     .filter(item => !favoritePointIds.has(String(item.point.id)));
 
-  document.getElementById("points").innerHTML = `
+  const pointsEl = document.getElementById("points");
+  if (!pointsEl) return;
+  pointsEl.innerHTML = `
       ${selectedPointIds.size > 0 ? `
       <div class="item">
         <p>Выбрано точек: ${selectedPointIds.size}</p>
