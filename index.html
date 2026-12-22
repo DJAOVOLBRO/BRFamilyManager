@@ -7452,6 +7452,7 @@ function showSection(sectionId, button = null) {
 if (window.innerWidth <= 850) {
   document.querySelector(".sidebar")?.classList.remove("open");
   document.querySelector(".sidebar-overlay")?.classList.remove("active");
+  document.body.classList.remove("sidebar-open");
 }
   window.scrollTo(0, 0);
 }
