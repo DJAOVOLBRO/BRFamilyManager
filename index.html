@@ -1644,7 +1644,7 @@ details[open] > summary {
 }
 /* ===== GAME ACCOUNTS — PREMIUM GAMING ===== */
 
-#accountsSection .card {
+#accountsManageSection .card {
   background: linear-gradient(145deg, #151e32, #211d3b);
   border: 1px solid rgba(129, 140, 248, 0.3);
   border-radius: 16px;
@@ -1718,20 +1718,20 @@ details[open] > summary {
 }
 
 /* Поля добавления аккаунта */
-#accountsSection input {
+#accountsManageSection input {
   border-radius: 12px;
   border: 1px solid rgba(129, 140, 248, 0.35);
   background: #182238;
   color: #fff;
 }
 
-#accountsSection input:focus {
+#accountsManageSection input:focus {
   border-color: #a5b4fc;
   box-shadow: 0 0 14px rgba(129, 140, 248, 0.25);
   outline: none;
 }
 
-#accountsSection > .card > button {
+#accountsManageSection > .card > button {
   border-radius: 12px;
   background: linear-gradient(135deg, #4568dc, #7048c8);
   color: #fff;
@@ -2353,8 +2353,8 @@ button[onclick*="togglePass"]:hover {
 }
 
 /* Единый стиль кнопок показа игрового пароля */
-#accountsSection .password-toggle,
-#accountsSection button[onclick*="toggleGamePassword"] {
+#accountsManageSection .password-toggle,
+#accountsManageSection button[onclick*="toggleGamePassword"] {
   width: 45px !important;
   min-width: 45px;
   height: 42px;
@@ -2370,8 +2370,8 @@ button[onclick*="togglePass"]:hover {
   transition: all 0.2s ease;
 }
 
-#accountsSection .password-toggle:hover,
-#accountsSection button[onclick*="toggleGamePassword"]:hover {
+#accountsManageSection .password-toggle:hover,
+#accountsManageSection button[onclick*="toggleGamePassword"]:hover {
   filter: brightness(1.15);
   transform: translateY(-2px);
   box-shadow: 0 0 16px rgba(129, 140, 248, 0.45);
@@ -3217,7 +3217,6 @@ supabaseClient
 
 <nav class="sidebar-nav">
   <button class="nav-item active" onclick="showSection('home', this)">🏠 Главная</button>
-  <button class="nav-item" onclick="showSection('accountsSection', this)">🎮 Игровые аккаунты</button>
   <button class="nav-item" onclick="showSection('accountsManageSection', this)">🗂 Управление аккаунтами</button>
   <button class="nav-item" onclick="showSection('assignmentsSection', this)">🔗 Назначение точек</button>
   <button class="nav-item" onclick="showSection('botSection', this)">🤖 Управление ботом</button>
@@ -3301,188 +3300,26 @@ supabaseClient
 </section>
 
 
-      <!-- Игровые аккаунты -->
-      <section class="content-section" id="accountsSection">
+      <!-- Управление аккаунтами -->
+      <section class="content-section" id="accountsManageSection">
         <div class="card">
-          <h2>Мои аккаунты</h2>
-          <div id="accounts"></div>
+          <h2>🗂 Управление аккаунтами</h2>
+          <p class="note">Статус в сети обновляется каждые 2 секунды. Нажми на ник, чтобы открыть шторку аккаунта.</p>
 
           <h3>Добавить аккаунт</h3>
           <input id="nickname" placeholder="Игровой ник">
           <input id="server" placeholder="Название сервера">
           <div class="password-wrapper">
-  <input
-    id="gamePassword"
-    type="password"
-    placeholder="Пароль игрового аккаунта"
-  >
-  <button
-    type="button"
-    class="password-toggle"
-    onclick="togglePassword('gamePassword', this)"
-  >👁</button>
-</div>
+            <input id="gamePassword" type="password" placeholder="Пароль игрового аккаунта">
+            <button type="button" class="password-toggle" onclick="togglePassword('gamePassword', this)">👁</button>
+          </div>
           <button onclick="addAccount()">Добавить аккаунт</button>
           <p class="note">Пароль будет храниться в зашифрованном виде.</p>
+
+          <div id="consoleAccounts" class="console-accounts">Загрузка...</div>
         </div>
-
-        <!-- Статус игрока -->
-        <div class="card" id="statsCard">
-          <h2>Статус игрока</h2>
-          <div class="grid">
-            <div class="item"><strong>Уровень:</strong> <span id="level">-</span></div>
-            <div class="item"><strong>Баланс:</strong> <span id="money">-</span></div>
-            <div class="item"><strong>VIP:</strong> <span id="vip">-</span></div>
-            <div class="item"><strong>Координаты:</strong> <span id="coords">-</span></div>
-            <div class="item"><strong>Ping:</strong> <span id="ping">-</span></div>
-          </div>
-          <div class="item"><strong>Состояние:</strong> <span id="state">-</span></div>
-          <div class="item" id="detentionRow" style="display:none;"><strong>Время до освобождения:</strong> <span id="detentionTime">-</span> мин</div>
-        </div>
-
-        <!-- Маркет -->
-        <div class="card" id="marketCard">
-          <h2>Маркет (выставить на продажу)</h2>
-          <div class="item"><input id="marketItem" type="text" placeholder="Название предмета"></div>
-          <div class="item"><input id="marketPrice" type="number" placeholder="Цена"></div>
-          <button id="marketSellBtn" class="bot-start">Выставить на продажу</button>
-          <div id="marketForSale" class="market-item"></div>
-          <div class="note">Цена в игре валюте. Предметы добавляются админом.</div>
-        </div>
-
-        <!-- Инвентарь -->
-        <div class="card" id="inventoryCard">
-          <h2>Инвентарь</h2>
-          <button id="useMedicBtn" class="bot-secondary">Использовать аптечку</button>
-          <button id="inventoryActionBtn" class="bot-secondary">Действие с предметом</button>
-          <div id="inventoryList"></div>
-        </div>
-
-        <!-- Награды -->
-        <div class="card" id="rewardsCard">
-          <h2>Награды / Rewards</h2>
-          <button id="getRewardBtn" class="bot-secondary">Забрать бесплатную награду</button>
-          <button id="caseOpenBtn" class="bot-secondary">Открыть кейс</button>
-          <div id="rewardsList" class="item"></div>
-          <div class="note">Бесплатная награда доступна каждые сутки. Кейсы требуют настроек.</div>
-        </div>
-
-        <!-- Консоль -->
-        <div class="card" id="consoleCard">
-          <h2>Консоль / Чат</h2>
-          <div id="consoleOutput" style="height:150px; overflow:auto; background:#0d1117; padding:10px; border-radius:8; margin:8px 0; font-family:monospace; font-size:12px; color:#aab2c0;"></div>
-          <div class="grid" style="margin-top:8px;">
-            <input id="cmdInput" type="text" placeholder="Команда (например /time)" style="width:60%;">
-            <button id="sendCmdBtn" class="bot-start" style="width:35%;">Отправить</button>
-          </div>
-
-      </div>
-
       </section>
 
-      <script>
-        // Initialize panels when accounts section loads
-        async function initAccountPanels() {
-          const accId = Number(localStorage.getItem("br_console_account_id") || 1);
-          if (!accId) return;
-          // Try to fetch stats; columns may not exist yet
-          try {
-            const { data, error } = await supabaseClient
-              .from("bot_status")
-              .select("*")
-              .eq("id", accId)
-              .limit(1);
-            if (!error && data && data.length) {
-              const s = data[0];
-              document.getElementById("level").innerText = s.level !== undefined ? s.level : "-";
-              document.getElementById("money").innerText = s.money !== undefined ? s.money : "-";
-              document.getElementById("vip").innerText = s.vip_status !== undefined ? (s.vip_status === true || s.vip_status === "true" ? "Да" : (s.vip_status ? s.vip_status : "-")) : "-";
-              document.getElementById("coords").innerText = s.x !== undefined && s.y !== undefined && s.z !== undefined ? `${s.x}, ${s.y}, ${s.z}` : "-";
-              document.getElementById("ping").innerText = s.ping !== undefined ? s.ping : "-";
-              const stVal = getAccountState(s);
-              document.getElementById("state").innerText = (s.online ? "Онлайн" : "Оффлайн") + (stVal ? " · " + accountStateLabel(stVal) : "");
-              const detEl = document.getElementById("detentionRow");
-              if (s.last_error) { detEl.style.display = "block"; document.getElementById("detentionTime").innerText = "см. лог"; }
-              else { detEl.style.display = "none"; }
-            }
-          } catch (e) {}
-          // Try to fetch market items
-          try {
-            const { data } = await supabaseClient.from("game_accounts").select("nickname, server, bot_item, bot_price, status");
-            const list = document.getElementById("marketForSale");
-            if (data) {
-              list.innerHTML = data.map(a => `<div class="item"><strong>${a.nickname}</strong> — сервер ${a.server}: ${a.bot_item || "-"}</div>`).join("");
-            }
-          } catch (e) {}
-          // Try to fetch rewards
-          try {
-            const { data } = await supabaseClient.from("bot_chat").select("message, command, created_at").order("created_at.desc").limit(5);
-            const list = document.getElementById("rewardsList");
-            if (data) {
-              list.innerHTML = data.map(r => `<div class="item"><strong>${r.message || r.command}</strong> — ${r.created_at || ""}</div>`).join("");
-            }
-          } catch (e) {}
-        }
-
-        // Run when accounts section is shown
-        const origShowSection = window.showSection;
-        window.showSection = function(sectionId, button) {
-          origShowSection(sectionId, button);
-          if (sectionId === "accountsSection") {
-            initAccountPanels();
-          }
-          if (sectionId === "accountsManageSection") {
-            if (typeof renderConsoleAccounts === "function") renderConsoleAccounts();
-          }
-        };
-
-        // Button handlers
-        document.getElementById("marketSellBtn").onclick = async () => {
-          const item = document.getElementById("marketItem").value.trim();
-          const price = document.getElementById("marketPrice").value.trim();
-          if (!item || !price) { alert("Введите название и цену"); return; }
-          await sendCommandIfReady("/sell " + item + " " + price);
-          document.getElementById("marketItem").value = "";
-          document.getElementById("marketPrice").value = "";
-          initAccountPanels();
-        };
-
-        document.getElementById("useMedicBtn").onclick = async () => {
-          await sendCommandIfReady("/medic");
-        };
-
-        document.getElementById("inventoryActionBtn").onclick = async () => {
-          const action = prompt("Введите ID предмета и действие (например: 58,19):");
-          if (!action) return;
-          const parts = action.split(",");
-          const itemId = parts[0].trim();
-          const actionCode = parts[1] ? parts[1].trim() : "19";
-          if (!itemId) { alert("Введите ID предмета"); return; }
-          await sendCommandIfReady("/invact " + itemId + " " + actionCode);
-        };
-
-        document.getElementById("getRewardBtn").onclick = async () => {
-          await sendCommandIfReady("/freereward");
-          initAccountPanels();
-        };
-
-        document.getElementById("caseOpenBtn").onclick = () => {
-          const caseId = prompt("Введите ID кейса:");
-          if (!caseId) return;
-          sendCommandIfReady("/opencase " + caseId);
-        };
-
-        document.getElementById("sendCmdBtn").onclick = async () => {
-          const txt = document.getElementById("cmdInput").value.trim();
-          if (!txt) return;
-          await sendCommandIfReady(txt);
-          document.getElementById("cmdInput").value = "";
-          initAccountPanels();
-        };
-
-      
-</script>
-/script>
 <section class="content-section" id="assignmentsSection">
   <div class="card">
     <h2>Создание точек набора</h2>
@@ -3645,15 +3482,6 @@ supabaseClient
       <button onclick="sendConsoleMessage()" style="width:auto;padding:12px 18px;">Отправить</button>
     </div>
     <p class="note">Текст без / отправляется в чат, с / — как команда.</p>
-  </div>
-</section>
-
-<!-- Управление аккаунтами -->
-<section class="content-section" id="accountsManageSection">
-  <div class="card">
-    <h2>🗂 Управление аккаунтами</h2>
-    <p class="note">Статус в сети обновляется каждые 2 секунды. Нажми на ник, чтобы открыть шторку аккаунта.</p>
-    <div id="consoleAccounts" class="console-accounts">Загрузка...</div>
   </div>
 </section>
 
@@ -4534,7 +4362,7 @@ async function addAccount() {
   const password = document.getElementById("gamePassword").value;
 
   const addButton = document.querySelector(
-    '#accountsSection button[onclick="addAccount()"]'
+    '#accountsManageSection button[onclick="addAccount()"]'
   );
 
   if (!nickname || !server || !password) {
@@ -5011,7 +4839,9 @@ window.addEventListener("DOMContentLoaded", function() {
 });
 
 function renderAccounts() {
-  document.getElementById("accounts").innerHTML =
+  const accEl = document.getElementById("accounts");
+  if (!accEl) return;
+  accEl.innerHTML =
     accounts.length ? accounts.map((a, i) => {
       let p = points.find(p => p.id === a.pointId);
       const live = liveBotStatuses[String(a.id)] || null;
@@ -5791,7 +5621,7 @@ async function loadBotLiveStatus() {
       const statusEl = document.getElementById("botLiveStatus");
       if (statusEl) {
         if (!consoleAccountId) {
-          statusEl.innerHTML = "Выберите аккаунт в разделе \"Игровые аккаунты\"";
+          statusEl.innerHTML = "Выберите аккаунт в разделе \"Управление аккаунтами\"";
         } else {
           statusEl.innerHTML = "Бот не найден (account_id=" + consoleAccountId + ")";
         }
@@ -7563,6 +7393,7 @@ async function loadActivityLogs() {
 }
 
 function showSection(sectionId, button = null) {
+  if (!document.getElementById(sectionId)) sectionId = "home";
   try { localStorage.setItem("br_active_section", sectionId); } catch (e) {}
   const sections = document.querySelectorAll(".content-section");
 
@@ -7574,6 +7405,9 @@ function showSection(sectionId, button = null) {
     item.classList.remove("active");
   });
 
+  if (sectionId === "accountsManageSection" && typeof renderConsoleAccounts === "function") {
+    try { renderConsoleAccounts(); } catch (e) {}
+  }
   if (button) {
     button.classList.add("active");
   } else {
