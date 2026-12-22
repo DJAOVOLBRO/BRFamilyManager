@@ -6123,6 +6123,121 @@ async function assignPointByAccountId(accountId, pointId) {
   showToast("Точка назначена аккаунту " + account.nickname, "success");
 }
 
+// Точки для консоли и вкладки «Путь» берём из сохранённых точек
+// раздела «Перемещение бота к точке» (localStorage: br_savedPoints).
+function getConsoleSavedPoints() {
+  try { return JSON.parse(localStorage.getItem("br_savedPoints") || "[]"); }
+  catch (e) { return []; }
+}
+
+function getRoutePointMap() {
+  try { return JSON.parse(localStorage.getItem("br_route_points") || "{}"); }
+  catch (e) { return {}; }
+}
+
+function getAccountSavedPoint(accountId) {
+  const arr = getConsoleSavedPoints();
+  const map = getRoutePointMap();
+  const idx = map[String(accountId)];
+  if (idx === undefined || idx === null || idx === "") return null;
+  return arr[Number(idx)] || null;
+}
+
+function setAccountSavedPoint(accountId, idx) {
+  const map = getRoutePointMap();
+  if (idx === "" || idx === null || idx === undefined) {
+    delete map[String(accountId)];
+  } else {
+    map[String(accountId)] = Number(idx);
+  }
+  localStorage.setItem("br_route_points", JSON.stringify(map));
+  renderConsoleAccounts();
+  renderRouteCards();
+}
+
+async function startAccountInGame(accountId) {
+  const account = accounts.find(a => String(a.id) === String(accountId));
+  if (!account) {
+    showToast("Аккаунт не найден!", "error");
+    return;
+  }
+  const { error } = await supabaseClient
+    .from("game_accounts")
+    .update({ status: "Онлайн", last_login: new Date().toISOString() })
+    .eq("id", account.id);
+  if (error) {
+    showToast("Ошибка запуска: " + error.message, "error");
+    return;
+  }
+  account.online = true;
+  save();
+  showToast("Аккаунт " + account.nickname + " запускается в игру", "success");
+  await logBot("Запуск в игру: " + account.nickname);
+  setTimeout(loadAllLiveStatuses, 1500);
+}
+
+async function stopAccountInGame(accountId) {
+  const account = accounts.find(a => String(a.id) === String(accountId));
+  if (!account) {
+    showToast("Аккаунт не найден!", "error");
+    return;
+  }
+  const { error } = await supabaseClient
+    .from("game_accounts")
+    .update({ status: "Оффлайн", last_logout: new Date().toISOString() })
+    .eq("id", account.id);
+  if (error) {
+    showToast("Ошибка остановки: " + error.message, "error");
+    return;
+  }
+  account.online = false;
+  save();
+  showToast("Аккаунт " + account.nickname + " остановлен", "success");
+  await logBot("Остановка аккаунта: " + account.nickname);
+  setTimeout(loadAllLiveStatuses, 1500);
+}
+
+async function driveAccountToSavedPoint(accountId) {
+  const account = accounts.find(a => String(a.id) === String(accountId));
+  if (!account) {
+    showToast("Аккаунт не найден!", "error");
+    return;
+  }
+  const p = getAccountSavedPoint(account.id);
+  if (!p) {
+    showToast("Выбери сохранённую точку для " + account.nickname, "warning");
+    return;
+  }
+  const x = Number(p.x), y = Number(p.y), z = Number(p.z);
+  if (![x, y, z].every(Number.isFinite)) {
+    showToast("У сохранённой точки неверные координаты", "error");
+    return;
+  }
+  const { data: userData } = await supabaseClient.auth.getUser();
+  if (!userData?.user) {
+    showToast("Нет пользователя!", "error");
+    return;
+  }
+  const { error: statusError } = await supabaseClient
+    .from("game_accounts")
+    .update({ status: "Онлайн", last_login: new Date().toISOString() })
+    .eq("id", account.id);
+  if (statusError) {
+    showToast("Ошибка статуса: " + statusError.message, "error");
+    return;
+  }
+  const { error } = await insertBotCommand(userData.user.id, account.id, "move", { x, y, z });
+  if (error) {
+    showToast("Команда не отправлена: " + error.message, "error");
+    return;
+  }
+  account.online = true;
+  save();
+  await logBot(`Команда move отправлена: ${account.nickname} -> ${p.name}`);
+  showToast(`Бот ${account.nickname} поедет к точке: ${p.name}`, "success");
+  setTimeout(loadAllLiveStatuses, 1500);
+}
+
 async function restartAccount(accountId) {
   const account = accounts.find(a => String(a.id) === String(accountId));
   if (!account) {
@@ -6159,10 +6274,13 @@ function renderConsoleAccounts() {
   const openIds = new Set(
     Array.from(container.querySelectorAll("details.console-acc[open]")).map(d => d.dataset.accId)
   );
+  const savedPoints = getConsoleSavedPoints();
+  const routeMap = getRoutePointMap();
   container.innerHTML = accounts.map(account => {
     const s = liveBotStatuses[String(account.id)];
     const online = isAccountLiveOnline(s);
-    const point = points.find(p => String(p.id) === String(account.pointId));
+    const point = getAccountSavedPoint(account.id);
+    const pointIdx = routeMap[String(account.id)];
     const selected = String(consoleAccountId) === String(account.id);
     const coords = online && s.x != null
       ? `X: ${Number(s.x).toFixed(1)}, Y: ${Number(s.y).toFixed(1)}, Z: ${Number(s.z).toFixed(1)}`
@@ -6178,17 +6296,20 @@ function renderConsoleAccounts() {
         </summary>
         <div class="console-acc-body">
           <div class="note">${online ? safe(coords) : "Бот сейчас не в сети"}</div>
-          <select onchange="assignPointByAccountId(${safe(account.id)}, this.value)">
-            <option value="">Точка не назначена</option>
-            ${points.map(p => `
-              <option value="${safe(p.id)}" ${String(p.id) === String(account.pointId) ? "selected" : ""}>
-                ${safe(p.name)} — ${safe(p.server || "")}
+          <select onchange="setAccountSavedPoint(${safe(account.id)}, this.value)">
+            <option value="">Точка не выбрана</option>
+            ${savedPoints.map((p, i) => `
+              <option value="${i}" ${String(pointIdx) === String(i) ? "selected" : ""}>
+                ${safe(p.name)} (${safe(p.x)}, ${safe(p.y)}, ${safe(p.z)})
               </option>
             `).join("")}
           </select>
+          ${savedPoints.length === 0 ? '<p class="note">Сохранённых точек нет. Добавь их в разделе «Управление ботом → Перемещение бота к точке».</p>' : ''}
           <div class="console-acc-actions">
-            <button class="bot-start" onclick="driveAccountToPoint(${safe(account.id)})">▶ Поехать к точке</button>
+            <button class="bot-start" onclick="startAccountInGame(${safe(account.id)})">▶ Запустить в игру</button>
+            <button class="bot-start" onclick="driveAccountToSavedPoint(${safe(account.id)})">🛣 Поехать к точке</button>
             <button class="secondary" onclick="restartAccount(${safe(account.id)})">🔄 Перезапуск</button>
+            <button class="bot-stop" onclick="stopAccountInGame(${safe(account.id)})">■ Остановить</button>
             <button class="secondary" onclick="selectConsoleAccount(${safe(account.id)})">🖥 Открыть в консоли</button>
           </div>
         </div>
@@ -6231,7 +6352,7 @@ function renderRouteCards() {
   }
   container.innerHTML = accounts.map(account => {
     const s = liveBotStatuses[String(account.id)] || null;
-    const point = points.find(p => String(p.id) === String(account.pointId));
+    const point = getAccountSavedPoint(account.id);
     const st = routeStageFor(account, s, point);
     const initial = (account.nickname || "?").trim().charAt(0).toUpperCase() || "?";
     const lvl = s && s.level != null ? `LVL ${safe(s.level)}` : "";
@@ -8110,6 +8231,8 @@ showToast("Black Russia Manager запущен!", "success");
             opt.textContent = p.name + " (" + p.x + ", " + p.y + ", " + p.z + ")";
             select.appendChild(opt);
           });
+          if (typeof renderConsoleAccounts === "function") renderConsoleAccounts();
+          if (typeof renderRouteCards === "function") renderRouteCards();
         }
 
         document.getElementById("savePointBtn").onclick = () => {
