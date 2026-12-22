@@ -2923,6 +2923,143 @@ button:active {
 }
 
 
+
+/* ===== Список аккаунтов в игровой консоли ===== */
+.console-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.console-acc {
+  border: 1px solid #2a3244;
+  border-radius: 12px;
+  background: #0e1420;
+  padding: 10px 12px;
+}
+.console-acc > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-weight: 600;
+}
+.console-acc > summary::-webkit-details-marker { display: none; }
+.console-acc .acc-live-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 8px rgba(239,68,68,.6);
+}
+.console-acc .acc-live-dot.online {
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34,197,94,.7);
+}
+.console-acc .acc-live-text { font-size: 12px; color: #9aa6b8; font-weight: 400; }
+.console-acc .acc-live-text.online { color: #22c55e; }
+.console-acc .acc-live-text.offline { color: #ef4444; }
+.console-acc-body { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+.console-acc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.console-acc-actions button { margin: 0; width: auto; padding: 9px 14px; }
+.console-acc-selected { font-size: 11px; color: #7dd3fc; border: 1px solid #1e4b6b; border-radius: 999px; padding: 1px 8px; }
+
+/* ===== Вкладка «Путь» ===== */
+.route-list { display: flex; flex-direction: column; gap: 14px; }
+.route-card {
+  position: relative;
+  border-radius: 18px;
+  border: 1px solid rgba(120, 160, 255, .28);
+  background: linear-gradient(180deg, #14213d 0%, #0b1528 100%);
+  padding: 14px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35);
+}
+.route-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.route-avatar {
+  width: 42px; height: 42px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; color: #fff; font-size: 18px;
+  background: linear-gradient(135deg, #475569, #1e293b);
+  border: 2px solid rgba(255,255,255,.18);
+}
+.route-info { flex: 1; min-width: 0; }
+.route-nick { font-weight: 700; color: #f1f5f9; font-size: 15px; overflow: hidden; text-overflow: ellipsis; }
+.route-id { color: #7c8aa5; font-weight: 500; font-size: 12px; }
+.route-status-line { display: flex; align-items: center; gap: 8px; margin-top: 3px; font-size: 12px; color: #9fb0c9; }
+.route-status-line .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: #64748b; }
+.route-status-line .dot.online { background: #22c55e; box-shadow: 0 0 8px rgba(34,197,94,.7); }
+.route-status-line .dot.offline { background: #ef4444; }
+.route-badge {
+  font-size: 10px; letter-spacing: .03em; padding: 2px 7px;
+  border-radius: 999px; border: 1px solid rgba(148,163,184,.35); color: #cbd5e1;
+}
+.route-money { color: #fff; font-weight: 700; font-size: 13px; white-space: nowrap; }
+.route-banner {
+  position: relative;
+  height: 118px;
+  border-radius: 14px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 78% 22%, rgba(148, 197, 255, .35), transparent 40%),
+    linear-gradient(180deg, #17325c 0%, #1d4e7a 55%, #2a6f9e 100%);
+  border: 1px solid rgba(125, 180, 255, .25);
+}
+.route-peaks {
+  position: absolute; left: 0; right: 0; bottom: 26px; height: 62px;
+  background:
+    linear-gradient(135deg, transparent 46%, #1b3b68 46%, #1b3b68 54%, transparent 54%) 4% bottom / 120px 56px no-repeat,
+    linear-gradient(225deg, transparent 46%, #234b7c 46%, #234b7c 54%, transparent 54%) 30% bottom / 150px 64px no-repeat,
+    linear-gradient(135deg, transparent 46%, #163458 46%, #163458 54%, transparent 54%) 55% bottom / 140px 58px no-repeat,
+    linear-gradient(225deg, transparent 46%, #1f446f 46%, #1f446f 54%, transparent 54%) 82% bottom / 130px 62px no-repeat;
+  opacity: .95;
+}
+.route-snow {
+  position: absolute; left: 0; right: 0; bottom: 26px; height: 62px;
+  background:
+    radial-gradient(circle at 14% 92%, #e2edf9 0 12px, transparent 13px),
+    radial-gradient(circle at 38% 90%, #e2edf9 0 14px, transparent 15px),
+    radial-gradient(circle at 63% 92%, #e2edf9 0 13px, transparent 14px),
+    radial-gradient(circle at 88% 90%, #e2edf9 0 14px, transparent 15px);
+  opacity: .75;
+}
+.route-road {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 28px;
+  background: linear-gradient(180deg, #1b2f4d, #0f2038);
+  border-top: 2px solid rgba(200, 230, 255, .35);
+}
+.route-road::after {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 50%; height: 2px;
+  background: repeating-linear-gradient(90deg, rgba(226,240,255,.85) 0 18px, transparent 18px 34px);
+  transform: translateY(-50%);
+}
+.route-rider {
+  position: absolute; left: 22%; bottom: 12px; font-size: 38px;
+  filter: drop-shadow(0 4px 5px rgba(0,0,0,.5));
+  z-index: 2;
+}
+.route-pill {
+  position: absolute; right: 12px; top: 12px;
+  background: rgba(8, 18, 36, .78);
+  border: 1px solid rgba(140, 190, 255, .35);
+  color: #e6f1ff; font-weight: 700; font-size: 13px;
+  padding: 6px 12px; border-radius: 10px;
+  max-width: 70%; text-align: right;
+  backdrop-filter: blur(4px);
+  z-index: 2;
+}
+.route-pill.moving { color: #fff; border-color: rgba(96, 165, 250, .65); }
+.route-subline {
+  position: absolute; left: 12px; top: 12px; z-index: 2;
+  font-size: 11px; color: #dbeafe; background: rgba(8,18,36,.6);
+  padding: 4px 9px; border-radius: 8px;
+}
+.route-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 9px; font-size: 12px; color: #9fb0c9; }
+.route-arrow { color: #93c5fd; }
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -3060,6 +3197,7 @@ supabaseClient
   <button class="nav-item" onclick="showSection('botSection', this)">🤖 Управление ботом</button>
   <button class="nav-item" onclick="showSection('botLogsSection', this)">📜 Журнал бота</button>
   <button class="nav-item" onclick="showSection('gameConsoleSection', this)">🖥 Игровая консоль</button>
+  <button class="nav-item" onclick="showSection('routeSection', this)">🛣 Путь</button>
   <button class="nav-item" onclick="showSection('logsSection', this)">📋 Общий журнал</button>
   <button class="nav-item" id="adminNavButton" onclick="showSection('adminSection', this)" style="display:none;">🛡 Админ-панель</button>
 
@@ -3463,6 +3601,12 @@ supabaseClient
 <!-- Игровая консоль -->
 <section class="content-section" id="gameConsoleSection">
   <div class="card">
+    <h2>👥 Аккаунты</h2>
+    <p class="note">Статус в сети обновляется каждые 2 секунды. Нажми на ник, чтобы открыть шторку аккаунта.</p>
+    <div id="consoleAccounts" class="console-accounts">Загрузка...</div>
+  </div>
+
+  <div class="card">
     <h2>🖥 Игровая консоль</h2>
     <p class="note">Позиция бота, чат и команды в реальном времени.</p>
     <div id="consoleStatus" class="item">Загрузка...</div>
@@ -3477,6 +3621,15 @@ supabaseClient
       <button onclick="sendConsoleMessage()" style="width:auto;padding:12px 18px;">Отправить</button>
     </div>
     <p class="note">Текст без / отправляется в чат, с / — как команда.</p>
+  </div>
+</section>
+
+<!-- Путь -->
+<section class="content-section" id="routeSection">
+  <div class="card">
+    <h2>🛣 Путь бота</h2>
+    <p class="note">Стадия пути до точки в реальном времени (обновляется без перезагрузки).</p>
+    <div id="routeList" class="route-list">Загрузка...</div>
   </div>
 </section>
 
@@ -5902,11 +6055,226 @@ async function sendConsoleMessage() {
   await loadConsoleLog();
 }
 
+// ---- Live-статусы всех аккаунтов (консоль + вкладка «Путь») ----
+let liveBotStatuses = {};
+
+function isStatusFresh(s) {
+  if (!s) return false;
+  const hb = s.last_heartbeat || s.updated_at;
+  if (!hb) return false;
+  return (Date.now() - new Date(hb).getTime()) < 15000;
+}
+
+function isAccountLiveOnline(s) {
+  return !!(s && s.online && isStatusFresh(s));
+}
+
+async function loadAllLiveStatuses() {
+  try {
+    const { data, error } = await supabaseRead
+      .from("bot_status")
+      .select("*");
+    if (error || !data) return;
+    const map = {};
+    data.forEach(s => {
+      const key = s.account_id != null ? s.account_id : s.id;
+      map[String(key)] = s;
+    });
+    liveBotStatuses = map;
+    renderConsoleAccounts();
+    renderRouteCards();
+  } catch (e) {
+    console.error("loadAllLiveStatuses:", e);
+  }
+}
+
+function selectConsoleAccount(accountId) {
+  consoleAccountId = Number(accountId);
+  localStorage.setItem("br_console_account_id", String(accountId));
+  renderConsoleAccounts();
+  loadConsoleStatus();
+  loadConsoleLog();
+}
+
+async function assignPointByAccountId(accountId, pointId) {
+  const account = accounts.find(a => String(a.id) === String(accountId));
+  if (!account) return;
+  const cloudPointId = pointId ? Number(pointId) : null;
+  if (pointId && !Number.isSafeInteger(cloudPointId)) {
+    showToast("Некорректный ID точки!", "error");
+    return;
+  }
+  const { data, error } = await supabaseClient
+    .from("game_accounts")
+    .update({ point_id: cloudPointId })
+    .eq("id", account.id)
+    .select("id, point_id")
+    .single();
+  if (error) {
+    showToast("Не удалось сохранить точку: " + error.message, "error");
+    return;
+  }
+  account.pointId = data.point_id ? String(data.point_id) : "";
+  save();
+  renderAccounts();
+  renderAssignments();
+  renderConsoleAccounts();
+  renderRouteCards();
+  showToast("Точка назначена аккаунту " + account.nickname, "success");
+}
+
+async function restartAccount(accountId) {
+  const account = accounts.find(a => String(a.id) === String(accountId));
+  if (!account) {
+    showToast("Аккаунт не найден!", "error");
+    return;
+  }
+  const confirmed = await showModal(
+    "Перезапуск аккаунта",
+    "Перезапустить бота " + account.nickname + "? Runner остановит и заново запустит его.",
+    "confirm"
+  );
+  if (!confirmed) return;
+
+  const { error } = await supabaseClient
+    .from("game_accounts")
+    .update({ status: "Перезапуск", last_login: new Date().toISOString() })
+    .eq("id", account.id);
+  if (error) {
+    showToast("Ошибка перезапуска: " + error.message, "error");
+    return;
+  }
+  showToast("Перезапуск " + account.nickname + " запрошен", "success");
+  await logBot("Перезапуск аккаунта: " + account.nickname);
+  setTimeout(loadAllLiveStatuses, 1500);
+}
+
+function renderConsoleAccounts() {
+  const container = document.getElementById("consoleAccounts");
+  if (!container) return;
+  if (!accounts.length) {
+    container.innerHTML = '<p class="note">Аккаунтов пока нет.</p>';
+    return;
+  }
+  const openIds = new Set(
+    Array.from(container.querySelectorAll("details.console-acc[open]")).map(d => d.dataset.accId)
+  );
+  container.innerHTML = accounts.map(account => {
+    const s = liveBotStatuses[String(account.id)];
+    const online = isAccountLiveOnline(s);
+    const point = points.find(p => String(p.id) === String(account.pointId));
+    const selected = String(consoleAccountId) === String(account.id);
+    const coords = online && s.x != null
+      ? `X: ${Number(s.x).toFixed(1)}, Y: ${Number(s.y).toFixed(1)}, Z: ${Number(s.z).toFixed(1)}`
+      : "";
+    return `
+      <details class="console-acc" data-acc-id="${safe(account.id)}" ${openIds.has(String(account.id)) ? "open" : ""}>
+        <summary>
+          <span class="acc-live-dot ${online ? "online" : ""}"></span>
+          <span>${safe(account.nickname)}</span>
+          <span class="acc-live-text ${online ? "online" : "offline"}">${online ? "В сети" : "Не в сети"}</span>
+          ${selected ? '<span class="console-acc-selected">консоль</span>' : ""}
+          <span class="acc-live-text" style="margin-left:auto;">${point ? safe(point.name) : "точка не назначена"}</span>
+        </summary>
+        <div class="console-acc-body">
+          <div class="note">${online ? safe(coords) : "Бот сейчас не в сети"}</div>
+          <select onchange="assignPointByAccountId(${safe(account.id)}, this.value)">
+            <option value="">Точка не назначена</option>
+            ${points.map(p => `
+              <option value="${safe(p.id)}" ${String(p.id) === String(account.pointId) ? "selected" : ""}>
+                ${safe(p.name)} — ${safe(p.server || "")}
+              </option>
+            `).join("")}
+          </select>
+          <div class="console-acc-actions">
+            <button class="bot-start" onclick="driveAccountToPoint(${safe(account.id)})">▶ Поехать к точке</button>
+            <button class="secondary" onclick="restartAccount(${safe(account.id)})">🔄 Перезапуск</button>
+            <button class="secondary" onclick="selectConsoleAccount(${safe(account.id)})">🖥 Открыть в консоли</button>
+          </div>
+        </div>
+      </details>`;
+  }).join("");
+}
+
+function routeStageFor(account, s, point) {
+  const online = isAccountLiveOnline(s);
+  if (!online) {
+    return { pill: "Не в сети", sub: "Бот выключен", moving: false, online: false };
+  }
+  const pointName = point ? point.name : "точка";
+  if (!point && !s.current_point_id) {
+    return { pill: "В сети", sub: "Точка не назначена", moving: false, online: true };
+  }
+  let dist = null;
+  if (point && s.x != null && s.y != null) {
+    dist = Math.hypot(Number(s.x) - Number(point.x), Number(s.y) - Number(point.y));
+  }
+  if (dist != null && dist <= 15 && !s.moving) {
+    return { pill: "На месте · " + pointName, sub: "Приглашает игроков", moving: false, online: true, dist };
+  }
+  if (s.moving) {
+    let sub = "В пути";
+    if (s.z != null && Number(s.z) < -10) sub = "Под землёй";
+    else if (s.in_vehicle) sub = "На скутере";
+    else sub = "Идёт пешком";
+    return { pill: "В пути · ≈ " + pointName, sub, moving: true, online: true, dist };
+  }
+  return { pill: "В сети", sub: s.running ? "Движется" : "Ожидание", moving: false, online: true, dist };
+}
+
+function renderRouteCards() {
+  const container = document.getElementById("routeList");
+  if (!container) return;
+  if (!accounts.length) {
+    container.innerHTML = '<p class="note">Сначала добавь аккаунт.</p>';
+    return;
+  }
+  container.innerHTML = accounts.map(account => {
+    const s = liveBotStatuses[String(account.id)] || null;
+    const point = points.find(p => String(p.id) === String(account.pointId));
+    const st = routeStageFor(account, s, point);
+    const initial = (account.nickname || "?").trim().charAt(0).toUpperCase() || "?";
+    const lvl = s && s.level != null ? `LVL ${safe(s.level)}` : "";
+    const money = s && s.money != null ? Number(s.money).toLocaleString("ru-RU") + " ₽" : "";
+    const distText = st.dist != null ? `Осталось: ${st.dist.toFixed(0)} м` : "";
+    const rider = st.moving ? "🛵" : "🧍";
+    return `
+      <div class="route-card">
+        <div class="route-head">
+          <div class="route-avatar">${safe(initial)}</div>
+          <div class="route-info">
+            <div class="route-nick">${safe(account.nickname)} <span class="route-id">:${safe(account.id)}</span></div>
+            <div class="route-status-line">
+              <span class="dot ${st.online ? "online" : "offline"}"></span>
+              <span>${st.online ? "В сети" : "Не в сети"}</span>
+              ${lvl ? `<span class="route-badge">${lvl}</span>` : ""}
+            </div>
+          </div>
+          <div class="route-money">${safe(money)}</div>
+        </div>
+        <div class="route-banner">
+          <div class="route-peaks"></div>
+          <div class="route-snow"></div>
+          <div class="route-road"></div>
+          <div class="route-rider">${rider}</div>
+          <div class="route-pill ${st.moving ? "moving" : ""}">${safe(st.pill)}</div>
+          <div class="route-subline">${safe(st.sub)}</div>
+        </div>
+        <div class="route-foot">
+          <span>${point ? "Точка: " + safe(point.name) : "Точка не назначена"}</span>
+          <span class="route-arrow">${safe(distText)}</span>
+        </div>
+      </div>`;
+  }).join("");
+}
+
 function startConsolePolling() {
   loadConsoleStatus();
   loadConsoleLog();
+  loadAllLiveStatuses();
   setInterval(loadConsoleStatus, 2000);
   setInterval(loadConsoleLog, 2000);
+  setInterval(loadAllLiveStatuses, 2000);
 }
 
 
@@ -7209,6 +7577,8 @@ presenceInterval = setInterval(() => {
 
   await loadPointsFromSupabase();
   await loadFavoritePoints();
+  renderConsoleAccounts();
+  renderRouteCards();
   await loadLogsFromSupabase();
 
   if (
