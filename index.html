@@ -7884,12 +7884,22 @@ async function login() {
 
     message.textContent = "Выполняется вход...";
 
-    const { data, error } = await supabaseClient.auth.signInWithPassword({
-        email: email,
-        password: password
-    });
+    let result;
+    try {
+        result = await Promise.race([
+            supabaseClient.auth.signInWithPassword({ email: email, password: password }),
+            new Promise((_, reject) => setTimeout(() => reject(new Error("Таймаут входа (15 с)")), 15000))
+        ]);
+    } catch (e) {
+        console.error("login error:", e);
+        message.textContent = "Ошибка входа: " + (e && e.message ? e.message : e);
+        return;
+    }
+
+    const { data, error } = result || {};
 
     if (error) {
+        console.error("login supabase error:", error);
         message.textContent = "Ошибка входа: " + error.message;
         return;
     }
