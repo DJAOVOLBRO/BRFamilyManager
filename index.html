@@ -6240,10 +6240,8 @@ function startConsolePolling() {
 function startBotLivePolling() {
   loadBotLiveStatus();
   loadBotLiveChat();
-  loadBotCommandResults();
   setInterval(loadBotLiveStatus, 2000);
   setInterval(loadBotLiveChat, 3000);
-  setInterval(loadBotCommandResults, 4000);
   loadRunningBots();
   setInterval(loadRunningBots, 2000);
 }
