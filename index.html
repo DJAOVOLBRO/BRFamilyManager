@@ -7491,6 +7491,7 @@ async function loadActivityLogs() {
 }
 
 function showSection(sectionId, button = null) {
+  try { localStorage.setItem("br_active_section", sectionId); } catch (e) {}
   const sections = document.querySelectorAll(".content-section");
 
   sections.forEach(section => {
@@ -7602,7 +7603,20 @@ async function restoreSession() {
   if (adminPanel) adminPanel.style.display = "none";
   if (invitationAdminCard) invitationAdminCard.style.display = "none";
 
-  const { data, error } = await supabaseClient.auth.getSession();
+  let sessionResult;
+  try {
+    sessionResult = await Promise.race([
+      supabaseClient.auth.getSession(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("getSession timeout")), 8000))
+    ]);
+  } catch (e) {
+    console.error("Ошибка сессии:", e);
+    if (appContent) appContent.style.display = "none";
+    if (loginCard) loginCard.style.display = "block";
+    return;
+  }
+
+  const { data, error } = sessionResult;
 
   if (error) {
     console.error("Ошибка проверки сессии:", error.message);
@@ -7651,7 +7665,8 @@ if (adminNavButton) {
       : "none";
 }
 
-showSection("home");
+const savedSection = (function () { try { return localStorage.getItem("br_active_section"); } catch (e) { return null; } })();
+showSection(savedSection || "home");
 
   const adminStatsGrid = document.getElementById("adminStatsGrid");
 
@@ -7878,7 +7893,14 @@ window.addEventListener("beforeunload", () => {
   sessionStorage.setItem("brfmScrollY", String(window.scrollY));
 });
 
-restoreSession().finally(() => {
+const appReadyTimer = setTimeout(() => {
+  document.body.classList.add("app-ready");
+}, 8000);
+
+restoreSession().catch((e) => {
+  console.error("restoreSession failed:", e);
+}).finally(() => {
+  clearTimeout(appReadyTimer);
   document.body.classList.add("app-ready");
 
   checkSupabaseConnection();
