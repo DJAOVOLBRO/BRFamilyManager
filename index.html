@@ -3219,10 +3219,8 @@ supabaseClient
   <button class="nav-item active" onclick="showSection('home', this)">🏠 Главная</button>
   <button class="nav-item" onclick="showSection('accountsManageSection', this)">🗂 Управление аккаунтами</button>
   <button class="nav-item" onclick="showSection('botSection', this)">🤖 Управление ботом</button>
-  <button class="nav-item" onclick="showSection('botLogsSection', this)">📜 Журнал бота</button>
   <button class="nav-item" onclick="showSection('gameConsoleSection', this)">🖥 Игровая консоль</button>
   <button class="nav-item" onclick="showSection('routeSection', this)">🛣 Путь</button>
-  <button class="nav-item" onclick="showSection('logsSection', this)">📋 Общий журнал</button>
   <button class="nav-item" id="adminNavButton" onclick="showSection('adminSection', this)" style="display:none;">🛡 Админ-панель</button>
 
   <button class="nav-item" onclick="logout()" style="color:#ff7777; margin-top:20px; border-top:1px solid #303747; padding-top:20px;">
@@ -3487,24 +3485,6 @@ supabaseClient
     <h2>🛣 Путь бота</h2>
     <p class="note">Стадия пути до точки в реальном времени (обновляется без перезагрузки).</p>
     <div id="routeList" class="route-list">Загрузка...</div>
-  </div>
-</section>
-
-<!-- Журнал бота -->
-<section class="content-section" id="botLogsSection">
-  <div class="card">
-    <h2>Журнал бота</h2>
-    <button class="secondary" onclick="clearBotLogs()">Очистить журнал бота</button>
-    <div id="botLogs">Записей пока нет.</div>
-  </div>
-</section>
-
-<!-- Общий журнал -->
-<section class="content-section" id="logsSection">
-  <div class="card">
-    <h2>Общий журнал</h2>
-    <button class="secondary" onclick="clearLogs()">Очистить журнал</button>
-    <div id="logs" class="note"></div>
   </div>
 </section>
 
@@ -7002,13 +6982,17 @@ const accountsHTML = userAccounts.length
 
 
 function renderLogs() {
-  document.getElementById("logs").innerHTML =
+  const logsEl = document.getElementById("logs");
+  if (!logsEl) return;
+  logsEl.innerHTML =
     logs.length ? logs.map(l =>
       `<div class="item">${safe(l)}</div>`
     ).join("") : "Записей пока нет.";
 }
 function renderBotLogs() {
-  document.getElementById("botLogs").innerHTML =
+  const botLogsEl = document.getElementById("botLogs");
+  if (!botLogsEl) return;
+  botLogsEl.innerHTML =
     botLogs.length ? botLogs.map(l =>
       `<div class="item">${safe(l)}</div>`
     ).join("") : "Записей пока нет.";
