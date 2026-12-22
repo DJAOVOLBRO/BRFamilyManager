@@ -5699,7 +5699,7 @@ async function loadRunningBots() {
           <span style="color:${s.running ? '#4ade80' : '#facc15'}; font-size:12px;">${s.running ? '🟢 Онлайн · движется' : '🟡 Онлайн · стоит'}</span>
         </div>
         <div style="font-size:12px; color:#aab2c0; margin-top:4px;">
-          ID: ${safe(s.player_id ?? "—")} · HP: ${safe(hp)} · Деньги: ${safe(money)} · Интерьер: ${safe(interior)} · Пинг: <b style="color:#fff;">${safe(ping)} мс</b>${getAccountState(s) ? " · " + (getAccountState(s) === "ban" ? "Бан" : "Деморган") : ""}
+          ID: ${safe(s.player_id ?? "—")} · HP: ${safe(hp)} · Деньги: ${safe(money)} · Интерьер: ${safe(interior)} · Пинг: <b style="color:#fff;">${safe(ping)} мс</b>${getAccountState(s) ? " · " + accountStateLabel(getAccountState(s), getBanReason(s)) : ""}
         </div>
         <div style="font-size:12px; color:#aab2c0;">
           Координаты: ${safe(x)}, ${safe(y)}, ${safe(z)} · Пинг: <b style="color:#fff;">${safe(ping)} мс</b>
