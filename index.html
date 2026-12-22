@@ -3399,10 +3399,18 @@ supabaseClient
     <div id="botLiveChat" style="max-height:320px;overflow:auto;">Загрузка...</div>
   </div>
 
+  <div class="card">
+    <h2>💬 Консоль (чат + логи)</h2>
+    <div id="consoleLog" style="max-height:420px;overflow:auto;background:#0b0f17;padding:8px;border-radius:8px;font-family:monospace;font-size:13px;">Загрузка...</div>
+    <div style="display:flex;gap:8px;margin-top:8px;">
+      <input id="consoleInput" placeholder="Сообщение или /команда (например /time)" style="flex:1;" />
+      <button onclick="sendConsoleMessage()" style="width:auto;padding:12px 18px;">Отправить</button>
+    </div>
+    <p class="note">Текст без / отправляется в чат, с / — как команда.</p>
+  </div>
 
 </section>
 
-<!-- Игровая консоль -->
 <!-- Путь -->
 <section class="content-section" id="routeSection">
   <div class="card">
