@@ -3397,7 +3397,7 @@ supabaseClient
   <div class="card">
     <h2>💬 Чат бота (live)</h2>
     <p class="note">Сообщения сервера и чата бота.</p>
-    <div id="botLiveChat" style="max-height:320px;overflow:auto;">Загрузка...</div>
+    <div id="botLiveChat" style="max-height:320px;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;">Загрузка...</div>
   </div>
 
 </section>
@@ -3406,7 +3406,7 @@ supabaseClient
 <section class="content-section" id="gameConsoleSection">
   <div class="card">
     <h2>💬 Консоль (чат + логи)</h2>
-    <div id="consoleLog" style="max-height:420px;overflow:auto;background:#0b0f17;padding:8px;border-radius:8px;font-family:monospace;font-size:13px;">Загрузка...</div>
+    <div id="consoleLog" style="max-height:420px;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:#0b0f17;padding:8px;border-radius:8px;font-family:monospace;font-size:13px;">Загрузка...</div>
     <div style="display:flex;gap:8px;margin-top:8px;">
       <input id="consoleInput" placeholder="Сообщение или /команда (например /time)" style="flex:1;" onkeydown="if(event.key==='Enter'){event.preventDefault();sendConsoleMessage();}" />
       <button onclick="sendConsoleMessage()" style="width:auto;padding:12px 18px;">Отправить</button>
@@ -4265,11 +4265,22 @@ async function deleteAccount(index) {
 
   renderAccounts();
   renderAssignments();
+  if (typeof renderConsoleAccounts === "function") renderConsoleAccounts();
+  if (typeof renderRouteCards === "function") renderRouteCards();
 
   showToast("Аккаунт " + nickname + " успешно удалён!", "success");
 }
 
 
+
+async function deleteConsoleAccount(accountId) {
+  const index = accounts.findIndex(a => String(a.id) === String(accountId));
+  if (index === -1) {
+    showToast("Аккаунт не найден!", "error");
+    return;
+  }
+  await deleteAccount(index);
+}
 
 let isAddingAccount = false;
 
@@ -5713,6 +5724,7 @@ async function loadBotLiveChat() {
 
     const el = document.getElementById("botLiveChat");
     if (!el) return;
+    const prevScrollTop = el.scrollTop;
 
     if (!data.length) {
       el.innerHTML = "Сообщений пока нет.";
@@ -5723,6 +5735,7 @@ async function loadBotLiveChat() {
       const date = new Date(row.created_at).toLocaleTimeString("ru-RU");
       return `<div class="item"><span style="color:#aab2c0;font-size:12px;">${safe(date)}</span> ${safe(row.message)}</div>`;
     }).join("");
+    el.scrollTop = Math.min(prevScrollTop, el.scrollHeight - el.clientHeight);
   } catch (e) {
     console.error("loadBotLiveChat:", e);
   }
@@ -5801,6 +5814,7 @@ async function loadConsoleLog() {
     if (error || !data) return;
     const el = document.getElementById("consoleLog");
     if (!el) return;
+    const prevScrollTop = el.scrollTop;
     const wasAtBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
     if (!data.length) { el.innerHTML = "Сообщений пока нет."; return; }
     el.innerHTML = data.slice().reverse().map(row => {
@@ -5808,6 +5822,7 @@ async function loadConsoleLog() {
       return `<div><span style="color:#6b7280;">[${safe(date)}]</span> ${safe(row.message)}</div>`;
     }).join("");
     if (wasAtBottom) el.scrollTop = el.scrollHeight;
+    else el.scrollTop = Math.min(prevScrollTop, el.scrollHeight - el.clientHeight);
   } catch (e) { console.error("loadConsoleLog:", e); }
 }
 
@@ -6226,6 +6241,7 @@ function renderConsoleAccounts() {
             <button class="bot-start" onclick="driveAccountToSavedPoint(${safe(account.id)})">🛣 Поехать к точке</button>
             <button class="secondary" onclick="restartAccount(${safe(account.id)})">🔄 Перезапуск</button>
             <button class="bot-stop" onclick="stopAccountInGame(${safe(account.id)})">🔌 Отключиться</button>
+            <button class="secondary" style="background:#dc3545;color:#fff;" onclick="deleteConsoleAccount(${safe(account.id)})">🗑 Удалить</button>
             <button class="secondary" onclick="selectConsoleAccount(${safe(account.id)})">🖥 Открыть в консоли</button>
           </div>
         </div>
