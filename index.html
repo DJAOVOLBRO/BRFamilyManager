@@ -3219,7 +3219,6 @@ supabaseClient
   <button class="nav-item active" onclick="showSection('home', this)">🏠 Главная</button>
   <button class="nav-item" onclick="showSection('accountsManageSection', this)">🗂 Управление аккаунтами</button>
   <button class="nav-item" onclick="showSection('botSection', this)">🤖 Управление ботом</button>
-  <button class="nav-item" onclick="showSection('gameConsoleSection', this)">🖥 Игровая консоль</button>
   <button class="nav-item" onclick="showSection('routeSection', this)">🛣 Путь</button>
   <button class="nav-item" id="adminNavButton" onclick="showSection('adminSection', this)" style="display:none;">🛡 Админ-панель</button>
 
@@ -3320,38 +3319,6 @@ supabaseClient
 <!-- Управление ботом -->
 <section class="content-section" id="botSection">
 
-  <div class="card">
-    <h2>Создание точек набора</h2>
-
-    <input id="pointName" placeholder="Название точки">
-    <input id="pointServer" placeholder="Название сервера">
-
-    <div class="grid">
-      <input id="coordX" type="number" step="any" placeholder="Координата X">
-      <input id="coordY" type="number" step="any" placeholder="Координата Y">
-      <input id="coordZ" type="number" step="any" placeholder="Координата Z">
-      <input id="radius" type="number" min="1" max="100" value="10" placeholder="Радиус в метрах">
-    </div>
-
-    <button onclick="addPoint()">Сохранить точку</button>
-    <div id="points"></div>
-  </div>
-
-  <div class="card">
-    <h2>Назначение точек аккаунтам</h2>
-    <p class="note">Выбери отдельную точку для каждого аккаунта.</p>
-    <div id="assignments"></div>
-  </div>
-
-  <div class="card">
-    <h2>Назначенная точка для бота</h2>
-    <p class="note">Выбери точку, на которую должен отправиться бот.</p>
-
-    <select id="botPoint" onchange="changeBotPoint(this.value)">
-      <option value="">Точка не выбрана</option>
-    </select>
-  </div>
-
   <div class="card" id="navCard">
     <h2>Перемещение бота к точке</h2>
     <p class="note">Введите координаты или выберите сохранённую точку.</p>
@@ -3432,53 +3399,10 @@ supabaseClient
     <div id="botLiveChat" style="max-height:320px;overflow:auto;">Загрузка...</div>
   </div>
 
-  <div class="card">
-    <h2>📋 Результаты команд</h2>
-    <p class="note">Последние команды и их результат.</p>
-    <div id="botCommandResults" style="max-height:240px;overflow:auto;">Загрузка...</div>
-  </div>
-
-  <!-- Уведомления бота -->
-  <div class="card">
-    <h2>🔔 Уведомления бота</h2>
-    <p class="note">Ошибки и события, связанные с ботом.</p>
-
-   <button onclick="markAllBotNotificationsRead()">
-  Прочитать все
-</button>
-<button
-  onclick="deleteReadBotNotifications()"
-  style="background:#dc3545;"
->
-  🗑️ Удалить прочитанные
-</button>
-<div id="botNotifications">
-  Уведомления ещё не загружены.
-</div>
-  </div>
 
 </section>
 
 <!-- Игровая консоль -->
-<section class="content-section" id="gameConsoleSection">
-  <div class="card">
-    <h2>🖥 Игровая консоль</h2>
-    <p class="note">Позиция бота, чат и команды в реальном времени.</p>
-    <div id="consoleStatus" class="item">Загрузка...</div>
-    <div id="consoleCoords" class="item" style="margin-top:6px;">—</div>
-  </div>
-
-  <div class="card">
-    <h2>💬 Консоль (чат + логи)</h2>
-    <div id="consoleLog" style="max-height:420px;overflow:auto;background:#0b0f17;padding:8px;border-radius:8px;font-family:monospace;font-size:13px;">Загрузка...</div>
-    <div style="display:flex;gap:8px;margin-top:8px;">
-      <input id="consoleInput" placeholder="Сообщение или /команда (например /time)" style="flex:1;" />
-      <button onclick="sendConsoleMessage()" style="width:auto;padding:12px 18px;">Отправить</button>
-    </div>
-    <p class="note">Текст без / отправляется в чат, с / — как команда.</p>
-  </div>
-</section>
-
 <!-- Путь -->
 <section class="content-section" id="routeSection">
   <div class="card">
@@ -4433,6 +4357,7 @@ async function addAccount() {
 
 async function addPoint() {
   // Защита от повторного нажатия
+  if (!document.getElementById("pointName")) return;
   if (addPoint.isRunning) return;
   addPoint.isRunning = true;
 
@@ -5851,12 +5776,13 @@ async function loadConsoleLog() {
     if (error || !data) return;
     const el = document.getElementById("consoleLog");
     if (!el) return;
+    const wasAtBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
     if (!data.length) { el.innerHTML = "Сообщений пока нет."; return; }
     el.innerHTML = data.slice().reverse().map(row => {
       const date = new Date(row.created_at).toLocaleTimeString("ru-RU");
       return `<div><span style="color:#6b7280;">[${safe(date)}]</span> ${safe(row.message)}</div>`;
     }).join("");
-    el.scrollTop = el.scrollHeight;
+    if (wasAtBottom) el.scrollTop = el.scrollHeight;
   } catch (e) { console.error("loadConsoleLog:", e); }
 }
 
@@ -5891,11 +5817,12 @@ async function sendConsoleMessage() {
   // Оптимистично показываем отправленное в консоли
   const logEl = document.getElementById("consoleLog");
   if (logEl) {
+    const wasAtBottom = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 40;
     const line = document.createElement("div");
     const date = new Date().toLocaleTimeString("ru-RU");
     line.innerHTML = `<span style="color:#6b7280;">[${safe(date)}]</span> <span style="color:#4ade80;">→ ${safe(text)}</span>`;
     logEl.appendChild(line);
-    logEl.scrollTop = logEl.scrollHeight;
+    if (wasAtBottom) logEl.scrollTop = logEl.scrollHeight;
   }
 
   input.value = "";
@@ -7390,6 +7317,12 @@ function showSection(sectionId, button = null) {
   if (sectionId === "accountsManageSection" && typeof renderConsoleAccounts === "function") {
     try { renderConsoleAccounts(); } catch (e) {}
   }
+  if (sectionId === "botSection") {
+    setTimeout(() => {
+      const f = document.getElementById("brChatText");
+      if (f) f.focus();
+    }, 50);
+  }
   if (button) {
     button.classList.add("active");
   } else {
@@ -8219,5 +8152,6 @@ showToast("Black Russia Manager запущен!", "success");
         // Load saved points on init
         renderSavedPoints();
 </script>
+<script src="bot-live.js"></script>
 </body>
 </html>
