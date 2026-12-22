@@ -3948,6 +3948,18 @@ async function logBot(message) {
 }
 
 
+async function insertBotCommand(userId, accountId, command, payload) {
+  // id задаём вручную: стандартная последовательность Supabase рассинхронизирована
+  const cmdId = Date.now() * 1000 + Math.floor(Math.random() * 1000);
+  return await supabaseClient.from("bot_commands").insert({
+    id: cmdId,
+    user_id: userId || null,
+    account_id: accountId || null,
+    command: command,
+    payload: payload || {}
+  });
+}
+
 async function startBot() {
   // Проверяем реальный статус бота из Supabase
   const { data: statusData } = await supabaseClient
@@ -3995,12 +4007,7 @@ async function startBot() {
   await supabaseClient.from("game_accounts").update({ status: "Онлайн", last_login: new Date().toISOString() }).eq("id", accountId);
 
   // САМОЕ ГЛАВНОЕ: пишем команду в Supabase
-  const { error } = await supabaseClient.from("bot_commands").insert({
-    user_id: userData.user.id,
-    account_id: accountId,
-    command: "start",
-    payload: { point_id: pointId }
-  });
+  const { error } = await insertBotCommand(userData.user.id, accountId, "start", { point_id: pointId });
 
   if (error) {
     await createBotNotification("Не удалось отправить команду start: " + error.message, "error");
@@ -4040,11 +4047,7 @@ async function stopBot() {
   // (аккаунт определяем по последней команде start; если не найден — просто отправляем stop)
   await supabaseClient.from("game_accounts").update({ status: "Оффлайн", last_logout: new Date().toISOString() }).eq("user_id", userData.user.id).eq("status", "Онлайн");
 
-  const { error } = await supabaseClient.from("bot_commands").insert({
-    user_id: userData.user.id,
-    command: "stop",
-    payload: {}
-  });
+  const { error } = await insertBotCommand(userData.user.id, null, "stop", {});
 
   if (error) {
     await createBotNotification("Не удалось отправить команду stop: " + error.message, "error");
@@ -5308,13 +5311,90 @@ async function driveAccountToPoint(accountId) {
     return;
   }
 
-  if (!account.pointId) {
-    showToast("Сначала выбери точку для " + account.nickname + "!", "warning");
-    return;
-  }
+  let pointId = account.pointId ? Number(account.pointId) : null;
+  let point = points.find(p => String(p.id) === String(pointId));
 
-  const point = points.find(p => String(p.id) === String(account.pointId));
-  const pointName = point ? point.name : ("ID " + account.pointId);
+  // Если точка не выбрана в списке — берём координаты из полей этого аккаунта
+  if (!point) {
+    const getVal = (id) => {
+      const el = document.getElementById(id);
+      return el ? el.value.trim() : "";
+    };
+    const x = getVal("accX_" + account.id);
+    const y = getVal("accY_" + account.id);
+    const z = getVal("accZ_" + account.id);
+
+    if (x === "" || y === "" || z === "") {
+      showToast("Выбери точку из списка или введи X, Y, Z для " + account.nickname + "!", "warning");
+      return;
+    }
+
+    const nx = Number(x), ny = Number(y), nz = Number(z);
+    if (![nx, ny, nz].every(Number.isFinite)) {
+      showToast("Координаты должны быть числами!", "warning");
+      return;
+    }
+
+    const { data: userData2, error: userError } = await supabaseClient.auth.getUser();
+    if (userError || !userData2?.user) {
+      showToast("Нет пользователя!", "error");
+      return;
+    }
+
+    // Ищем такую же точку или создаём новую
+    point = points.find(p => Number(p.x) === nx && Number(p.y) === ny && Number(p.z) === nz);
+    if (!point) {
+      const { data: created, error: pointError } = await supabaseClient
+        .from("gathering_points")
+        .insert({
+          user_id: userData2.user.id,
+          name: "Точка " + account.nickname,
+          server: account.server || "RED",
+          x: nx,
+          y: ny,
+          z: nz,
+          radius: 10
+        })
+        .select()
+        .single();
+
+      if (pointError) {
+        showToast("Ошибка создания точки: " + pointError.message, "error");
+        return;
+      }
+
+      point = {
+        id: String(created.id),
+        user_id: created.user_id,
+        name: created.name,
+        server: created.server,
+        x: created.x,
+        y: created.y,
+        z: created.z,
+        radius: created.radius,
+        notes: created.notes || ""
+      };
+      points.push(point);
+      save();
+      renderPoints();
+      renderBotPoints();
+    }
+
+    pointId = Number(point.id);
+
+    const { error: assignError } = await supabaseClient
+      .from("game_accounts")
+      .update({ point_id: pointId })
+      .eq("id", account.id);
+
+    if (assignError) {
+      showToast("Точка не назначена: " + assignError.message, "error");
+      return;
+    }
+
+    account.pointId = String(pointId);
+    save();
+  }
 
   const { data: userData } = await supabaseClient.auth.getUser();
   if (!userData?.user) {
@@ -5333,12 +5413,7 @@ async function driveAccountToPoint(accountId) {
     return;
   }
 
-  const { error } = await supabaseClient.from("bot_commands").insert({
-    user_id: userData.user.id,
-    account_id: account.id,
-    command: "start",
-    payload: { point_id: Number(account.pointId) }
-  });
+  const { error } = await insertBotCommand(userData.user.id, account.id, "start", { point_id: Number(pointId) });
 
   if (error) {
     showToast("Команда не отправлена: " + error.message, "error");
@@ -5348,9 +5423,10 @@ async function driveAccountToPoint(accountId) {
   account.online = true;
   save();
   renderAccounts();
+  renderAssignments();
 
-  await logBot(`Команда start отправлена: ${account.nickname} -> ${pointName}`);
-  showToast(`Бот ${account.nickname} едет к точке: ${pointName}`, "success");
+  await logBot(`Команда start отправлена: ${account.nickname} -> ${point.name}`);
+  showToast(`Бот ${account.nickname} едет к точке: ${point.name}`, "success");
 }
 
 function renderAssignments() {
@@ -5389,13 +5465,18 @@ function renderAssignments() {
         </select>
 
         ${availablePoints.length === 0
-          ? '<p class="note">Нет доступных точек набора.</p>'
+          ? '<p class="note">Точек пока нет. Введи координаты ниже — точка создастся сама.</p>'
           : ''}
 
+        <div class="grid" style="margin-top:8px;">
+          <input id="accX_${safe(account.id)}" type="number" step="any" placeholder="X">
+          <input id="accY_${safe(account.id)}" type="number" step="any" placeholder="Y">
+          <input id="accZ_${safe(account.id)}" type="number" step="any" placeholder="Z">
+        </div>
+
         <button class="bot-start" style="margin-top:8px;width:100%;"
-          ${hasSelectedPoint ? "" : "disabled"}
           onclick="driveAccountToPoint(${safe(account.id)})">
-          ▶ Ехать к выбранной точке
+          ▶ Запустить бота
         </button>
       </div>
     `;
@@ -5799,12 +5880,7 @@ async function sendConsoleMessage() {
     payload = { text: text };
   }
 
-  const { error } = await supabaseClient.from("bot_commands").insert({
-    user_id: userData.user.id,
-    account_id: consoleAccountId,
-    command: command,
-    payload: payload
-  });
+  const { error } = await insertBotCommand(userData.user.id, consoleAccountId, command, payload);
 
   if (error) {
     showToast("Ошибка отправки: " + error.message, "error");
@@ -7602,12 +7678,7 @@ showToast("Black Russia Manager запущен!", "success");
           if (!x || !y || !z) { showToast("Введите координаты X, Y, Z", "warning"); return; }
           const { data: userData } = await supabaseClient.auth.getUser();
           if (!userData?.user) { showToast("Нет пользователя!", "error"); return; }
-          const { error } = await supabaseClient.from("bot_commands").insert({
-            user_id: userData.user.id,
-            account_id: consoleAccountId,
-            command: "cmd",
-            payload: { text: "/move " + x + " " + y + " " + z }
-          });
+          const { error } = await insertBotCommand(userData.user.id, consoleAccountId, "cmd", { text: "/move " + x + " " + y + " " + z });
           if (error) { showToast("Команда не отправлена", "error"); return; }
           showToast("Команда на перемещение отправлена");
         };
@@ -7616,12 +7687,7 @@ showToast("Black Russia Manager запущен!", "success");
           if (!consoleAccountId) { showToast("Выберите аккаунт", "warning"); return; }
           const { data: userData } = await supabaseClient.auth.getUser();
           if (!userData?.user) { showToast("Нет пользователя!", "error"); return; }
-          const { error } = await supabaseClient.from("bot_commands").insert({
-            user_id: userData.user.id,
-            account_id: consoleAccountId,
-            command: "cmd",
-            payload: { text: "/stopmove" }
-          });
+          const { error } = await insertBotCommand(userData.user.id, consoleAccountId, "cmd", { text: "/stopmove" });
           if (error) { showToast("Команда не отправлена", "error"); return; }
           showToast("Команда остановки отправлена");
         };
@@ -7630,12 +7696,7 @@ showToast("Black Russia Manager запущен!", "success");
           if (!consoleAccountId) { showToast("Выберите аккаунт", "warning"); return; }
           const { data: userData } = await supabaseClient.auth.getUser();
           if (!userData?.user) { showToast("Нет пользователя!", "error"); return; }
-          const { error } = await supabaseClient.from("bot_commands").insert({
-            user_id: userData.user.id,
-            account_id: consoleAccountId,
-            command: "cmd",
-            payload: { text: "/enter" }
-          });
+          const { error } = await insertBotCommand(userData.user.id, consoleAccountId, "cmd", { text: "/enter" });
           if (error) { showToast("Команда не отправлена", "error"); return; }
           showToast("Команда входа в интерьер отправлена");
         };
@@ -7644,12 +7705,7 @@ showToast("Black Russia Manager запущен!", "success");
           if (!consoleAccountId) { showToast("Выберите аккаунт", "warning"); return; }
           const { data: userData } = await supabaseClient.auth.getUser();
           if (!userData?.user) { showToast("Нет пользователя!", "error"); return; }
-          const { error } = await supabaseClient.from("bot_commands").insert({
-            user_id: userData.user.id,
-            account_id: consoleAccountId,
-            command: "cmd",
-            payload: { text: "/exit" }
-          });
+          const { error } = await insertBotCommand(userData.user.id, consoleAccountId, "cmd", { text: "/exit" });
           if (error) { showToast("Команда не отправлена", "error"); return; }
           showToast("Команда выхода из интерьера отправлена");
         };
@@ -7658,12 +7714,7 @@ showToast("Black Russia Manager запущен!", "success");
           if (!consoleAccountId) { showToast("Выберите аккаунт", "warning"); return; }
           const { data: userData } = await supabaseClient.auth.getUser();
           if (!userData?.user) { showToast("Нет пользователя!", "error"); return; }
-          const { error } = await supabaseClient.from("bot_commands").insert({
-            user_id: userData.user.id,
-            account_id: consoleAccountId,
-            command: "cmd",
-            payload: { text: "/interior" }
-          });
+          const { error } = await insertBotCommand(userData.user.id, consoleAccountId, "cmd", { text: "/interior" });
           if (error) { showToast("Команда не отправлена", "error"); return; }
           showToast("Запрос интерьера отправлен");
         };
