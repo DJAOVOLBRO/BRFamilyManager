@@ -4841,6 +4841,10 @@ function renderAccounts() {
           Изменить статус
         </button>
 
+        <button class="secondary" onclick="showNearbyPlayers(${a.id})" style="margin-left:6px;">
+          Игроки рядом
+        </button>
+
         <p class="note">Точка: ${p ? safe(p.name) : "Не назначена"}</p>
         ${p && p.x != null && p.y != null && p.z != null ? `<p class="note">Спавн: ${findNearestSpawn(p.x, p.y, p.z) ? findNearestSpawn(p.x, p.y, p.z).name : "не найден"}</p>` : ""}
 
@@ -6377,11 +6381,26 @@ function renderRouteCards() {
           <div class="route-subline">${safe(st.sub)}</div>
         </div>
         <div class="route-foot">
+          <button class="secondary" onclick="showNearbyPlayers(${account.id})" style="margin-right:8px;">Игроки рядом</button>
           <span>${point ? "Точка: " + safe(point.name) : "Точка не назначена"}</span>
           <span class="route-arrow">${safe(distText)}${s && s.x != null && isAccountLiveOnline(s) ? ` · Координаты: ${Number(s.x).toFixed(1)}, ${Number(s.y).toFixed(1)}, ${Number(s.z).toFixed(1)}` : ""}${s && s.ping != null ? ` · Пинг: ${safe(s.ping)} мс` : ""}</span>
         </div>
       </div>`;
   }).join("");
+}
+
+function showNearbyPlayers(accountId) {
+  const live = liveBotStatuses[String(accountId)];
+  if (!live || !isAccountLiveOnline(live)) {
+    alert("Бот не в сети");
+    return;
+  }
+  const players = Array.isArray(live.nearby_players) ? live.nearby_players : [];
+  if (!players.length) {
+    alert("Игроков в радиусе 100 м нет");
+    return;
+  }
+  alert("Игроки рядом (100 м): " + players.map(p => (p.name || "?") + " - " + Number(p.distance).toFixed(1) + " м").join(", "));
 }
 
 function startConsolePolling() {
