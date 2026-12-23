@@ -3317,6 +3317,8 @@ supabaseClient
           <button onclick="addAccount()">Добавить аккаунт</button>
           <p class="note">Пароль будет храниться в зашифрованном виде.</p>
 
+          <div id="stationList" class="card" style="background:#151a24;margin:12px 0 10px 0;"></div>
+
           <div id="consoleAccounts" class="console-accounts">Загрузка...</div>
         </div>
       </section>
@@ -3621,6 +3623,38 @@ function findNearestSpawn(x, y, z) {
   }
   return nearest;
 }
+
+// Вокзалы Black Russia (координаты из общей базы спавнов Black Russia)
+const RAILWAY_STATIONS = [
+  { name: "Вокзал Арзамаса", coords: [2125.0, -1145.0, 180.0] },
+  { name: "Вокзал Батырево", coords: [1060.0, 1260.0, 150.0] },
+  { name: "Вокзал Лыткарино", coords: [2800.0, -2320.0, 180.0] },
+  { name: "Вокзал Южный", coords: [-2430.0, 2350.0, 180.0] },
+];
+
+function findNearestStation(x, y, z) {
+  let nearest = null;
+  let minDist = Infinity;
+  for (const st of RAILWAY_STATIONS) {
+    const dx = x - st.coords[0];
+    const dy = y - st.coords[1];
+    const dz = z - st.coords[2];
+    const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    if (dist < minDist) {
+      minDist = dist;
+      nearest = st;
+    }
+  }
+  return nearest ? { name: nearest.name, distance: minDist } : null;
+}
+
+function renderStationList() {
+  const el = document.getElementById("stationList");
+  if (!el) return;
+  el.innerHTML = `<div class="note" style="margin-bottom:6px;"><b>Вокзалы Black Russia и координаты:</b></div>` +
+    RAILWAY_STATIONS.map(st => `<div class="note">• ${safe(st.name)} — X: ${st.coords[0]}, Y: ${st.coords[1]}, Z: ${st.coords[2]}</div>`).join("");
+}
+
 window.addEventListener("DOMContentLoaded", function() {
   const status = document.getElementById("botStatus");
 
@@ -6250,6 +6284,7 @@ async function restartAccount(accountId) {
 function renderConsoleAccounts() {
   const container = document.getElementById("consoleAccounts");
   if (!container) return;
+  renderStationList();
   if (!accounts.length) {
     container.innerHTML = '<p class="note">Аккаунтов пока нет.</p>';
     return;
@@ -6269,6 +6304,11 @@ function renderConsoleAccounts() {
     const point = getAccountSavedPoint(account.id);
     const pointIdx = routeMap[String(account.id)];
     const selected = String(consoleAccountId) === String(account.id);
+    const stationCoords = (online && s.x != null && s.y != null && s.z != null)
+      ? [Number(s.x), Number(s.y), Number(s.z)]
+      : (point && point.x != null && point.y != null && point.z != null ? [Number(point.x), Number(point.y), Number(point.z)] : null);
+    const nearestStation = stationCoords ? findNearestStation(stationCoords[0], stationCoords[1], stationCoords[2]) : null;
+    const stationText = nearestStation ? `${nearestStation.name} — ${Math.round(nearestStation.distance)} м` : "нет координат";
     const coords = online && s.x != null
       ? `X: ${Number(s.x).toFixed(1)}, Y: ${Number(s.y).toFixed(1)}, Z: ${Number(s.z).toFixed(1)}` +
         (s.ping != null ? ` · Пинг: ${s.ping} мс` : "")
@@ -6282,10 +6322,12 @@ function renderConsoleAccounts() {
           ${accState ? `<span class="acc-state-chip ${accState}">${stateLabel}</span>` : ""}
           <span class="acc-live-text" style="margin-left:6px;">✓ ${inv} · ✗ ${dec}</span>
           ${selected ? '<span class="console-acc-selected">консоль</span>' : ""}
+          <span class="acc-live-text">🚉 ${safe(stationText)}</span>
           <span class="acc-live-text" style="margin-left:auto;">${point ? safe(point.name) : "точка не назначена"}</span>
         </summary>
         <div class="console-acc-body">
           <div class="note">${accState ? `<b style="color:${accState === "ban" ? "#f87171" : "#fb923c"}">${stateLabel}</b> · ` : ""}${online ? safe(coords || "Бот в сети") : "Бот сейчас не в сети"}</div>
+          <div class="note">🚉 Ближайший вокзал: ${safe(stationText)}</div>
           <div class="note">Приняли: ${inv} · Отклонили: ${dec}</div>
           <div class="note">Прокси: ${accountProxies[String(account.id)] ? safe(accountProxies[String(account.id)]) : "не назначен"}</div>
           <select onchange="setAccountSavedPoint(${safe(account.id)}, this.value)">
