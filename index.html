@@ -3061,6 +3061,482 @@ body.theme-hacker .theme-switcher select {
 
 /* ===== END HACKER THEME ===== */
 
+/* ===== CYBER THEME (neon pink & cyan) ===== */
+body.theme-cyber {
+  background:
+    linear-gradient(rgba(96, 120, 255, 0.07) 1px, transparent 1px) 0 0 / 46px 46px,
+    linear-gradient(90deg, rgba(96, 120, 255, 0.07) 1px, transparent 1px) 0 0 / 46px 46px,
+    radial-gradient(ellipse at 10% 0%, rgba(190, 70, 255, 0.24), transparent 45%),
+    radial-gradient(ellipse at 92% 8%, rgba(40, 210, 255, 0.18), transparent 42%),
+    #070a1c !important;
+  color: #cdd8ff !important;
+}
+
+body.theme-cyber ::selection {
+  background: #ff3df2;
+  color: #ffffff;
+}
+
+body.theme-cyber ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+body.theme-cyber ::-webkit-scrollbar-track {
+  background: #020c06;
+}
+body.theme-cyber ::-webkit-scrollbar-thumb {
+  background: #0e7a3c;
+  border-radius: 8px;
+  border: 1px solid rgba(168, 110, 255, 0.4);
+}
+
+
+/* Экран загрузки */
+body.theme-cyber:not(.app-ready)::before {
+  background: #010805 !important;
+  color: #ff6bf0 !important;
+  text-shadow: 0 0 15px #ff3df2 !important;
+}
+body.theme-cyber:not(.app-ready)::after {
+  border-color: rgba(200, 90, 255, 0.2) !important;
+  border-top-color: #ff6bf0 !important;
+  border-right-color: #6a3dff !important;
+  box-shadow: 0 0 25px rgba(200, 90, 255, 0.4) !important;
+}
+
+/* Поверхности: карточки, панели, списки, окна */
+body.theme-cyber .card,
+body.theme-cyber .profile-home-card,
+body.theme-cyber .item,
+body.theme-cyber details,
+body.theme-cyber .sidebar,
+body.theme-cyber .content-header,
+body.theme-cyber .stat-card,
+body.theme-cyber .admin-statistics,
+body.theme-cyber #adminUsers .user-card,
+body.theme-cyber #adminUsers .user-card details,
+body.theme-cyber #accounts,
+body.theme-cyber #accounts .item,
+body.theme-cyber #logs,
+body.theme-cyber #logs .item,
+body.theme-cyber #botLogs,
+body.theme-cyber #botLogs .item,
+body.theme-cyber #points,
+body.theme-cyber #activityLogSection,
+body.theme-cyber #activityLogsPanel,
+body.theme-cyber #activityLogs,
+body.theme-cyber #activityLogs .item,
+body.theme-cyber #activityRanking,
+body.theme-cyber #activityRanking .item,
+body.theme-cyber #botNotifications .item,
+body.theme-cyber #adminMonitoring,
+body.theme-cyber #adminMonitoring .stat-card,
+body.theme-cyber .console-acc,
+body.theme-cyber .route-card,
+body.theme-cyber .modal-box,
+body.theme-cyber .toast,
+body.theme-cyber .connection-lost-box {
+  background: rgba(10, 15, 40, 0.9) !important;
+  border-color: rgba(168, 110, 255, 0.35) !important;
+  color: #cdd8ff !important;
+  box-shadow: 0 0 22px rgba(200, 90, 255, 0.12), inset 0 0 28px rgba(200, 90, 255, 0.04) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+body.theme-cyber .route-card {
+  background: linear-gradient(180deg, rgba(16, 22, 56, 0.92), rgba(6, 10, 28, 0.94)) !important;
+}
+
+body.theme-cyber .card:hover,
+body.theme-cyber .item:hover,
+body.theme-cyber .stat-card:hover,
+body.theme-cyber .profile-home-card:hover,
+body.theme-cyber #accounts .item:hover,
+body.theme-cyber #logs .item:hover,
+body.theme-cyber #botLogs .item:hover,
+body.theme-cyber #activityLogs .item:hover,
+body.theme-cyber #activityRanking .item:hover,
+body.theme-cyber #botNotifications .item:hover,
+body.theme-cyber .route-card:hover {
+  border-color: rgba(168, 110, 255, 0.75) !important;
+  box-shadow: 0 0 28px rgba(200, 90, 255, 0.22) !important;
+}
+
+body.theme-cyber #activityLogsPanel,
+body.theme-cyber #adminUsers .user-card details {
+  background: rgba(6, 10, 28, 0.75) !important;
+  border-color: rgba(168, 110, 255, 0.2) !important;
+}
+
+body.theme-cyber #activityLogSection {
+  background: rgba(10, 15, 40, 0.9) !important;
+  border-color: rgba(168, 110, 255, 0.4) !important;
+}
+
+body.theme-cyber #activityLogsPanel hr,
+body.theme-cyber .sidebar-brand,
+body.theme-cyber .sidebar-bottom,
+body.theme-cyber .profile-home-header,
+body.theme-cyber #activityLogs .item .note {
+  border-color: rgba(168, 110, 255, 0.2) !important;
+}
+
+body.theme-cyber #activityLogsPanel hr {
+  border-top-color: rgba(168, 110, 255, 0.2) !important;
+}
+
+/* Заголовки и текст */
+body.theme-cyber h1,
+body.theme-cyber h2,
+body.theme-cyber h3,
+body.theme-cyber h4 {
+  color: #ff6bf0 !important;
+  text-shadow: 0 0 14px rgba(200, 90, 255, 0.45) !important;
+}
+
+body.theme-cyber .content-header h1 {
+  color: #ff6bf0 !important;
+}
+
+body.theme-cyber .note,
+body.theme-cyber .content-header .note,
+body.theme-cyber .profile-detail span,
+body.theme-cyber .stat-card span,
+body.theme-cyber .connection-label,
+body.theme-cyber .connection-time,
+body.theme-cyber .sidebar-brand span,
+body.theme-cyber .bot-note,
+body.theme-cyber .route-id,
+body.theme-cyber .route-foot,
+body.theme-cyber .route-status-line,
+body.theme-cyber .route-nearby,
+body.theme-cyber .route-subline,
+body.theme-cyber .acc-live-text,
+body.theme-cyber #activityLogs .item small,
+body.theme-cyber #activityLogs .item .note {
+  color: #9aa8e8 !important;
+}
+
+body.theme-cyber p,
+body.theme-cyber li,
+body.theme-cyber label,
+body.theme-cyber summary,
+body.theme-cyber strong {
+  color: #cdd8ff;
+}
+
+body.theme-cyber .profile-main-info h2,
+body.theme-cyber .profile-detail strong,
+body.theme-cyber .stat-card strong,
+body.theme-cyber .route-nick,
+body.theme-cyber .route-money,
+body.theme-cyber #activityLogs .item strong,
+body.theme-cyber #activityRanking strong,
+body.theme-cyber #accounts .item strong,
+body.theme-cyber #botNotifications .item strong {
+  color: #eef3ff !important;
+  text-shadow: 0 0 12px rgba(200, 90, 255, 0.35) !important;
+}
+
+body.theme-cyber .status {
+  color: #ff7b8a !important;
+}
+
+/* Поля ввода */
+body.theme-cyber input,
+body.theme-cyber select,
+body.theme-cyber textarea {
+  background: rgba(8, 12, 34, 0.92) !important;
+  color: #eef3ff !important;
+  border: 1px solid rgba(168, 110, 255, 0.4) !important;
+  box-shadow: inset 0 0 12px rgba(200, 90, 255, 0.06) !important;
+}
+
+body.theme-cyber input::placeholder,
+body.theme-cyber textarea::placeholder {
+  color: #6e7fbf !important;
+}
+
+body.theme-cyber input:focus,
+body.theme-cyber select:focus,
+body.theme-cyber textarea:focus {
+  outline: none !important;
+  border-color: #ff5cf0 !important;
+  box-shadow: 0 0 14px rgba(200, 90, 255, 0.35), inset 0 0 12px rgba(200, 90, 255, 0.08) !important;
+}
+
+body.theme-cyber select option,
+body.theme-cyber optgroup {
+  background: #0a0f28 !important;
+  color: #dbe7ff !important;
+}
+
+body.theme-cyber #adminUsers details.user-card select.secondary,
+body.theme-cyber #botSection select,
+body.theme-cyber #assignments select,
+body.theme-cyber #activityRankingPeriod,
+body.theme-cyber .theme-switcher select {
+  background-color: #101a40 !important;
+  background-image: linear-gradient(135deg, #16204c, #1c2a5c) !important;
+  color: #dbe7ff !important;
+  border: 1px solid rgba(168, 110, 255, 0.5) !important;
+  box-shadow: 0 0 12px rgba(200, 90, 255, 0.15) !important;
+}
+
+body.theme-cyber #adminUsers details.user-card select.secondary option,
+body.theme-cyber #botSection select option,
+body.theme-cyber #assignments select option,
+body.theme-cyber #activityRankingPeriod option {
+  color: #dbe7ff !important;
+  background: #0a0f28 !important;
+}
+
+/* Кнопки */
+body.theme-cyber button {
+  background: linear-gradient(120deg, #b23bff, #2ee6ff) !important;
+  color: #ffffff !important;
+  border: 1px solid #ff5cf0 !important;
+  text-shadow: none !important;
+  box-shadow: 0 0 14px rgba(200, 90, 255, 0.28) !important;
+}
+
+body.theme-cyber button:hover {
+  filter: brightness(1.12) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 24px rgba(200, 90, 255, 0.5) !important;
+}
+
+body.theme-cyber .secondary,
+body.theme-cyber .sidebar .nav-item,
+body.theme-cyber .mobile-menu-btn,
+body.theme-cyber .password-toggle,
+body.theme-cyber button[onclick*="togglePassword"],
+body.theme-cyber button[onclick*="togglePass"],
+body.theme-cyber #accountsManageSection .password-toggle,
+body.theme-cyber #accountsManageSection button[onclick*="toggleGamePassword"] {
+  background: rgba(16, 22, 56, 0.85) !important;
+  color: #8fe9ff !important;
+  border: 1px solid rgba(168, 110, 255, 0.4) !important;
+  box-shadow: none !important;
+}
+
+body.theme-cyber .secondary:hover,
+body.theme-cyber .sidebar .nav-item:hover,
+body.theme-cyber .password-toggle:hover,
+body.theme-cyber button[onclick*="togglePassword"]:hover,
+body.theme-cyber button[onclick*="togglePass"]:hover,
+body.theme-cyber #accountsManageSection .password-toggle:hover,
+body.theme-cyber #accountsManageSection button[onclick*="toggleGamePassword"]:hover {
+  background: rgba(200, 90, 255, 0.14) !important;
+  color: #ffffff !important;
+  border-color: rgba(168, 110, 255, 0.7) !important;
+  box-shadow: 0 0 16px rgba(200, 90, 255, 0.28) !important;
+}
+
+/* Опасные действия — красные */
+body.theme-cyber .bot-stop,
+body.theme-cyber #activityLogsPanel > button:nth-of-type(2),
+body.theme-cyber #points > .item button[onclick="deleteSelectedPoints()"],
+body.theme-cyber #accounts .item > button[onclick^="deleteAccount"],
+body.theme-cyber #points .item button[onclick^="deletePoint("] {
+  background: linear-gradient(135deg, #c81e3a, #7f1020) !important;
+  color: #ffe3e6 !important;
+  border-color: rgba(255, 90, 110, 0.55) !important;
+  box-shadow: 0 0 14px rgba(255, 60, 90, 0.22) !important;
+}
+
+/* Кнопки-панели администратора */
+body.theme-cyber #activityLogSection > button,
+body.theme-cyber #activityLogsPanel > button,
+body.theme-cyber #logsSection button,
+body.theme-cyber #botLogsSection button,
+body.theme-cyber #adminPanel > button[onclick="toggleMonitoring()"],
+body.theme-cyber #accountsManageSection > .card > button,
+body.theme-cyber #accounts .item > button.secondary,
+body.theme-cyber #accounts .item p button.secondary,
+body.theme-cyber #points .item button[onclick^="editPoint("] {
+  background: linear-gradient(135deg, #3a2a8a, #5b3fd0) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(168, 110, 255, 0.5) !important;
+  box-shadow: 0 0 14px rgba(200, 90, 255, 0.18) !important;
+}
+
+body.theme-cyber #activityLogSection > button {
+  background: linear-gradient(110deg, rgba(150, 60, 255, 0.5), rgba(30, 40, 110, 0.85)) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  color: #eef3ff !important;
+  text-shadow: 0 0 12px rgba(200, 90, 255, 0.5) !important;
+}
+
+/* Боковое меню */
+body.theme-cyber .sidebar {
+  background: rgba(6, 10, 28, 0.93) !important;
+  border: 1px solid rgba(168, 110, 255, 0.3) !important;
+  box-shadow: 0 0 26px rgba(200, 90, 255, 0.12) !important;
+}
+
+body.theme-cyber .sidebar-brand h2 {
+  color: #ff6bf0 !important;
+  text-shadow: 0 0 16px rgba(200, 90, 255, 0.5) !important;
+}
+
+body.theme-cyber .sidebar-brand {
+  border-bottom-color: rgba(168, 110, 255, 0.22) !important;
+}
+
+body.theme-cyber .sidebar .nav-item.active {
+  background: linear-gradient(110deg, rgba(150, 60, 255, 0.32), rgba(200, 90, 255, 0.12)) !important;
+  color: #ffffff !important;
+  border-color: rgba(168, 110, 255, 0.65) !important;
+  box-shadow: inset 3px 0 0 #ff5cf0, 0 0 18px rgba(200, 90, 255, 0.22) !important;
+}
+
+body.theme-cyber .sidebar .nav-item[onclick="logout()"],
+body.theme-cyber .sidebar-bottom .nav-item {
+  color: #ff7b8a !important;
+  border-color: rgba(255, 90, 120, 0.3) !important;
+  border-top-color: rgba(168, 110, 255, 0.22) !important;
+}
+
+/* Шапка */
+body.theme-cyber .content-header {
+  background: linear-gradient(115deg, rgba(16, 22, 56, 0.92), rgba(2, 14, 8, 0.88)) !important;
+  border-color: rgba(168, 110, 255, 0.3) !important;
+}
+
+body.theme-cyber .content-header::before {
+  background: linear-gradient(180deg, #ff6bf0, #b23bff) !important;
+  box-shadow: 0 0 14px rgba(200, 90, 255, 0.6) !important;
+}
+
+/* Профиль */
+body.theme-cyber .profile-avatar {
+  background: linear-gradient(135deg, #5a35c8, #2ee6ff) !important;
+  border-color: rgba(168, 110, 255, 0.55) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 22px rgba(200, 90, 255, 0.4) !important;
+}
+
+body.theme-cyber .profile-role {
+  background: rgba(200, 90, 255, 0.12) !important;
+  border-color: rgba(168, 110, 255, 0.4) !important;
+  color: #8fe9ff !important;
+}
+
+body.theme-cyber .profile-detail {
+  background: rgba(8, 12, 34, 0.6) !important;
+  border-color: rgba(168, 110, 255, 0.16) !important;
+}
+
+body.theme-cyber .stat-card::after {
+  background: rgba(200, 90, 255, 0.14) !important;
+}
+
+/* Соединение и статусы */
+body.theme-cyber .connection-status {
+  background: rgba(200, 90, 255, 0.08) !important;
+  border-color: rgba(168, 110, 255, 0.3) !important;
+  color: #8fe9ff !important;
+}
+
+body.theme-cyber .bot-start {
+  background: linear-gradient(135deg, rgba(150, 60, 255, 0.35), rgba(200, 90, 255, 0.12)) !important;
+  border-color: rgba(168, 110, 255, 0.55) !important;
+  color: #8fe9ff !important;
+}
+
+body.theme-cyber .console-acc {
+  background: rgba(8, 12, 34, 0.85) !important;
+}
+
+body.theme-cyber .console-acc-selected {
+  color: #8fe9ff !important;
+  border-color: rgba(168, 110, 255, 0.45) !important;
+}
+
+body.theme-cyber .console-acc .acc-live-text {
+  color: #9aa8e8 !important;
+}
+body.theme-cyber .console-acc .acc-live-text.online,
+body.theme-cyber .route-status-line .dot.online {
+  color: #ff6bf0 !important;
+}
+
+/* Вкладка «Путь» */
+body.theme-cyber .route-banner {
+  background:
+    radial-gradient(circle at 78% 22%, rgba(168, 110, 255, 0.3), transparent 40%),
+    linear-gradient(180deg, #101a40 0%, #1b1a55 55%, #2a2070 100%) !important;
+  border-color: rgba(168, 110, 255, 0.3) !important;
+}
+
+body.theme-cyber .route-peaks,
+body.theme-cyber .route-road,
+body.theme-cyber .route-snow {
+  filter: hue-rotate(95deg) saturate(0.9) brightness(0.85);
+}
+
+body.theme-cyber .route-avatar {
+  background: linear-gradient(135deg, #2a2266, #5b3fd0) !important;
+  border-color: rgba(168, 110, 255, 0.45) !important;
+  color: #eef3ff !important;
+}
+
+body.theme-cyber .route-pill,
+body.theme-cyber .route-subline {
+  background: rgba(8, 12, 34, 0.85) !important;
+  border-color: rgba(168, 110, 255, 0.4) !important;
+  color: #eef3ff !important;
+}
+
+body.theme-cyber .route-pill.moving {
+  color: #ffffff !important;
+  border-color: #ff5cf0 !important;
+}
+
+body.theme-cyber .route-badge {
+  color: #b9c8ff !important;
+  border-color: rgba(168, 110, 255, 0.4) !important;
+}
+
+body.theme-cyber .route-arrow {
+  color: #ff6bf0 !important;
+}
+
+/* Модальные окна и уведомления */
+body.theme-cyber .modal-overlay {
+  background: rgba(3, 5, 16, 0.8) !important;
+}
+
+body.theme-cyber .modal-box h2 {
+  color: #ff6bf0 !important;
+}
+
+body.theme-cyber .modal-box p {
+  color: #c4d2ff !important;
+}
+
+body.theme-cyber .toast {
+  background: linear-gradient(135deg, rgba(16, 22, 56, 0.96), rgba(6, 10, 28, 0.96)) !important;
+  border-color: rgba(168, 110, 255, 0.45) !important;
+  color: #eef3ff !important;
+}
+
+body.theme-cyber .toast-progress {
+  background: #ff5cf0 !important;
+}
+
+/* Панель авторизации (#loginCard) намеренно оставлена без изменений */
+
+/* Переключатель тем */
+body.theme-cyber .theme-switcher select {
+  color: #dbe7ff !important;
+}
+
+/* ===== END CYBER THEME ===== */
+
 /* Не показываем страницу до проверки авторизации */
 body:not(.app-ready) > .container {
   visibility: hidden;
@@ -3739,6 +4215,7 @@ supabaseClient
   <option value="dark">🌙 Premium Dark</option>
   <option value="neon">⚡ Neon</option>
   <option value="hacker">🟩 Hacker</option>
+  <option value="cyber">🟪 Cyber Neon</option>
 </select>
   </div>
 </header>
@@ -8693,7 +9170,7 @@ function toggleSidebar() {
   );
 }
 
-const THEMES = ["dark", "neon", "hacker"];
+const THEMES = ["dark", "neon", "hacker", "cyber"];
 const DEFAULT_THEME = "hacker";
 const THEME_VERSION_KEY = "brManagerThemeVersion";
 const THEME_VERSION = "hacker-1";
@@ -8791,7 +9268,7 @@ function startMatrixRain() {
 }
 
 function applyTheme(theme) {
-  document.body.classList.remove("theme-dark", "theme-light", "theme-neon", "theme-hacker");
+  document.body.classList.remove("theme-dark", "theme-light", "theme-neon", "theme-hacker", "theme-cyber");
   document.body.classList.add("theme-" + theme);
   if (theme === "hacker") startMatrixRain();
   else stopMatrixRain();
