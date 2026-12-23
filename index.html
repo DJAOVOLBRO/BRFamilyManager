@@ -6323,11 +6323,13 @@ function renderConsoleAccounts() {
           <span class="acc-live-text" style="margin-left:6px;">✓ ${inv} · ✗ ${dec}</span>
           ${selected ? '<span class="console-acc-selected">консоль</span>' : ""}
           <span class="acc-live-text">🚉 ${safe(stationText)}</span>
+          <span class="acc-live-text">👥 ${s && Array.isArray(s.nearby_players) ? s.nearby_players.length : "—"}</span>
           <span class="acc-live-text" style="margin-left:auto;">${point ? safe(point.name) : "точка не назначена"}</span>
         </summary>
         <div class="console-acc-body">
           <div class="note">${accState ? `<b style="color:${accState === "ban" ? "#f87171" : "#fb923c"}">${stateLabel}</b> · ` : ""}${online ? safe(coords || "Бот в сети") : "Бот сейчас не в сети"}</div>
           <div class="note">🚉 Ближайший вокзал: ${safe(stationText)}</div>
+          <div class="note">👥 Игроки рядом (100 м): ${s && Array.isArray(s.nearby_players) && s.nearby_players.length ? s.nearby_players.map(p => `${safe(p.name || "?")} — ${Number(p.distance).toFixed(1)} м`).join(", ") : (s && Array.isArray(s.nearby_players) ? "никого" : "нет данных")}</div>
           <div class="note">Приняли: ${inv} · Отклонили: ${dec}</div>
           <div class="note">Прокси: ${accountProxies[String(account.id)] ? safe(accountProxies[String(account.id)]) : "не назначен"}</div>
           <select onchange="setAccountSavedPoint(${safe(account.id)}, this.value)">
@@ -6415,6 +6417,7 @@ function renderRouteCards() {
               ${s && s.ping != null ? `<span class="route-badge">Пинг: ${safe(s.ping)} мс</span>` : ""}
               ${getAccountState(s) ? `<span class="route-badge">${accountStateLabel(getAccountState(s), getBanReason(s))}</span>` : ""}
             </div>
+            ${s && isAccountLiveOnline(s) ? `<div class="route-nearby" style="font-size:12px;color:#93c5fd;margin-top:4px;">👥 Рядом (100 м): ${Array.isArray(s.nearby_players) && s.nearby_players.length ? s.nearby_players.map(p => `${safe(p.name || "?")} — ${Number(p.distance).toFixed(1)} м`).join(", ") : (Array.isArray(s.nearby_players) ? "никого" : "нет данных")}</div>` : ""}
           </div>
           <div class="route-money">${safe(money)}</div>
         </div>
