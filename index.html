@@ -6392,6 +6392,7 @@ function renderRouteCards() {
 
 function showNearbyPlayers(accountId) {
   const live = liveBotStatuses[String(accountId)];
+  console.log("showNearbyPlayers", accountId, live && live.nearby_players, "updated_at", live && live.updated_at);
   if (!live || !isAccountLiveOnline(live)) {
     showModal("Игроки рядом", "Бот не в сети");
     return;
