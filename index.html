@@ -4849,6 +4849,7 @@ function renderAccounts() {
         ${p && p.x != null && p.y != null && p.z != null ? `<p class="note">Спавн: ${findNearestSpawn(p.x, p.y, p.z) ? findNearestSpawn(p.x, p.y, p.z).name : "не найден"}</p>` : ""}
 
         ${live && isAccountLiveOnline(live) && live.x != null ? `<p class="note">Координаты: X: ${Number(live.x).toFixed(1)}, Y: ${Number(live.y).toFixed(1)}, Z: ${Number(live.z).toFixed(1)}${live.ping != null ? ` · Пинг: ${live.ping} мс` : ""}</p>` : ""}
+        ${live && isAccountLiveOnline(live) && live.x != null ? `<p class="note">Ближайший спавн: ${findNearestSpawn(live.x, live.y, live.z) ? findNearestSpawn(live.x, live.y, live.z).name : "не найден"}</p>` : ""}
 
         ${live && isAccountLiveOnline(live) ? `<details class="note" style="margin-top:4px;"><summary>👥 Игроки рядом (100 м): ${Array.isArray(live.nearby_players) ? live.nearby_players.length : "нет данных"}</summary>${Array.isArray(live.nearby_players) && live.nearby_players.length ? `<ul style="margin:4px 0 0 16px;padding:0;list-style:disc;">${live.nearby_players.map(p => `<li>${safe(p.name || "?")} — ${Number(p.distance).toFixed(1)} м</li>`).join("")}</ul>` : `<p class="note" style="margin:4px 0 0 0;">${Array.isArray(live.nearby_players) ? "Игроков в радиусе 100 м нет" : "Поле nearby_players не пришло — проверьте колонку в Supabase"}</p>`}</details>` : ""}
 
