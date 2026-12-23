@@ -3574,6 +3574,49 @@ function save() {
   localStorage.setItem("br_botLogs", JSON.stringify(botLogs));
   localStorage.setItem("br_botPoint", botPoint);
 }
+
+// Find nearest spawn point by 3D distance
+function findNearestSpawn(x, y, z) {
+  const spawnPoints = [
+    { name: "Спавн Батырево", coords: [1795.375, 2518.425, 120.0] },
+    { name: "Территория шахты", coords: [2378.989, 1670.212, 80.0] },
+    { name: "Вход в шахту", coords: [2379.218, 1677.226, 30.0] },
+    { name: "Переодевание в шахте", coords: [540.554, 515.490, 20.0] },
+    { name: "Добыча руды", coords: [542.027, 535.701, 20.0] },
+    { name: "Сдача руды", coords: [557.287, 516.363, 20.0] },
+    { name: "Спавн Лыткарино", coords: [-2428.754, 203.862, 120.0] },
+    { name: "Спавн Южный", coords: [2745.431, -2436.016, 120.0] },
+    { name: "Спавн Нижегородск 1", coords: [-2661.548, 2000.877, 120.0] },
+    { name: "Спавн Нижегородск 2", coords: [-2152.833, 1558.348, 120.0] },
+    { name: "Место для АФК", coords: [1549.989, 2717.540, 60.0] },
+    { name: "Банк Арзамаса", coords: [2280.0, -1450.0, 60.0] },
+    { name: "Вокзал Арзамаса", coords: [2125.0, -1145.0, 180.0] },
+    { name: "Центр Арзамаса", coords: [2250.0, -1350.0, 250.0] },
+    { name: "Больница Арзамаса", coords: [2040.0, -1410.0, 150.0] },
+    { name: "Вокзал Батырево", coords: [1060.0, 1260.0, 150.0] },
+    { name: "Военкомат / Батырево", coords: [1100.0, 1340.0, 200.0] },
+    { name: "Автошкола Лыткарино", coords: [2065.0, -2385.0, 120.0] },
+    { name: "Вокзал Лыткарино", coords: [2800.0, -2320.0, 180.0] },
+    { name: "г. Нижегородск", coords: [2850.0, 500.0, 400.0] },
+    { name: "Вокзал Южный", coords: [-2430.0, 2350.0, 180.0] },
+    { name: "ГИБДД Южный", coords: [-2550.0, 2280.0, 200.0] },
+    { name: "Ферма", coords: [120.0, 250.0, 220.0] },
+  ];
+
+  let nearest = null;
+  let minDist = Infinity;
+  for (const sp of spawnPoints) {
+    const dx = x - sp.coords[0];
+    const dy = y - sp.coords[1];
+    const dz = z - sp.coords[2];
+    const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    if (dist < minDist) {
+      minDist = dist;
+      nearest = sp;
+    }
+  }
+  return nearest;
+}
 window.addEventListener("DOMContentLoaded", function() {
   const status = document.getElementById("botStatus");
 
@@ -4799,6 +4842,11 @@ function renderAccounts() {
         </button>
 
         <p class="note">Точка: ${p ? safe(p.name) : "Не назначена"}</p>
+        ${p && p.x != null && p.y != null && p.z != null ? `<p class="note">Спавн: ${findNearestSpawn(p.x, p.y, p.z) ? findNearestSpawn(p.x, p.y, p.z).name : "не найден"}</p>` : ""}
+
+        ${live && isAccountLiveOnline(live) && live.x != null ? `<p class="note">Координаты: X: ${Number(live.x).toFixed(1)}, Y: ${Number(live.y).toFixed(1)}, Z: ${Number(live.z).toFixed(1)}${live.ping != null ? ` · Пинг: ${live.ping} мс` : ""}</p>` : ""}
+
+        ${live && isAccountLiveOnline(live) && Array.isArray(live.nearby_players) && live.nearby_players.length ? `<details class="note" style="margin-top:4px;"><summary>👥 Игроки рядом (100 м): ${live.nearby_players.length}</summary><ul style="margin:4px 0 0 16px;padding:0;list-style:disc;">${live.nearby_players.map(p => `<li>${safe(p.name || "?")} — ${Number(p.distance).toFixed(1)} м</li>`).join("")}</ul></details>` : ""}
 
         <p class="note">Приняли: ${safe(a.invitedCount || 0)} · Отклонили: ${safe(a.declinedCount || 0)}</p>
 
@@ -5386,7 +5434,9 @@ async function driveAccountToPoint(accountId) {
   renderAssignments();
 
   await logBot(`Команда start отправлена: ${account.nickname} -> ${point.name}`);
-  showToast(`Бот ${account.nickname} едет к точке: ${point.name}`, "success");
+  const nearest = point ? findNearestSpawn(point.x, point.y, point.z) : null;
+  const spawnText = nearest ? ` (ближайший спавн: ${nearest.name})` : "";
+  showToast(`Бот ${account.nickname} едет к точке: ${point.name}${spawnText}`, "success");
 }
 
 function renderAssignments() {
@@ -5958,6 +6008,7 @@ async function loadAllLiveStatuses() {
       map[String(key)] = s;
     });
     liveBotStatuses = map;
+    renderAccounts();
     renderConsoleAccounts();
     renderRouteCards();
     refreshAccountCounts();
@@ -5979,7 +6030,7 @@ async function loadProxies() {
     if (!list.length) { el.innerHTML = "<p class=\"note\">Прокси не добавлены.</p>"; return; }
     el.innerHTML = list.map(p => `
       <div class="item" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span style="flex:1;min-width:160px;"><b>${safe(p.label || "")}</b> ${safe(p.address)}</span>
+        <span style="flex:1;min-width:160px;"><b>${escapeHtml(p.label || "")}</b> ${escapeHtml(p.address)}</span>
         <span class="note">пинг: ${p.ping || 0} мс ${p.is_active ? "" : "(выкл)"}</span>
         <button class="secondary" style="width:auto;padding:6px 12px;" onclick="deleteProxy('${p.id}')">🗑</button>
       </div>
@@ -6226,7 +6277,7 @@ function renderConsoleAccounts() {
         <div class="console-acc-body">
           <div class="note">${accState ? `<b style="color:${accState === "ban" ? "#f87171" : "#fb923c"}">${stateLabel}</b> · ` : ""}${online ? safe(coords || "Бот в сети") : "Бот сейчас не в сети"}</div>
           <div class="note">Приняли: ${inv} · Отклонили: ${dec}</div>
-          <div class="note">Прокси: ${accountProxies[String(account.id)] ? safe(accountProxies[String(account.id)]) : "не назначен"}</div>
+          <div class="note">Прокси: ${accountProxies[String(account.id)] ? escapeHtml(accountProxies[String(account.id)]) : "не назначен"}</div>
           <select onchange="setAccountSavedPoint(${safe(account.id)}, this.value)">
             <option value="">Точка не выбрана</option>
             ${savedPoints.map((p, i) => `
@@ -6326,7 +6377,7 @@ function renderRouteCards() {
         </div>
         <div class="route-foot">
           <span>${point ? "Точка: " + safe(point.name) : "Точка не назначена"}</span>
-          <span class="route-arrow">${safe(distText)}${s && s.ping != null ? ` · Пинг: ${safe(s.ping)} мс` : ""}</span>
+          <span class="route-arrow">${safe(distText)}${s && s.x != null && isAccountLiveOnline(s) ? ` · Координаты: ${Number(s.x).toFixed(1)}, ${Number(s.y).toFixed(1)}, ${Number(s.z).toFixed(1)}` : ""}${s && s.ping != null ? ` · Пинг: ${safe(s.ping)} мс` : ""}</span>
         </div>
       </div>`;
   }).join("");
