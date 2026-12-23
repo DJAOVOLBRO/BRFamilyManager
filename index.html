@@ -2572,6 +2572,494 @@ body.theme-neon button {
   border-radius: 12px !important;
   box-shadow: 0 0 12px rgba(208, 0, 255, 0.3);
 }
+/* ===== HACKER THEME (Matrix green) ===== */
+body.theme-hacker {
+  background: #010805 !important;
+  color: #b9ffd0 !important;
+}
+
+body.theme-hacker ::selection {
+  background: #00ff66;
+  color: #02140a;
+}
+
+body.theme-hacker ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+body.theme-hacker ::-webkit-scrollbar-track {
+  background: #020c06;
+}
+body.theme-hacker ::-webkit-scrollbar-thumb {
+  background: #0e7a3c;
+  border-radius: 8px;
+  border: 1px solid rgba(57, 255, 111, 0.4);
+}
+
+/* Фоновая «матрица» */
+#matrixRain {
+  display: none;
+}
+body.theme-hacker #matrixRain {
+  display: block;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+body.theme-hacker .container {
+  position: relative;
+  z-index: 1;
+}
+
+/* Экран загрузки */
+body.theme-hacker:not(.app-ready)::before {
+  background: #010805 !important;
+  color: #52ff9a !important;
+  text-shadow: 0 0 15px #00ff66 !important;
+}
+body.theme-hacker:not(.app-ready)::after {
+  border-color: rgba(0, 255, 102, 0.2) !important;
+  border-top-color: #52ff9a !important;
+  border-right-color: #00b34a !important;
+  box-shadow: 0 0 25px rgba(0, 255, 102, 0.4) !important;
+}
+
+/* Поверхности: карточки, панели, списки, окна */
+body.theme-hacker .card,
+body.theme-hacker .profile-home-card,
+body.theme-hacker .item,
+body.theme-hacker details,
+body.theme-hacker .sidebar,
+body.theme-hacker .content-header,
+body.theme-hacker .stat-card,
+body.theme-hacker .admin-statistics,
+body.theme-hacker #adminUsers .user-card,
+body.theme-hacker #adminUsers .user-card details,
+body.theme-hacker #accounts,
+body.theme-hacker #accounts .item,
+body.theme-hacker #logs,
+body.theme-hacker #logs .item,
+body.theme-hacker #botLogs,
+body.theme-hacker #botLogs .item,
+body.theme-hacker #points,
+body.theme-hacker #activityLogSection,
+body.theme-hacker #activityLogsPanel,
+body.theme-hacker #activityLogs,
+body.theme-hacker #activityLogs .item,
+body.theme-hacker #activityRanking,
+body.theme-hacker #activityRanking .item,
+body.theme-hacker #botNotifications .item,
+body.theme-hacker #adminMonitoring,
+body.theme-hacker #adminMonitoring .stat-card,
+body.theme-hacker .console-acc,
+body.theme-hacker .route-card,
+body.theme-hacker .modal-box,
+body.theme-hacker .toast,
+body.theme-hacker .connection-lost-box {
+  background: rgba(3, 16, 9, 0.9) !important;
+  border-color: rgba(57, 255, 111, 0.35) !important;
+  color: #b9ffd0 !important;
+  box-shadow: 0 0 22px rgba(0, 255, 102, 0.12), inset 0 0 28px rgba(0, 255, 102, 0.04) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
+}
+
+body.theme-hacker .route-card {
+  background: linear-gradient(180deg, rgba(4, 26, 14, 0.92), rgba(2, 12, 7, 0.94)) !important;
+}
+
+body.theme-hacker .card:hover,
+body.theme-hacker .item:hover,
+body.theme-hacker .stat-card:hover,
+body.theme-hacker .profile-home-card:hover,
+body.theme-hacker #accounts .item:hover,
+body.theme-hacker #logs .item:hover,
+body.theme-hacker #botLogs .item:hover,
+body.theme-hacker #activityLogs .item:hover,
+body.theme-hacker #activityRanking .item:hover,
+body.theme-hacker #botNotifications .item:hover,
+body.theme-hacker .route-card:hover {
+  border-color: rgba(57, 255, 111, 0.75) !important;
+  box-shadow: 0 0 28px rgba(0, 255, 102, 0.22) !important;
+}
+
+body.theme-hacker #activityLogsPanel,
+body.theme-hacker #adminUsers .user-card details {
+  background: rgba(2, 12, 7, 0.75) !important;
+  border-color: rgba(57, 255, 111, 0.2) !important;
+}
+
+body.theme-hacker #activityLogSection {
+  background: rgba(3, 16, 9, 0.9) !important;
+  border-color: rgba(57, 255, 111, 0.4) !important;
+}
+
+body.theme-hacker #activityLogsPanel hr,
+body.theme-hacker .sidebar-brand,
+body.theme-hacker .sidebar-bottom,
+body.theme-hacker .profile-home-header,
+body.theme-hacker #activityLogs .item .note {
+  border-color: rgba(57, 255, 111, 0.2) !important;
+}
+
+body.theme-hacker #activityLogsPanel hr {
+  border-top-color: rgba(57, 255, 111, 0.2) !important;
+}
+
+/* Заголовки и текст */
+body.theme-hacker h1,
+body.theme-hacker h2,
+body.theme-hacker h3,
+body.theme-hacker h4 {
+  color: #52ff9a !important;
+  text-shadow: 0 0 14px rgba(0, 255, 102, 0.45) !important;
+}
+
+body.theme-hacker .content-header h1 {
+  color: #52ff9a !important;
+}
+
+body.theme-hacker .note,
+body.theme-hacker .content-header .note,
+body.theme-hacker .profile-detail span,
+body.theme-hacker .stat-card span,
+body.theme-hacker .connection-label,
+body.theme-hacker .connection-time,
+body.theme-hacker .sidebar-brand span,
+body.theme-hacker .bot-note,
+body.theme-hacker .route-id,
+body.theme-hacker .route-foot,
+body.theme-hacker .route-status-line,
+body.theme-hacker .route-nearby,
+body.theme-hacker .route-subline,
+body.theme-hacker .acc-live-text,
+body.theme-hacker #activityLogs .item small,
+body.theme-hacker #activityLogs .item .note {
+  color: #7fd39c !important;
+}
+
+body.theme-hacker p,
+body.theme-hacker li,
+body.theme-hacker label,
+body.theme-hacker summary,
+body.theme-hacker strong {
+  color: #b9ffd0;
+}
+
+body.theme-hacker .profile-main-info h2,
+body.theme-hacker .profile-detail strong,
+body.theme-hacker .stat-card strong,
+body.theme-hacker .route-nick,
+body.theme-hacker .route-money,
+body.theme-hacker #activityLogs .item strong,
+body.theme-hacker #activityRanking strong,
+body.theme-hacker #accounts .item strong,
+body.theme-hacker #botNotifications .item strong {
+  color: #d9ffe6 !important;
+  text-shadow: 0 0 12px rgba(0, 255, 102, 0.35) !important;
+}
+
+body.theme-hacker .status {
+  color: #ff7b8a !important;
+}
+
+/* Поля ввода */
+body.theme-hacker input,
+body.theme-hacker select,
+body.theme-hacker textarea {
+  background: rgba(2, 14, 8, 0.92) !important;
+  color: #d9ffe6 !important;
+  border: 1px solid rgba(57, 255, 111, 0.4) !important;
+  box-shadow: inset 0 0 12px rgba(0, 255, 102, 0.06) !important;
+}
+
+body.theme-hacker input::placeholder,
+body.theme-hacker textarea::placeholder {
+  color: #4f9e6e !important;
+}
+
+body.theme-hacker input:focus,
+body.theme-hacker select:focus,
+body.theme-hacker textarea:focus {
+  outline: none !important;
+  border-color: #3bff7e !important;
+  box-shadow: 0 0 14px rgba(0, 255, 102, 0.35), inset 0 0 12px rgba(0, 255, 102, 0.08) !important;
+}
+
+body.theme-hacker select option,
+body.theme-hacker optgroup {
+  background: #02120a !important;
+  color: #c8ffe0 !important;
+}
+
+body.theme-hacker #adminUsers details.user-card select.secondary,
+body.theme-hacker #botSection select,
+body.theme-hacker #assignments select,
+body.theme-hacker #activityRankingPeriod,
+body.theme-hacker .theme-switcher select {
+  background-color: #031a0e !important;
+  background-image: linear-gradient(135deg, #04240f, #062e17) !important;
+  color: #c8ffe0 !important;
+  border: 1px solid rgba(57, 255, 111, 0.5) !important;
+  box-shadow: 0 0 12px rgba(0, 255, 102, 0.15) !important;
+}
+
+body.theme-hacker #adminUsers details.user-card select.secondary option,
+body.theme-hacker #botSection select option,
+body.theme-hacker #assignments select option,
+body.theme-hacker #activityRankingPeriod option {
+  color: #c8ffe0 !important;
+  background: #02120a !important;
+}
+
+/* Кнопки */
+body.theme-hacker button {
+  background: linear-gradient(120deg, #00a844, #2bff7a) !important;
+  color: #02140a !important;
+  border: 1px solid #3bff7e !important;
+  text-shadow: none !important;
+  box-shadow: 0 0 14px rgba(0, 255, 102, 0.28) !important;
+}
+
+body.theme-hacker button:hover {
+  filter: brightness(1.12) !important;
+  color: #02140a !important;
+  box-shadow: 0 0 24px rgba(0, 255, 102, 0.5) !important;
+}
+
+body.theme-hacker .secondary,
+body.theme-hacker .sidebar .nav-item,
+body.theme-hacker .mobile-menu-btn,
+body.theme-hacker .password-toggle,
+body.theme-hacker button[onclick*="togglePassword"],
+body.theme-hacker button[onclick*="togglePass"],
+body.theme-hacker #accountsManageSection .password-toggle,
+body.theme-hacker #accountsManageSection button[onclick*="toggleGamePassword"] {
+  background: rgba(4, 26, 14, 0.85) !important;
+  color: #7cffab !important;
+  border: 1px solid rgba(57, 255, 111, 0.4) !important;
+  box-shadow: none !important;
+}
+
+body.theme-hacker .secondary:hover,
+body.theme-hacker .sidebar .nav-item:hover,
+body.theme-hacker .password-toggle:hover,
+body.theme-hacker button[onclick*="togglePassword"]:hover,
+body.theme-hacker button[onclick*="togglePass"]:hover,
+body.theme-hacker #accountsManageSection .password-toggle:hover,
+body.theme-hacker #accountsManageSection button[onclick*="toggleGamePassword"]:hover {
+  background: rgba(0, 255, 102, 0.14) !important;
+  color: #eaffef !important;
+  border-color: rgba(57, 255, 111, 0.7) !important;
+  box-shadow: 0 0 16px rgba(0, 255, 102, 0.28) !important;
+}
+
+/* Опасные действия — красные */
+body.theme-hacker .bot-stop,
+body.theme-hacker #activityLogsPanel > button:nth-of-type(2),
+body.theme-hacker #points > .item button[onclick="deleteSelectedPoints()"],
+body.theme-hacker #accounts .item > button[onclick^="deleteAccount"],
+body.theme-hacker #points .item button[onclick^="deletePoint("] {
+  background: linear-gradient(135deg, #c81e3a, #7f1020) !important;
+  color: #ffe3e6 !important;
+  border-color: rgba(255, 90, 110, 0.55) !important;
+  box-shadow: 0 0 14px rgba(255, 60, 90, 0.22) !important;
+}
+
+/* Кнопки-панели администратора */
+body.theme-hacker #activityLogSection > button,
+body.theme-hacker #activityLogsPanel > button,
+body.theme-hacker #logsSection button,
+body.theme-hacker #botLogsSection button,
+body.theme-hacker #adminPanel > button[onclick="toggleMonitoring()"],
+body.theme-hacker #accountsManageSection > .card > button,
+body.theme-hacker #accounts .item > button.secondary,
+body.theme-hacker #accounts .item p button.secondary,
+body.theme-hacker #points .item button[onclick^="editPoint("] {
+  background: linear-gradient(135deg, #034d25, #0a8a45) !important;
+  color: #eaffef !important;
+  border: 1px solid rgba(57, 255, 111, 0.5) !important;
+  box-shadow: 0 0 14px rgba(0, 255, 102, 0.18) !important;
+}
+
+body.theme-hacker #activityLogSection > button {
+  background: linear-gradient(110deg, rgba(0, 150, 60, 0.55), rgba(0, 60, 30, 0.8)) !important;
+  border: none !important;
+  border-radius: 0 !important;
+  color: #d9ffe6 !important;
+  text-shadow: 0 0 12px rgba(0, 255, 102, 0.5) !important;
+}
+
+/* Боковое меню */
+body.theme-hacker .sidebar {
+  background: rgba(2, 12, 7, 0.93) !important;
+  border: 1px solid rgba(57, 255, 111, 0.3) !important;
+  box-shadow: 0 0 26px rgba(0, 255, 102, 0.12) !important;
+}
+
+body.theme-hacker .sidebar-brand h2 {
+  color: #52ff9a !important;
+  text-shadow: 0 0 16px rgba(0, 255, 102, 0.5) !important;
+}
+
+body.theme-hacker .sidebar-brand {
+  border-bottom-color: rgba(57, 255, 111, 0.22) !important;
+}
+
+body.theme-hacker .sidebar .nav-item.active {
+  background: linear-gradient(110deg, rgba(0, 200, 83, 0.32), rgba(0, 255, 102, 0.12)) !important;
+  color: #eaffef !important;
+  border-color: rgba(57, 255, 111, 0.65) !important;
+  box-shadow: inset 3px 0 0 #3bff7e, 0 0 18px rgba(0, 255, 102, 0.22) !important;
+}
+
+body.theme-hacker .sidebar .nav-item[onclick="logout()"],
+body.theme-hacker .sidebar-bottom .nav-item {
+  color: #ff7b8a !important;
+  border-color: rgba(255, 90, 120, 0.3) !important;
+  border-top-color: rgba(57, 255, 111, 0.22) !important;
+}
+
+/* Шапка */
+body.theme-hacker .content-header {
+  background: linear-gradient(115deg, rgba(4, 26, 14, 0.92), rgba(2, 14, 8, 0.88)) !important;
+  border-color: rgba(57, 255, 111, 0.3) !important;
+}
+
+body.theme-hacker .content-header::before {
+  background: linear-gradient(180deg, #52ff9a, #00a844) !important;
+  box-shadow: 0 0 14px rgba(0, 255, 102, 0.6) !important;
+}
+
+/* Профиль */
+body.theme-hacker .profile-avatar {
+  background: linear-gradient(135deg, #0a7a3c, #2bff7a) !important;
+  border-color: rgba(57, 255, 111, 0.55) !important;
+  color: #02140a !important;
+  box-shadow: 0 0 22px rgba(0, 255, 102, 0.4) !important;
+}
+
+body.theme-hacker .profile-role {
+  background: rgba(0, 255, 102, 0.12) !important;
+  border-color: rgba(57, 255, 111, 0.4) !important;
+  color: #7cffab !important;
+}
+
+body.theme-hacker .profile-detail {
+  background: rgba(2, 14, 8, 0.6) !important;
+  border-color: rgba(57, 255, 111, 0.16) !important;
+}
+
+body.theme-hacker .stat-card::after {
+  background: rgba(0, 255, 102, 0.14) !important;
+}
+
+/* Соединение и статусы */
+body.theme-hacker .connection-status {
+  background: rgba(0, 255, 102, 0.08) !important;
+  border-color: rgba(57, 255, 111, 0.3) !important;
+  color: #7cffab !important;
+}
+
+body.theme-hacker .bot-start {
+  background: linear-gradient(135deg, rgba(0, 200, 83, 0.35), rgba(0, 255, 102, 0.12)) !important;
+  border-color: rgba(57, 255, 111, 0.55) !important;
+  color: #7cffab !important;
+}
+
+body.theme-hacker .console-acc {
+  background: rgba(2, 14, 8, 0.85) !important;
+}
+
+body.theme-hacker .console-acc-selected {
+  color: #7cffab !important;
+  border-color: rgba(57, 255, 111, 0.45) !important;
+}
+
+body.theme-hacker .console-acc .acc-live-text {
+  color: #7fd39c !important;
+}
+body.theme-hacker .console-acc .acc-live-text.online,
+body.theme-hacker .route-status-line .dot.online {
+  color: #52ff9a !important;
+}
+
+/* Вкладка «Путь» */
+body.theme-hacker .route-banner {
+  background:
+    radial-gradient(circle at 78% 22%, rgba(57, 255, 111, 0.3), transparent 40%),
+    linear-gradient(180deg, #031a0e 0%, #05301a 55%, #0a4a28 100%) !important;
+  border-color: rgba(57, 255, 111, 0.3) !important;
+}
+
+body.theme-hacker .route-peaks,
+body.theme-hacker .route-road,
+body.theme-hacker .route-snow {
+  filter: hue-rotate(95deg) saturate(0.9) brightness(0.85);
+}
+
+body.theme-hacker .route-avatar {
+  background: linear-gradient(135deg, #063c1d, #0a8a45) !important;
+  border-color: rgba(57, 255, 111, 0.45) !important;
+  color: #d9ffe6 !important;
+}
+
+body.theme-hacker .route-pill,
+body.theme-hacker .route-subline {
+  background: rgba(2, 14, 8, 0.85) !important;
+  border-color: rgba(57, 255, 111, 0.4) !important;
+  color: #d9ffe6 !important;
+}
+
+body.theme-hacker .route-pill.moving {
+  color: #eaffef !important;
+  border-color: #3bff7e !important;
+}
+
+body.theme-hacker .route-badge {
+  color: #9fffc0 !important;
+  border-color: rgba(57, 255, 111, 0.4) !important;
+}
+
+body.theme-hacker .route-arrow {
+  color: #52ff9a !important;
+}
+
+/* Модальные окна и уведомления */
+body.theme-hacker .modal-overlay {
+  background: rgba(1, 8, 4, 0.78) !important;
+}
+
+body.theme-hacker .modal-box h2 {
+  color: #52ff9a !important;
+}
+
+body.theme-hacker .modal-box p {
+  color: #a9f5c5 !important;
+}
+
+body.theme-hacker .toast {
+  background: linear-gradient(135deg, rgba(4, 26, 14, 0.96), rgba(2, 12, 7, 0.96)) !important;
+  border-color: rgba(57, 255, 111, 0.45) !important;
+  color: #d9ffe6 !important;
+}
+
+body.theme-hacker .toast-progress {
+  background: #3bff7e !important;
+}
+
+/* Панель авторизации (#loginCard) намеренно оставлена без изменений */
+
+/* Переключатель тем */
+body.theme-hacker .theme-switcher select {
+  color: #c8ffe0 !important;
+}
+
+/* ===== END HACKER THEME ===== */
+
 /* Не показываем страницу до проверки авторизации */
 body:not(.app-ready) > .container {
   visibility: hidden;
@@ -3249,6 +3737,7 @@ supabaseClient
     <select id="themeSelect" onchange="changeTheme(this.value)">
   <option value="dark">🌙 Premium Dark</option>
   <option value="neon">⚡ Neon</option>
+  <option value="hacker">🟩 Hacker</option>
 </select>
   </div>
 </header>
@@ -8202,26 +8691,130 @@ function toggleSidebar() {
   );
 }
 
-function changeTheme(theme) {
-  const allowedThemes = ["dark", "neon"];
-  if (!allowedThemes.includes(theme)) return;
+const THEMES = ["dark", "neon", "hacker"];
+const DEFAULT_THEME = "hacker";
+const THEME_VERSION_KEY = "brManagerThemeVersion";
+const THEME_VERSION = "hacker-1";
 
-  document.body.classList.remove("theme-dark", "theme-light", "theme-neon");
+let matrixRainFrame = null;
+let matrixRainHandler = null;
+
+function stopMatrixRain() {
+  if (matrixRainFrame) {
+    cancelAnimationFrame(matrixRainFrame);
+    matrixRainFrame = null;
+  }
+  if (matrixRainHandler) {
+    window.removeEventListener("resize", matrixRainHandler);
+    matrixRainHandler = null;
+  }
+  const canvas = document.getElementById("matrixRain");
+  if (canvas) {
+    const ctx = canvas.getContext("2d");
+    if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    canvas.style.display = "";
+  }
+}
+
+function startMatrixRain() {
+  let canvas = document.getElementById("matrixRain");
+  if (!canvas) {
+    canvas = document.createElement("canvas");
+    canvas.id = "matrixRain";
+    canvas.setAttribute("aria-hidden", "true");
+    document.body.insertBefore(canvas, document.body.firstChild);
+  }
+  if (matrixRainFrame) return;
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const glyphs = "アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン0123456789ABCDEF";
+  const fontSize = window.innerWidth < 700 ? 14 : 18;
+  let columns = [];
+  let speeds = [];
+  let width = 0;
+  let height = 0;
+  let lastTime = 0;
+
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+    const count = Math.max(1, Math.ceil(width / fontSize));
+    columns = new Array(count);
+    speeds = new Array(count);
+    for (let i = 0; i < count; i++) {
+      columns[i] = -Math.random() * 40;
+      speeds[i] = 0.45 + Math.random() * 0.65;
+    }
+    ctx.fillStyle = "#010805";
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  resize();
+  matrixRainHandler = resize;
+  window.addEventListener("resize", matrixRainHandler);
+
+  function tick(now) {
+    matrixRainFrame = requestAnimationFrame(tick);
+    if (now - lastTime < 33) return;
+    lastTime = now;
+
+    ctx.fillStyle = "rgba(1, 8, 5, 0.09)";
+    ctx.fillRect(0, 0, width, height);
+    ctx.font = "700 " + fontSize + "px Consolas, 'Courier New', monospace";
+    ctx.textBaseline = "top";
+
+    for (let i = 0; i < columns.length; i++) {
+      const x = i * fontSize;
+      const y = columns[i] * fontSize;
+      const glyph = glyphs.charAt(Math.floor(Math.random() * glyphs.length));
+      if (y > -fontSize && y < height + fontSize) {
+        const isHead = Math.random() > 0.9;
+        ctx.fillStyle = isHead ? "#d8ffe6" : "#1cff6b";
+        ctx.shadowColor = "rgba(0, 255, 102, 0.85)";
+        ctx.shadowBlur = isHead ? 9 : 5;
+        ctx.fillText(glyph, x, y);
+      }
+      columns[i] += speeds[i];
+      if (y > height + fontSize * 2 && Math.random() > 0.965) {
+        columns[i] = -Math.random() * 30;
+        speeds[i] = 0.45 + Math.random() * 0.65;
+      }
+    }
+    ctx.shadowBlur = 0;
+  }
+
+  matrixRainFrame = requestAnimationFrame(tick);
+}
+
+function applyTheme(theme) {
+  document.body.classList.remove("theme-dark", "theme-light", "theme-neon", "theme-hacker");
   document.body.classList.add("theme-" + theme);
+  if (theme === "hacker") startMatrixRain();
+  else stopMatrixRain();
+  const selector = document.getElementById("themeSelect");
+  if (selector) selector.value = theme;
+}
 
+function changeTheme(theme) {
+  if (!THEMES.includes(theme)) return;
   localStorage.setItem("brManagerTheme", theme);
+  localStorage.setItem(THEME_VERSION_KEY, THEME_VERSION);
+  applyTheme(theme);
 }
 
 function loadTheme() {
-  const savedTheme = localStorage.getItem("brManagerTheme") || "dark";
-  const allowedThemes = ["dark", "neon"];
-  const theme = allowedThemes.includes(savedTheme) ? savedTheme : "dark";
-
-  document.body.classList.remove("theme-dark", "theme-light", "theme-neon");
-  document.body.classList.add("theme-" + theme);
-
-  const selector = document.getElementById("themeSelect");
-  if (selector) selector.value = theme;
+  let savedTheme = localStorage.getItem("brManagerTheme");
+  // После обновления сайта все пользователи один раз получают тему Hacker.
+  // Дальше выбор сохраняется: пользователь может сменить тему в любое время.
+  if (localStorage.getItem(THEME_VERSION_KEY) !== THEME_VERSION) {
+    savedTheme = DEFAULT_THEME;
+    localStorage.setItem("brManagerTheme", savedTheme);
+    localStorage.setItem(THEME_VERSION_KEY, THEME_VERSION);
+  }
+  const theme = THEMES.includes(savedTheme) ? savedTheme : DEFAULT_THEME;
+  applyTheme(theme);
 }
 
 loadTheme();
