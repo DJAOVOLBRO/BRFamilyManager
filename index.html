@@ -5131,6 +5131,7 @@ async function toggleAccountStatus(index) {
 
   consoleAccountId = account.id;
   localStorage.setItem("br_console_account_id", String(account.id));
+  pushPanelState("console_account_id", consoleAccountId);
 
   save();
   log("Статус аккаунта " + account.nickname + ": " + data.status);
@@ -6646,6 +6647,133 @@ async function loadBotLogsFromSupabase() {
 let botLiveChatLastId = 0;
 let consoleAccountId = Number(localStorage.getItem("br_console_account_id") || 1);
 
+// ---- Синхронизация данных панели между устройствами (Supabase: panel_state) ----
+const PANEL_STATE_KEYS = ["saved_points", "route_points", "console_account_id"];
+let panelStateSyncReady = false;
+let panelStateSyncBusy = false;
+
+async function fetchPanelState() {
+  if (!currentUserId) return null;
+  try {
+    const { data, error } = await supabaseClient
+      .from("panel_state")
+      .select("key, value")
+      .eq("user_id", currentUserId)
+      .in("key", PANEL_STATE_KEYS);
+    if (error) { console.warn("panel_state read:", error.message); return null; }
+    const map = {};
+    (data || []).forEach(r => { map[r.key] = r.value; });
+    return map;
+  } catch (e) { console.warn("panel_state read:", e); return null; }
+}
+
+async function pushPanelState(key, value) {
+  if (!currentUserId || !panelStateSyncReady) return;
+  try {
+    const { error } = await supabaseClient
+      .from("panel_state")
+      .upsert({ user_id: currentUserId, key, value, updated_at: new Date().toISOString() }, { onConflict: "user_id,key" });
+    if (error) console.warn("panel_state write:", error.message);
+  } catch (e) { console.warn("panel_state write:", e); }
+}
+
+function applyPanelStateLocally(changedKeys) {
+  if (changedKeys.has("saved_points") || changedKeys.has("route_points") || changedKeys.has("console_account_id")) {
+    if (typeof renderSavedPoints === "function") renderSavedPoints();
+    renderConsoleAccounts();
+    renderRouteCards();
+  }
+  if (changedKeys.has("console_account_id")) {
+    loadConsoleStatus();
+    loadBotLiveStatus();
+  }
+}
+
+async function initPanelStateSync() {
+  const cloud = await fetchPanelState();
+  if (!cloud) return false; // таблицы panel_state нет — работаем как раньше
+  panelStateSyncReady = true;
+  const changed = new Set();
+
+  // Сохранённые точки
+  const localSaved = getConsoleSavedPoints();
+  if (Array.isArray(cloud.saved_points)) {
+    if (JSON.stringify(cloud.saved_points) !== JSON.stringify(localSaved)) {
+      localStorage.setItem("br_savedPoints", JSON.stringify(cloud.saved_points));
+      changed.add("saved_points");
+    }
+  } else if (localSaved.length) {
+    await pushPanelState("saved_points", localSaved); // переносим точки с ПК в облако
+  } else {
+    await pushPanelState("saved_points", []);
+  }
+
+  // Привязка точек к аккаунтам
+  let localMap = getRoutePointMap();
+  if (cloud.route_points && typeof cloud.route_points === "object" && !Array.isArray(cloud.route_points)) {
+    if (JSON.stringify(cloud.route_points) !== JSON.stringify(localMap)) {
+      localStorage.setItem("br_route_points", JSON.stringify(cloud.route_points));
+      changed.add("route_points");
+    }
+  } else if (Object.keys(localMap).length) {
+    await pushPanelState("route_points", localMap);
+  } else {
+    await pushPanelState("route_points", {});
+  }
+
+  // Выбранный для консоли аккаунт
+  if (cloud.console_account_id != null && cloud.console_account_id !== "") {
+    if (String(consoleAccountId) !== String(cloud.console_account_id)) {
+      consoleAccountId = Number(cloud.console_account_id);
+      localStorage.setItem("br_console_account_id", String(consoleAccountId));
+      changed.add("console_account_id");
+    }
+  } else {
+    await pushPanelState("console_account_id", consoleAccountId);
+  }
+
+  applyPanelStateLocally(changed);
+  return true;
+}
+
+async function refreshPanelStateFromCloud() {
+  if (!currentUserId || !panelStateSyncReady || panelStateSyncBusy) return;
+  panelStateSyncBusy = true;
+  try {
+    const cloud = await fetchPanelState();
+    if (!cloud) return;
+    const changed = new Set();
+
+    if (Array.isArray(cloud.saved_points)) {
+      const localStr = localStorage.getItem("br_savedPoints") || "[]";
+      const cloudStr = JSON.stringify(cloud.saved_points);
+      if (localStr !== cloudStr) {
+        localStorage.setItem("br_savedPoints", cloudStr);
+        changed.add("saved_points");
+      }
+    }
+    if (cloud.route_points && typeof cloud.route_points === "object" && !Array.isArray(cloud.route_points)) {
+      const localStr = localStorage.getItem("br_route_points") || "{}";
+      const cloudStr = JSON.stringify(cloud.route_points);
+      if (localStr !== cloudStr) {
+        localStorage.setItem("br_route_points", cloudStr);
+        changed.add("route_points");
+      }
+    }
+    if (cloud.console_account_id != null && cloud.console_account_id !== "" &&
+        String(consoleAccountId) !== String(cloud.console_account_id)) {
+      consoleAccountId = Number(cloud.console_account_id);
+      localStorage.setItem("br_console_account_id", String(consoleAccountId));
+      changed.add("console_account_id");
+    }
+    applyPanelStateLocally(changed);
+  } catch (e) {
+    console.warn("refreshPanelStateFromCloud:", e);
+  } finally {
+    panelStateSyncBusy = false;
+  }
+}
+
 async function loadBotLiveStatus() {
   try {
     const { data, error } = await supabaseRead
@@ -7119,6 +7247,7 @@ async function deleteProxy(id) {
 function selectConsoleAccount(accountId) {
   consoleAccountId = Number(accountId);
   localStorage.setItem("br_console_account_id", String(accountId));
+  pushPanelState("console_account_id", consoleAccountId);
   renderConsoleAccounts();
   loadConsoleStatus();
   loadConsoleLog();
@@ -7179,6 +7308,7 @@ function setAccountSavedPoint(accountId, idx) {
     map[String(accountId)] = Number(idx);
   }
   localStorage.setItem("br_route_points", JSON.stringify(map));
+  pushPanelState("route_points", map);
   renderConsoleAccounts();
   renderRouteCards();
 }
@@ -7476,6 +7606,7 @@ function startConsolePolling() {
   setInterval(loadConsoleLog, 2000);
   setInterval(loadAllLiveStatuses, 2000);
   setInterval(loadAccountProxies, 5000);
+  setInterval(refreshPanelStateFromCloud, 5000);
 }
 
 
@@ -8815,12 +8946,18 @@ presenceInterval = setInterval(() => {
       botPassword: account.bot_password || ""
     }));
 
+  if (!accounts.some(a => String(a.id) === String(consoleAccountId))) {
+    consoleAccountId = accounts.length ? Number(accounts[0].id) : 0;
+    try { localStorage.setItem("br_console_account_id", String(consoleAccountId)); } catch (e) {}
+  }
+
   save();
   renderAccounts();
   renderAssignments();
 
   await loadPointsFromSupabase();
   await loadFavoritePoints();
+  await initPanelStateSync();
   renderConsoleAccounts();
   renderRouteCards();
   await loadLogsFromSupabase();
@@ -9452,6 +9589,7 @@ showToast("Black Russia Manager запущен!", "success");
 
         function setSavedPoints(points) {
           localStorage.setItem("br_savedPoints", JSON.stringify(points));
+          if (typeof pushPanelState === "function") pushPanelState("saved_points", points);
         }
 
         function renderSavedPoints() {
