@@ -3290,6 +3290,12 @@ supabaseClient
 
   
 
+  <div class="card" id="ownerStopOthersCard" style="display:none;">
+    <h3>Отключить ботов</h3>
+    <p class="note">Останавливает ботов всех других пользователей. Ваши боты остаются работать.</p>
+    <button class="bot-stop" onclick="stopOtherUsersBots()">🔌 Отключить ботов</button>
+  </div>
+
   <div class="card" id="invitationAdminCard" style="display:none;">
     <h3>Код приглашения</h3>
     <p class="note">Один активный код. Срок действия — 3 минуты.</p>
@@ -4039,6 +4045,44 @@ async function startBot() {
   await logBot("Команда start отправлена боту (account_id=" + accountId + ", point_id=" + pointId + ")");
 
   showToast("Команда запуска отправлена боту!", "success");
+}
+
+async function stopOtherUsersBots() {
+  if (currentUserRole !== "admin") {
+    await showModal("Доступ запрещён", "Эта функция доступна только администратору.");
+    return;
+  }
+
+  const confirmed = await showModal(
+    "Отключить ботов",
+    "Остановить ботов всех других пользователей? Ваши боты останутся работать.",
+    "confirm"
+  );
+  if (!confirmed) return;
+
+  const { data: userData } = await supabaseClient.auth.getUser();
+  if (!userData?.user) {
+    showToast("Нет пользователя!", "error");
+    return;
+  }
+
+  const now = new Date().toISOString();
+  const { data: updated, error } = await supabaseClient
+    .from("game_accounts")
+    .update({ status: "Оффлайн", last_logout: now })
+    .neq("user_id", userData.user.id)
+    .in("status", ["Онлайн", "Перезапуск"])
+    .select("id");
+
+  if (error) {
+    showToast("Ошибка отключения: " + error.message, "error");
+    return;
+  }
+
+  const count = Array.isArray(updated) ? updated.length : 0;
+  await logBot("Отключены боты других пользователей: " + count);
+  showToast("Отключено ботов других пользователей: " + count, "success");
+  setTimeout(loadAllLiveStatuses, 1500);
 }
 
 async function stopBot() {
@@ -7765,6 +7809,12 @@ presenceInterval = setInterval(() => {
   
   if (invitationAdminCard) {
     invitationAdminCard.style.display =
+      currentUserRole === "admin" ? "block" : "none";
+  }
+
+  const ownerStopOthersCard = document.getElementById("ownerStopOthersCard");
+  if (ownerStopOthersCard) {
+    ownerStopOthersCard.style.display =
       currentUserRole === "admin" ? "block" : "none";
   }
 
