@@ -8340,4 +8340,19 @@ showToast("Black Russia Manager запущен!", "success");
 </script>
 <script src="bot-live.js"></script>
 </body>
-</html>
+</htmlfunction showNearbyPlayers(accountId) {
+  const live = liveBotStatuses[String(accountId)];
+  if (!live || !isAccountLiveOnline(live)) {
+    showModal("Игроки рядом", "Бот не в сети");
+    return;
+  }
+  const players = Array.isArray(live.nearby_players) ? live.nearby_players : [];
+  if (!players.length) {
+    showModal("Игроки рядом (100 м)", "Игроков в радиусе 100 м нет");
+    return;
+  }
+  const msg = players.map(p => `${p.name || "?"} — ${Number(p.distance).toFixed(1)} м`).join(", ");
+  showModal("Игроки рядом (100 м)", msg);
+}
+
+>
