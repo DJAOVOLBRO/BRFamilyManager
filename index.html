@@ -5749,7 +5749,7 @@ async function loadRunningBots() {
           <span style="color:${s.running ? '#4ade80' : '#facc15'}; font-size:12px;">${s.running ? '🟢 Онлайн · движется' : '🟡 Онлайн · стоит'}</span>
         </div>
         <div style="font-size:12px; color:#aab2c0; margin-top:4px;">
-          ID: ${safe(s.player_id ?? "—")} · HP: ${safe(hp)} · Деньги: ${safe(money)} · Интерьер: ${safe(interior)} · Пинг: <b style="color:#fff;">${safe(ping)} мс</b>${getAccountState(s) ? " · " + accountStateLabel(getAccountState(s), getBanReason(s)) : ""}
+          ID: ${safe(s.player_id ?? "—")} · HP: ${safe(hp)} · Деньги: ${safe(money)} · Интерьер: ${safe(interior)} · Пинг: <b style="color:#fff;">${safe(ping)} мс</b>${getAccountState(s) ? " · " + (getAccountState(s) === "ban" ? "Бан" : "Деморган") : ""}
         </div>
         <div style="font-size:12px; color:#aab2c0;">
           Координаты: ${safe(x)}, ${safe(y)}, ${safe(z)} · Пинг: <b style="color:#fff;">${safe(ping)} мс</b>
@@ -6008,6 +6008,7 @@ async function loadAllLiveStatuses() {
       map[String(key)] = s;
     });
     liveBotStatuses = map;
+    try { console.log("liveBotStatuses sample:", Object.values(map)[0]); } catch(e) {}
     renderAccounts();
     renderConsoleAccounts();
     renderRouteCards();
@@ -7503,7 +7504,6 @@ function showSection(sectionId, button = null) {
 if (window.innerWidth <= 850) {
   document.querySelector(".sidebar")?.classList.remove("open");
   document.querySelector(".sidebar-overlay")?.classList.remove("active");
-  document.body.classList.remove("sidebar-open");
 }
   window.scrollTo(0, 0);
 }
@@ -7936,48 +7936,15 @@ async function login() {
 
     message.textContent = "Выполняется вход...";
 
-    // Прямой запрос к Supabase Auth, чтобы увидеть реальную ошибку/таймаут.
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
-    let json = null;
-    let httpStatus = 0;
-    try {
-        const res = await fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "apikey": SUPABASE_KEY
-            },
-            body: JSON.stringify({ email: email, password: password }),
-            signal: controller.signal
-        });
-        clearTimeout(timer);
-        httpStatus = res.status;
-        json = await res.json().catch(() => null);
-        if (!res.ok) {
-            const msg = (json && (json.error_description || json.msg || json.error)) || ("HTTP " + res.status);
-            console.error("auth http error:", res.status, json);
-            message.textContent = "Ошибка входа: " + msg;
-            return;
-        }
-    } catch (e) {
-        clearTimeout(timer);
-        console.error("auth fetch error:", e);
-        message.textContent = "Ошибка входа: " + (e && e.name === "AbortError" ? "Таймаут входа (15 с)" : (e && e.message ? e.message : e));
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+    });
+
+    if (error) {
+        message.textContent = "Ошибка входа: " + error.message;
         return;
     }
-
-    // Сохраняем сессию в клиенте.
-    try {
-        await supabaseClient.auth.setSession({
-            access_token: json.access_token,
-            refresh_token: json.refresh_token
-        });
-    } catch (e) {
-        console.error("setSession error:", e);
-    }
-
-    const data = { user: json.user || null };
 
     document.getElementById("loginCard").style.display = "none";
     document.getElementById("appContent").style.display = "block";
