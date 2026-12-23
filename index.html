@@ -2608,6 +2608,7 @@ body.theme-hacker #matrixRain {
   height: 100%;
   z-index: 0;
   pointer-events: none;
+  opacity: 0.38;
 }
 body.theme-hacker .container {
   position: relative;
@@ -8730,7 +8731,7 @@ function startMatrixRain() {
   if (!ctx) return;
 
   const glyphs = "アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブヅプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン0123456789ABCDEF";
-  const fontSize = window.innerWidth < 700 ? 14 : 18;
+  const fontSize = window.innerWidth < 700 ? 10 : 13;
   let columns = [];
   let speeds = [];
   let width = 0;
@@ -8745,7 +8746,7 @@ function startMatrixRain() {
     speeds = new Array(count);
     for (let i = 0; i < count; i++) {
       columns[i] = -Math.random() * 40;
-      speeds[i] = 0.45 + Math.random() * 0.65;
+      speeds[i] = 0.3 + Math.random() * 0.45;
     }
     ctx.fillStyle = "#010805";
     ctx.fillRect(0, 0, width, height);
@@ -8771,15 +8772,15 @@ function startMatrixRain() {
       const glyph = glyphs.charAt(Math.floor(Math.random() * glyphs.length));
       if (y > -fontSize && y < height + fontSize) {
         const isHead = Math.random() > 0.9;
-        ctx.fillStyle = isHead ? "#d8ffe6" : "#1cff6b";
-        ctx.shadowColor = "rgba(0, 255, 102, 0.85)";
-        ctx.shadowBlur = isHead ? 9 : 5;
+        ctx.fillStyle = isHead ? "rgba(150, 255, 190, 0.8)" : "rgba(40, 200, 100, 0.6)";
+        ctx.shadowColor = "rgba(0, 180, 80, 0.35)";
+        ctx.shadowBlur = isHead ? 5 : 2;
         ctx.fillText(glyph, x, y);
       }
       columns[i] += speeds[i];
       if (y > height + fontSize * 2 && Math.random() > 0.965) {
         columns[i] = -Math.random() * 30;
-        speeds[i] = 0.45 + Math.random() * 0.65;
+        speeds[i] = 0.3 + Math.random() * 0.45;
       }
     }
     ctx.shadowBlur = 0;
