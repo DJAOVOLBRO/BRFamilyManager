@@ -3,7 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>BR Family Manager</title>
+<link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:20px;background:#10131b;color:white;font-family:Arial,sans-serif}
@@ -6036,7 +6040,7 @@ async function loadProxies() {
     if (!list.length) { el.innerHTML = "<p class=\"note\">Прокси не добавлены.</p>"; return; }
     el.innerHTML = list.map(p => `
       <div class="item" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span style="flex:1;min-width:160px;"><b>${escapeHtml(p.label || "")}</b> ${escapeHtml(p.address)}</span>
+        <span style="flex:1;min-width:160px;"><b>${safe(p.label || "")}</b> ${safe(p.address)}</span>
         <span class="note">пинг: ${p.ping || 0} мс ${p.is_active ? "" : "(выкл)"}</span>
         <button class="secondary" style="width:auto;padding:6px 12px;" onclick="deleteProxy('${p.id}')">🗑</button>
       </div>
@@ -6283,7 +6287,7 @@ function renderConsoleAccounts() {
         <div class="console-acc-body">
           <div class="note">${accState ? `<b style="color:${accState === "ban" ? "#f87171" : "#fb923c"}">${stateLabel}</b> · ` : ""}${online ? safe(coords || "Бот в сети") : "Бот сейчас не в сети"}</div>
           <div class="note">Приняли: ${inv} · Отклонили: ${dec}</div>
-          <div class="note">Прокси: ${accountProxies[String(account.id)] ? escapeHtml(accountProxies[String(account.id)]) : "не назначен"}</div>
+          <div class="note">Прокси: ${accountProxies[String(account.id)] ? safe(accountProxies[String(account.id)]) : "не назначен"}</div>
           <select onchange="setAccountSavedPoint(${safe(account.id)}, this.value)">
             <option value="">Точка не выбрана</option>
             ${savedPoints.map((p, i) => `
