@@ -70,9 +70,6 @@
     card.className = "card";
     card.id = "brLiveCard";
     card.innerHTML = [
-      '<h2>🛰 Прямая связь с ботом</h2>',
-      '<div class="bot-status-line"><p>Связь:',
-      '<span id="brLiveState" class="bot-status offline">Нет данных</span></p></div>',
       '<p class="note" id="brLiveInfo">Ждём первый отчёт от бота.</p>',
       '<div class="bot-controls">',
       '<button class="bot-start" onclick="brPanelStop()">■ Остановить движение</button>',
