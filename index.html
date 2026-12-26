@@ -4337,48 +4337,6 @@ supabaseClient
     <p style="color:#aab2c0; font-size:12px; margin-top:8px;">Бот использует MoveToCoord. Скорость зависит от сервера.</p>
   </div>
 
-  <div class="card">
-    <h2>Управление ботом</h2>
-
-    <p class="bot-status-line">
-      Статус бота:
-      <span id="botStatus" class="bot-status offline">Ожидание...</span>
-    </p>
-
-    <div class="bot-controls">
-      <button class="bot-start" onclick="startBot()">
-        <span>▶</span> Запустить бота
-      </button>
-
-      <button class="bot-stop" onclick="stopBot()">
-        <span>■</span> Остановить бота
-      </button>
-    </div>
-
-  
-  </div>
-
-  <!-- Live-статус бота -->
-  <div class="card">
-    <h2>🤖 Статус бота (live)</h2>
-    <p class="note">Данные из Supabase (обновляются каждые 2 сек).</p>
-    <div id="botLiveStatus" class="item">Загрузка...</div>
-    <div id="botLiveStats" style="margin-top:8px;"></div>
-  </div>
-
-  <!-- Панель запущенных ботов -->
-  <div class="card">
-    <h2>🤖 Боты онлайн</h2>
-    <p class="note">Список ботов, которые сейчас онлайн. Обновляется каждые 2 сек.</p>
-    <div id="runningBotsList" style="max-height:400px;overflow:auto;">Загрузка...</div>
-  </div>
-
-  <div class="card">
-    <h2>💬 Чат бота (live)</h2>
-    <p class="note">Сообщения сервера и чата бота.</p>
-    <div id="botLiveChat" style="max-height:320px;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;">Загрузка...</div>
-  </div>
-
 </section>
 
 <!-- Игровая консоль -->
@@ -4470,18 +4428,6 @@ supabaseClient
       </div>
     </div>
 
-    <div class="card" id="proxyPoolCard">
-      <h2>🌐 Пул прокси (для ботов)</h2>
-      <p class="note">При входе аккаунта в игру бот получает свободный прокси с минимальным пингом; после выхода прокси освобождается.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-        <input id="proxyLabel" placeholder="Название (необязательно)" style="flex:1;min-width:120px;" />
-        <input id="proxyAddress" placeholder="host:port или host:port:login:pass" style="flex:2;min-width:200px;" />
-        <input id="proxyPing" type="number" placeholder="пинг (мс)" style="width:100px;" />
-        <button onclick="addProxy()" style="width:auto;padding:12px 18px;">➕ Добавить</button>
-      </div>
-      <div id="proxyList">Загрузка прокси...</div>
-    </div>
-
     <h3>Зарегистрированные пользователи</h3>
     <div id="adminUsers">Загрузка пользователей...</div>
 
@@ -4503,7 +4449,6 @@ supabaseClient
 
 <script>
 let accounts = JSON.parse(localStorage.getItem("br_accounts") || "[]");
-let accountProxies = {};
 let points = JSON.parse(localStorage.getItem("br_points") || "[]");
 let logs = JSON.parse(localStorage.getItem("br_logs") || "[]");
 let botLogs = JSON.parse(localStorage.getItem("br_botLogs") || "[]");
@@ -7167,17 +7112,6 @@ async function refreshAccountCounts() {
   } catch (e) { console.error("refreshAccountCounts:", e); }
 }
 
-async function loadAccountProxies() {
-  try {
-    const { data, error } = await supabaseClient
-      .from("game_accounts")
-      .select("id, proxy");
-    if (error || !data) return;
-    accountProxies = {};
-    data.forEach(r => { accountProxies[String(r.id)] = r.proxy; });
-  } catch (e) { console.error("loadAccountProxies:", e); }
-}
-
 async function loadAllLiveStatuses() {
   try {
     const { data, error } = await supabaseRead
@@ -7198,50 +7132,6 @@ async function loadAllLiveStatuses() {
   } catch (e) {
     console.error("loadAllLiveStatuses:", e);
   }
-}
-
-async function loadProxies() {
-  try {
-    const { data, error } = await supabaseClient
-      .from("proxies")
-      .select("*")
-      .order("ping", { ascending: true });
-    if (error) { console.error("loadProxies:", error); return; }
-    const list = data || [];
-    const el = document.getElementById("proxyList");
-    if (!el) return;
-    if (!list.length) { el.innerHTML = "<p class=\"note\">Прокси не добавлены.</p>"; return; }
-    el.innerHTML = list.map(p => `
-      <div class="item" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span style="flex:1;min-width:160px;"><b>${safe(p.label || "")}</b> ${safe(p.address)}</span>
-        <span class="note">пинг: ${p.ping || 0} мс ${p.is_active ? "" : "(выкл)"}</span>
-        <button class="secondary" style="width:auto;padding:6px 12px;" onclick="deleteProxy('${p.id}')">🗑</button>
-      </div>
-    `).join("");
-  } catch (e) { console.error("loadProxies:", e); }
-}
-
-async function addProxy() {
-  const label = (document.getElementById("proxyLabel").value || "").trim();
-  const address = (document.getElementById("proxyAddress").value || "").trim();
-  const ping = parseInt(document.getElementById("proxyPing").value || "0", 10) || 0;
-  if (!address) { showToast("Укажи адрес прокси!", "error"); return; }
-  const { error } = await supabaseClient
-    .from("proxies")
-    .insert([{ label: label || null, address, ping, is_active: true }]);
-  if (error) { showToast("Ошибка добавления: " + error.message, "error"); return; }
-  document.getElementById("proxyLabel").value = "";
-  document.getElementById("proxyAddress").value = "";
-  document.getElementById("proxyPing").value = "";
-  showToast("Прокси добавлен", "success");
-  await loadProxies();
-}
-
-async function deleteProxy(id) {
-  const { error } = await supabaseClient.from("proxies").delete().eq("id", id);
-  if (error) { showToast("Ошибка удаления: " + error.message, "error"); return; }
-  showToast("Прокси удалён", "success");
-  await loadProxies();
 }
 
 function selectConsoleAccount(accountId) {
@@ -7472,7 +7362,6 @@ function renderConsoleAccounts() {
           <div class="note">🚉 Ближайший вокзал: ${safe(stationText)}</div>
           <div class="note">👥 Игроки рядом (100 м): ${s && Array.isArray(s.nearby_players) && s.nearby_players.length ? s.nearby_players.map(p => `${safe(p.name || "?")} — ${Number(p.distance).toFixed(1)} м`).join(", ") : (s && Array.isArray(s.nearby_players) ? "никого" : "нет данных")}</div>
           <div class="note">Приняли: ${inv} · Отклонили: ${dec}</div>
-          <div class="note">Прокси: ${accountProxies[String(account.id)] ? safe(accountProxies[String(account.id)]) : "не назначен"}</div>
           <select onchange="setAccountSavedPoint(${safe(account.id)}, this.value)">
             <option value="">Точка не выбрана</option>
             ${savedPoints.map((p, i) => `
@@ -7600,12 +7489,9 @@ function startConsolePolling() {
   loadConsoleStatus();
   loadConsoleLog();
   loadAllLiveStatuses();
-  loadAccountProxies();
-  loadProxies();
   setInterval(loadConsoleStatus, 2000);
   setInterval(loadConsoleLog, 2000);
   setInterval(loadAllLiveStatuses, 2000);
-  setInterval(loadAccountProxies, 5000);
   setInterval(refreshPanelStateFromCloud, 5000);
 }
 
@@ -8687,9 +8573,6 @@ function showSection(sectionId, button = null) {
 
   if (sectionId === "accountsManageSection" && typeof renderConsoleAccounts === "function") {
     try { renderConsoleAccounts(); } catch (e) {}
-  }
-  if (sectionId === "adminSection") {
-    try { loadProxies(); } catch (e) {}
   }
   if (sectionId === "botSection") {
     setTimeout(() => {
