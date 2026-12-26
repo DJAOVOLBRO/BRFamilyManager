@@ -8227,7 +8227,28 @@ if (!Array.isArray(data)) {
   );
   return;
 }
-  points = data.map(point => ({
+
+  // Видимость точек: точки, созданные привилегированными пользователями
+  // (admin / admin_helper), видны всем; точки, созданные обычными
+  // пользователями, видны только их создателю.
+  const userIds = [...new Set(data.map(p => p.user_id).filter(Boolean))];
+  const roleMap = {};
+  if (userIds.length) {
+    const { data: profs } = await supabaseClient
+      .from("profiles")
+      .select("id, role")
+      .in("id", userIds);
+    (profs || []).forEach(p => { roleMap[p.id] = p.role; });
+  }
+
+  const visible = data.filter(p => {
+    const role = roleMap[p.user_id];
+    const isPrivileged = role === "admin" || role === "admin_helper";
+    if (isPrivileged) return true;
+    return p.user_id === currentUserId;
+  });
+
+  points = visible.map(point => ({
     id: String(point.id),
     user_id: point.user_id,
     name: point.name,
