@@ -62,54 +62,9 @@
   }
 
   function buildCard() {
-    const section = document.getElementById("botSection");
-
-    if (!section || document.getElementById("brLiveCard")) return;
-
-    const card = document.createElement("div");
-    card.className = "card";
-    card.id = "brLiveCard";
-    card.innerHTML = [
-      '<p class="note" id="brLiveInfo">Ждём первый отчёт от бота.</p>',
-      '<div class="bot-controls">',
-      '<button class="bot-start" onclick="brPanelStop()">■ Остановить движение</button>',
-      '</div>',
-
-      '<h3>Написать в чат</h3>',
-      '<input id="brChatText" placeholder="Текст или команда с /">',
-      '<button onclick="brPanelChat()">Отправить</button>',
-      '<button class="secondary" onclick="brPanelFamMenu()">/fammenu</button>',
-
-      '<h3>Идти к координатам</h3>',
-      '<input id="brMoveX" placeholder="X">',
-      '<input id="brMoveY" placeholder="Y">',
-      '<input id="brMoveZ" placeholder="Z">',
-      '<button onclick="brPanelMove()">Идти</button>',
-
-      '<h3>Пригласить в семью</h3>',
-      '<input id="brInviteTarget" placeholder="ID игрока или ник рядом">',
-      '<button onclick="brPanelInvite()">Пригласить</button>',
-
-      '<h3>Диалог и кнопки</h3>',
-      '<p class="note" id="brLiveDialog">Диалог: нет</p>',
-      '<button class="secondary" onclick="brPanelDialog(0)">Кнопка 1, строка 0</button>',
-      '<button class="secondary" onclick="brPanelDialog(1)">Кнопка 2, строка 1</button>',
-
-      '<h3>Чат бота</h3>',
-      '<div id="brChatLog" class="note">Пока пусто.</div>'
-    ].join("");
-
-    section.appendChild(card);
-
-    const chatField = document.getElementById("brChatText");
-    if (chatField) {
-      chatField.addEventListener("keydown", function (e) {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          brPanelChat();
-        }
-      });
-    }
+    // Карточка убрана из вкладки «Управление ботом»: все функции
+    // остаются доступны из других разделов сайта.
+    return;
   }
 
   async function refreshStatus() {
