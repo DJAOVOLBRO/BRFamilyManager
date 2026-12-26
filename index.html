@@ -6761,6 +6761,7 @@ async function loadBotLiveStatus() {
         `ник: <b>${safe(s.nick || "—")}</b> · ` +
         `ID: ${safe(s.player_id ?? "—")} · ` +
         `HP: ${safe(s.health ?? "—")} · ` +
+        `аптечки: ${safe(s.medkits ?? "—")} · ` +
         `броня: ${safe(s.armour ?? "—")} · ` +
         `деньги: ${safe(s.money ?? "—")} · ` +
         `пинг: ${safe(s.ping ?? "—")} · ` +
@@ -6964,6 +6965,7 @@ async function loadConsoleStatus() {
         " · " + (s.running ? "движется" : "стоит") +
         " · ник: " + safe(s.nick || "—") +
         " · HP: " + safe(s.health ?? "—") +
+        " · аптечки: " + safe(s.medkits ?? "—") +
         " · броня: " + safe(s.armour ?? "—") +
         " · деньги: " + safe(s.money ?? "—") +
         " · пинг: " + safe(s.ping ?? "—");
