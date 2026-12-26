@@ -2503,6 +2503,82 @@ button[onclick*="togglePass"]:hover {
 }
 
 
+/* ===== THEMED CUSTOM SELECT (dropdown) ===== */
+:root, body {
+  --ts-bg: rgba(15, 23, 42, 0.65);
+  --ts-menu-bg: #172033;
+  --ts-text: #ffffff;
+  --ts-border: rgba(255, 255, 255, 0.2);
+  --ts-hover: rgba(96, 165, 250, 0.18);
+  --ts-selected: rgba(96, 165, 250, 0.32);
+  --ts-accent: #60a5fa;
+}
+body.theme-dark { --ts-bg: rgba(15,23,42,.65); --ts-menu-bg:#172033; --ts-text:#fff; --ts-border:rgba(255,255,255,.2); --ts-hover:rgba(96,165,250,.18); --ts-selected:rgba(96,165,250,.32); --ts-accent:#60a5fa; }
+body.theme-neon { --ts-bg:#160025; --ts-menu-bg:#160025; --ts-text:#fff; --ts-border:#d000ff; --ts-hover:rgba(208,0,255,.2); --ts-selected:rgba(208,0,255,.35); --ts-accent:#d000ff; }
+body.theme-hacker { --ts-bg:rgba(2,14,8,.92); --ts-menu-bg:#02120a; --ts-text:#c8ffe0; --ts-border:rgba(57,255,111,.4); --ts-hover:rgba(0,255,102,.18); --ts-selected:rgba(0,255,102,.32); --ts-accent:#3bff7e; }
+body.theme-cyber { --ts-bg:rgba(8,12,34,.92); --ts-menu-bg:#0a0f28; --ts-text:#eef3ff; --ts-border:rgba(168,110,255,.4); --ts-hover:rgba(200,90,255,.18); --ts-selected:rgba(200,90,255,.32); --ts-accent:#ff5cf0; }
+
+.themed-select { position: relative; display: inline-block; width: 100%; vertical-align: top; }
+.theme-switcher .themed-select { min-width: 175px; width: auto; }
+.themed-select .ts-trigger {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--ts-border);
+  background: var(--ts-bg);
+  color: var(--ts-text);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  cursor: pointer;
+  outline: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: inherit;
+  transition: 0.2s ease;
+  box-sizing: border-box;
+}
+.themed-select .ts-trigger:hover,
+.themed-select.open .ts-trigger {
+  border-color: var(--ts-accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--ts-accent) 25%, transparent);
+}
+.themed-select .ts-label { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.themed-select .ts-arrow { opacity: .7; transition: transform .2s; }
+.themed-select.open .ts-arrow { transform: rotate(180deg); }
+.themed-select .ts-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 9999;
+  max-height: 260px;
+  overflow: auto;
+  padding: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--ts-border);
+  background: var(--ts-menu-bg);
+  color: var(--ts-text);
+  box-shadow: 0 10px 30px rgba(0,0,0,.45);
+  display: none;
+}
+.themed-select.open .ts-menu { display: block; }
+.themed-select .ts-option {
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  user-select: none;
+  transition: background .12s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.themed-select .ts-option:hover { background: var(--ts-hover); }
+.themed-select .ts-option.selected { background: var(--ts-selected); font-weight: 600; }
+.themed-select .ts-option.disabled { opacity: .5; pointer-events: none; }
+/* keep native select hidden but functional */
+select.themed-native-hidden { display: none !important; }
 /* ===== NEON THEME ===== */
 body.theme-neon {
   background: #080014 !important;
@@ -9511,6 +9587,7 @@ showToast("Black Russia Manager запущен!", "success");
           });
           if (typeof renderConsoleAccounts === "function") renderConsoleAccounts();
           if (typeof renderRouteCards === "function") renderRouteCards();
+          if (typeof syncThemedSelect === "function") syncThemedSelect("savedPointsSelect");
         }
 
         document.getElementById("savePointBtn").onclick = () => {
@@ -9557,5 +9634,98 @@ showToast("Black Russia Manager запущен!", "success");
         renderSavedPoints();
 </script>
 <script src="bot-live.js"></script>
+<script>
+(function() {
+  function closeAllThemed() {
+    document.querySelectorAll('.themed-select.open').forEach(function(w){ w.classList.remove('open'); });
+  }
+  document.addEventListener('click', closeAllThemed);
+
+  function enhanceSelect(select) {
+    if (!select || select.dataset.themed === '1') return;
+    select.dataset.themed = '1';
+    var wrapper = document.createElement('div');
+    wrapper.className = 'themed-select';
+    var inlineStyle = select.getAttribute('style') || '';
+    wrapper.style.cssText = inlineStyle;
+    select.removeAttribute('style');
+    select.style.display = 'none';
+    select.classList.add('themed-native-hidden');
+    if (select.parentNode) select.parentNode.insertBefore(wrapper, select);
+    wrapper.appendChild(select);
+
+    var trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'ts-trigger';
+    trigger.innerHTML = '<span class="ts-label"></span><span class="ts-arrow">▾</span>';
+    wrapper.appendChild(trigger);
+
+    var menu = document.createElement('div');
+    menu.className = 'ts-menu';
+    wrapper.appendChild(menu);
+
+    function syncTrigger() {
+      var sel = select.options[select.selectedIndex];
+      var label = trigger.querySelector('.ts-label');
+      if (label) label.textContent = sel ? sel.textContent : '';
+    }
+    function rebuild() {
+      menu.innerHTML = '';
+      Array.from(select.options).forEach(function(opt) {
+        var item = document.createElement('div');
+        item.className = 'ts-option' + (opt.value === select.value ? ' selected' : '');
+        item.textContent = opt.textContent;
+        item.dataset.value = opt.value;
+        if (opt.disabled) item.classList.add('disabled');
+        item.addEventListener('click', function(e) {
+          e.stopPropagation();
+          select.value = opt.value;
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+          closeAllThemed();
+          syncTrigger();
+        });
+        menu.appendChild(item);
+      });
+    }
+    function open() {
+      closeAllThemed();
+      rebuild();
+      syncTrigger();
+      wrapper.classList.add('open');
+    }
+    trigger.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (wrapper.classList.contains('open')) closeAllThemed();
+      else open();
+    });
+    syncTrigger();
+    select._themedSync = syncTrigger;
+  }
+
+  function enhanceAll(root) {
+    (root || document).querySelectorAll('select').forEach(enhanceSelect);
+  }
+  window.syncThemedSelect = function(id) {
+    var s = document.getElementById(id);
+    if (s && typeof s._themedSync === 'function') s._themedSync();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function(){ enhanceAll(); });
+  } else {
+    enhanceAll();
+  }
+  var obs = new MutationObserver(function(mutations) {
+    mutations.forEach(function(m) {
+      m.addedNodes.forEach(function(n) {
+        if (!n || n.nodeType !== 1) return;
+        if (n.tagName === 'SELECT') enhanceSelect(n);
+        if (n.querySelectorAll) n.querySelectorAll('select').forEach(enhanceSelect);
+      });
+    });
+  });
+  obs.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
