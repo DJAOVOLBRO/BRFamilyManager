@@ -6475,6 +6475,11 @@ function startActivityNotifications() {
       async (payload) => {
         const item = payload.new;
 
+        if (item && item.action === "bot_dialog") {
+          await loadActivityLogs();
+          return;
+        }
+
         showAdminNotification(
           "📢 Новое действие",
           (item.action || "Действие") +
@@ -6535,7 +6540,7 @@ async function loadNotificationCenter() {
   const { data: logs, error: logsError } = await supabaseClient
     .from("activity_logs")
     .select("id, user_id, action, details, created_at")
-    .not("action", "in", '("invite_log","bot_error","bot_warn","bot_lifecycle")')
+    .not("action", "in", '("invite_log","bot_error","bot_warn","bot_lifecycle","bot_dialog")')
     .order("created_at", { ascending: false })
     .limit(100);
 
@@ -6968,7 +6973,7 @@ async function loadLogsFromSupabase() {
   const { data, error } = await supabaseClient
     .from("activity_logs")
     .select("*")
-    .not("action", "in", '("invite_log","bot_error","bot_warn","bot_lifecycle")')
+    .not("action", "in", '("invite_log","bot_error","bot_warn","bot_lifecycle","bot_dialog")')
     .order("created_at", { ascending: false })
     .limit(100);
 
@@ -7622,6 +7627,190 @@ async function restockMedkits(accountId) {
   await logBot("Команда medkits отправлена (account_id=" + accId + ")");
 }
 
+let dialogsModalTimer = null;
+let dialogsModalBusy = false;
+let dialogsModalLastKey = "";
+let dialogsModalLastId = "";
+let dialogsModalWaitSince = 0;
+let dialogsModalWaitId = "";
+
+function closeAccountDialogs() {
+  const modal = document.getElementById("dialogsModal");
+  if (modal) modal.style.display = "none";
+  if (dialogsModalTimer) { clearInterval(dialogsModalTimer); dialogsModalTimer = null; }
+  window._dialogsModalAccountId = null;
+  dialogsModalLastKey = "";
+  dialogsModalLastId = "";
+  dialogsModalWaitSince = 0;
+  dialogsModalWaitId = "";
+}
+
+function dialogRowsFromInfo(info, style) {
+  const text = String(info || "").replace(/\r\n/g, "\n");
+  let rows = text.split("\n");
+  while (rows.length && rows[rows.length - 1] === "") rows.pop();
+  if (Number(style) === 5 && rows.length) rows = rows.slice(1);
+  return rows;
+}
+
+function isListDialogStyle(style) {
+  return [2, 4, 5].includes(Number(style));
+}
+
+async function sendDialogResponse(accountId, button, line, text) {
+  const { data: userData } = await supabaseClient.auth.getUser();
+  if (!userData?.user) { showToast("Нет пользователя!", "error"); return; }
+  const payload = { r: Number(button), l: Number(line) };
+  if (text !== undefined && text !== null && String(text) !== "") payload.i = String(text);
+  const { error } = await insertBotCommand(userData.user.id, accountId, "dialog", payload);
+  if (error) { showToast("Ошибка отправки: " + error.message, "error"); return; }
+  showToast("Ответ отправлен боту", "success");
+  dialogsModalWaitSince = Date.now();
+  dialogsModalWaitId = dialogsModalLastId;
+  setTimeout(() => openAccountDialogs(accountId, true), 400);
+}
+
+async function sendDialogCommand(accountId, inputId) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  const { data: userData } = await supabaseClient.auth.getUser();
+  if (!userData?.user) { showToast("Нет пользователя!", "error"); return; }
+  let text = input.value.trim();
+  if (!text) { showToast("Введите команду, например /mm", "warning"); return; }
+  if (!text.startsWith("/")) text = "/" + text;
+  const { error } = await insertBotCommand(userData.user.id, accountId, "cmd", { text: text });
+  if (error) { showToast("Ошибка отправки: " + error.message, "error"); return; }
+  input.value = "";
+  showToast("Команда " + text + " отправлена", "success");
+  dialogsModalWaitSince = Date.now();
+  dialogsModalWaitId = dialogsModalLastId;
+  setTimeout(() => openAccountDialogs(accountId, true), 500);
+}
+
+async function openAccountDialogs(accountId, refresh = false) {
+  const modal = document.getElementById("dialogsModal");
+  const titleEl = document.getElementById("dialogsModalTitle");
+  const bodyEl = document.getElementById("dialogsModalBody");
+  if (!modal || !bodyEl) return;
+  if (!refresh) {
+    modal.style.display = "flex";
+    window._dialogsModalAccountId = accountId;
+    dialogsModalLastKey = "";
+    dialogsModalLastId = "";
+    dialogsModalWaitSince = 0;
+    dialogsModalWaitId = "";
+    if (dialogsModalTimer) clearInterval(dialogsModalTimer);
+    dialogsModalTimer = setInterval(() => {
+      if (window._dialogsModalAccountId != null) {
+        openAccountDialogs(window._dialogsModalAccountId, true);
+      }
+    }, 1500);
+  } else {
+    accountId = window._dialogsModalAccountId;
+    if (accountId == null || modal.style.display === "none") return;
+  }
+  if (dialogsModalBusy) return;
+  dialogsModalBusy = true;
+
+  const lists = [];
+  if (typeof accounts !== "undefined" && Array.isArray(accounts)) lists.push(...accounts);
+  if (typeof userAccounts !== "undefined" && Array.isArray(userAccounts)) lists.push(...userAccounts);
+  const acc = lists.find(a => String(a.id) === String(accountId));
+  const nick = acc ? acc.nickname : null;
+  if (titleEl) titleEl.textContent = "📜 Диалоги сервера — " + (nick || ("аккаунт #" + accountId));
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("activity_logs")
+      .select("id, action, nickname, details, created_at")
+      .eq("action", "bot_dialog")
+      .order("created_at", { ascending: false })
+      .limit(200);
+
+    if (error) {
+      bodyEl.innerHTML = '<p class="note">Ошибка загрузки: ' + safe(error.message) + '</p>';
+      return;
+    }
+
+    const rows = (data || []).map(item => {
+      let info = {};
+      try { info = JSON.parse(item.details || "{}") || {}; } catch (e) { info = {}; }
+      return { item, info };
+    }).filter(({ item, info }) => {
+      if (info.account_id != null && String(info.account_id) === String(accountId)) return true;
+      return info.account_id == null && nick && item.nickname === nick;
+    });
+
+    const latestId = rows.length ? String(rows[0].item.id) : "none";
+    const waitExpired = !!(dialogsModalWaitSince && dialogsModalWaitId === latestId && Date.now() - dialogsModalWaitSince > 3000);
+    const latestKey = latestId + "|" + (waitExpired ? "wait" : "ok");
+    if (refresh && latestKey === dialogsModalLastKey) return;
+    dialogsModalLastKey = latestKey;
+    dialogsModalLastId = latestId;
+
+    const cmdHtml = `
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <input id="dialogsCmdInput" placeholder="Команда боту, например /mm" style="flex:1;min-width:170px;" onkeydown="if(event.key==='Enter'){event.preventDefault();sendDialogCommand(window._dialogsModalAccountId,'dialogsCmdInput');}">
+        <button class="secondary" onclick="sendDialogCommand(window._dialogsModalAccountId,'dialogsCmdInput')">▶ Отправить команду</button>
+      </div>`;
+
+    if (!rows.length) {
+      bodyEl.innerHTML = cmdHtml + '<p class="note">Диалогов пока нет. Отправьте боту команду выше, например /mm.</p>';
+      return;
+    }
+
+    const latest = rows[0];
+    const info = latest.info;
+    const style = info.style != null ? Number(info.style) : null;
+    const when = latest.item.created_at ? new Date(latest.item.created_at).toLocaleString("ru-RU") : "";
+    const title = info.title || "Диалог";
+    const text = info.info || "";
+    const listStyle = isListDialogStyle(style);
+    const dRows = listStyle ? dialogRowsFromInfo(text, style) : [];
+    const accNumeric = Number(accountId);
+    const rowButtons = dRows.map((row, idx) =>
+      `<button class="secondary" style="display:block;width:100%;text-align:left;margin:4px 0;" onclick="sendDialogResponse(${accNumeric}, 1, ${idx})">${safe(row || ("Пункт " + (idx + 1)))}</button>`
+    ).join("");
+    const b1 = info.button1 ? `<button class="bot-start" onclick="sendDialogResponse(${accNumeric}, 1, -1)">${safe(info.button1)}</button>` : "";
+    const b2 = info.button2 ? `<button class="secondary" onclick="sendDialogResponse(${accNumeric}, 0, -1)">${safe(info.button2)}</button>` : "";
+    const needInput = style === 1 || style === 3;
+    const inputHtml = needInput
+      ? `<div style="display:flex;gap:8px;margin-top:8px;"><input id="dialogInput_${accNumeric}" placeholder="Введите текст" style="flex:1;"><button class="bot-start" onclick="sendDialogResponse(${accNumeric}, 1, -1, document.getElementById('dialogInput_${accNumeric}').value)">OK</button></div>`
+      : "";
+    const waitHint = waitExpired
+      ? '<p class="note" style="color:#fb923c;">Новое окно не пришло. Возможно, окно уже закрыто — отправьте /mm заново.</p>'
+      : "";
+    const currentHtml = `
+      <div class="item" style="border-color:#6366f1;">
+        <div class="note" style="color:#4ade80;">● Текущее окно · обновляется онлайн</div>
+        <b>${safe(title)}</b>
+        <p class="note">${safe(when)}</p>
+        ${listStyle ? rowButtons : (text ? `<pre style="white-space:pre-wrap;word-break:break-word;margin:6px 0 0;font-family:inherit;font-size:13px;">${safe(text)}</pre>` : "")}
+        ${inputHtml}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">${b1}${b2}</div>
+        ${waitHint}
+      </div>`;
+
+    const history = rows.slice(1).map(({ item, info: hInfo }) => {
+      const hWhen = item.created_at ? new Date(item.created_at).toLocaleString("ru-RU") : "";
+      const hText = hInfo.info || "";
+      return `<div class="item">
+        <b>${safe(hInfo.title || "Диалог")}</b>
+        <p class="note">${safe(hWhen)}</p>
+        ${hText ? `<pre style="white-space:pre-wrap;word-break:break-word;margin:6px 0 0;font-family:inherit;font-size:13px;">${safe(hText)}</pre>` : ""}
+      </div>`;
+    }).join("");
+
+    bodyEl.innerHTML = cmdHtml + currentHtml +
+      (history ? `<details style="margin-top:10px;"><summary class="note" style="cursor:pointer;">История окон (${rows.length - 1})</summary>${history}</details>` : "");
+  } catch (e) {
+    console.error("openAccountDialogs:", e);
+    bodyEl.innerHTML = '<p class="note">Ошибка загрузки: ' + safe(e.message) + '</p>';
+  } finally {
+    dialogsModalBusy = false;
+  }
+}
+
 const LOW_MEDKITS_THRESHOLD = 2;
 function updateLowHpBanner() {
   const banner = document.getElementById("lowHpBanner");
@@ -7976,6 +8165,7 @@ function renderConsoleAccounts() {
           <div class="console-acc-actions">
             <button class="secondary" style="background:#dc3545;color:#fff;" onclick="useMedkit(${safe(account.id)})">💊 Использовать аптечку</button>
             <button class="bot-start" onclick="restockMedkits(${safe(account.id)})">🛒 Пополнить аптечки</button>
+            <button class="secondary" onclick="openAccountDialogs(${safe(account.id)})">📜 Диалоги сервера</button>
             <button class="bot-start" onclick="startAccountInGame(${safe(account.id)})">▶ Запустить в игру</button>
             <button class="bot-start" onclick="driveAccountToSavedPoint(${safe(account.id)})">🛣 Поехать к точке</button>
             <button class="secondary" onclick="restartAccount(${safe(account.id)})">🔄 Перезапуск</button>
@@ -8793,6 +8983,9 @@ const accountsHTML = userAccounts.length
           <button class="secondary" onclick="restockMedkits(${account.id})" style="background:#22c55e;color:#fff;border:0;">
             🛒 Пополнить аптечки
           </button>
+          <button class="secondary" onclick="openAccountDialogs(${account.id})" style="background:#6366f1;color:#fff;border:0;">
+            📜 Диалоги сервера
+          </button>
           <button class="secondary" onclick="adminRestartAccountInGame(${account.id})">
             🔄 Перезапуск
           </button>
@@ -9144,7 +9337,7 @@ async function loadActivityRanking() {
   let query = supabaseClient
     .from("activity_logs")
     .select("user_id, created_at")
-    .not("action", "in", '("invite_log","bot_error","bot_warn","bot_lifecycle")');
+    .not("action", "in", '("invite_log","bot_error","bot_warn","bot_lifecycle","bot_dialog")');
 
   if (period !== "all") {
     const days = Number(period);
@@ -9228,7 +9421,7 @@ async function loadActivityLogs() {
   const { data, error } = await supabaseClient
     .from("activity_logs")
     .select("id, user_id, action, details, created_at")
-    .not("action", "in", '("invite_log","bot_error","bot_warn","bot_lifecycle")')
+    .not("action", "in", '("invite_log","bot_error","bot_warn","bot_lifecycle","bot_dialog")')
     .order("created_at", { ascending: false })
     .limit(100);
 
@@ -10192,6 +10385,18 @@ loadTheme();
       <button class="secondary" id="modalCancel">Отмена</button>
       <button id="modalConfirm">Подтвердить</button>
     </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="dialogsModal" style="display:none;">
+  <div class="modal-box" style="max-width:720px;width:92%;max-height:85vh;overflow:auto;">
+    <h2 id="dialogsModalTitle">📜 Диалоги сервера</h2>
+    <p class="note" style="margin-bottom:8px;">Окна, которые получает бот (например, после команды /mm в консоли).</p>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <button class="secondary" onclick="openAccountDialogs(window._dialogsModalAccountId, true)">🔄 Обновить</button>
+      <button class="secondary" onclick="closeAccountDialogs()">Закрыть</button>
+    </div>
+    <div id="dialogsModalBody" class="activity-list">Загрузка...</div>
   </div>
 </div>
 
