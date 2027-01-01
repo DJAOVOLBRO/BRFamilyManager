@@ -4295,6 +4295,7 @@ supabaseClient
 <nav class="sidebar-nav">
   <button class="nav-item active" onclick="showSection('home', this)">🏠 Главная</button>
   <button class="nav-item" onclick="showSection('accountsManageSection', this)">🗂 Управление аккаунтами</button>
+  <button class="nav-item" onclick="showSection('inventorySection', this)">🎒 Инвентарь</button>
   <button class="nav-item" onclick="showSection('botSection', this)">🤖 Управление ботом</button>
   <button class="nav-item" onclick="showSection('gameConsoleSection', this)">🖥 Игровая консоль</button>
   <button class="nav-item" onclick="showSection('routeSection', this)">🛣 Путь</button>
@@ -4405,6 +4406,16 @@ supabaseClient
           <div id="consoleAccounts" class="console-accounts">Загрузка...</div>
         </div>
       </section>
+
+<!-- Инвентарь -->
+<section class="content-section" id="inventorySection">
+  <div class="card">
+    <h2>🎒 Инвентарь</h2>
+    <p class="note">Выбери ник, нажми «Открыть инвентарь» — бот отправит /inv и покажет предметы и свободные ячейки.</p>
+    <div id="inventoryAccounts" class="activity-list">Загрузка...</div>
+    <div id="inventoryView" style="margin-top:12px;"></div>
+  </div>
+</section>
 
 <!-- Управление ботом -->
 <section class="content-section" id="botSection">
@@ -6475,7 +6486,7 @@ function startActivityNotifications() {
       async (payload) => {
         const item = payload.new;
 
-        if (item && item.action === "bot_dialog") {
+        if (item && (item.action === "bot_dialog" || item.action === "bot_inventory")) {
           await loadActivityLogs();
           return;
         }
@@ -6540,7 +6551,7 @@ async function loadNotificationCenter() {
   const { data: logs, error: logsError } = await supabaseClient
     .from("activity_logs")
     .select("id, user_id, action, details, created_at")
-    .not("action", "in", '("invite_log","bot_error","bot_warn","bot_lifecycle","bot_dialog")')
+    .not("action", "in", '("invite_log","bot_error","bot_warn","bot_lifecycle","bot_dialog","bot_inventory")')
     .order("created_at", { ascending: false })
     .limit(100);
 
@@ -6973,7 +6984,7 @@ async function loadLogsFromSupabase() {
   const { data, error } = await supabaseClient
     .from("activity_logs")
     .select("*")
-    .not("action", "in", '("invite_log","bot_error","bot_warn","bot_lifecycle","bot_dialog")')
+    .not("action", "in", '("invite_log","bot_error","bot_warn","bot_lifecycle","bot_dialog","bot_inventory")')
     .order("created_at", { ascending: false })
     .limit(100);
 
@@ -7572,6 +7583,9 @@ async function loadAllLiveStatuses() {
     renderAccounts();
     renderConsoleAccounts();
     renderRouteCards();
+    if (typeof renderInventoryAccounts === "function" && document.getElementById("inventorySection")?.classList.contains("active")) {
+      try { renderInventoryAccounts(); } catch (e) {}
+    }
     refreshAccountCounts();
     updateLowHpBanner();
   } catch (e) {
@@ -7809,6 +7823,148 @@ async function openAccountDialogs(accountId, refresh = false) {
   } finally {
     dialogsModalBusy = false;
   }
+}
+
+const INVENTORY_ITEM_NAMES = {
+  22: "Аптечка",
+  1038: "Осколки Тьмы",
+  1061: "Праздничная энергия"
+};
+
+let inventorySelectedAccountId = null;
+let inventoryPollTimer = null;
+
+function inventoryItemName(id) {
+  const name = INVENTORY_ITEM_NAMES[Number(id)];
+  return name ? name : ("Предмет #" + id);
+}
+
+function renderInventoryAccounts() {
+  const el = document.getElementById("inventoryAccounts");
+  if (!el) return;
+  if (!Array.isArray(accounts) || !accounts.length) {
+    el.innerHTML = '<p class="note">Аккаунтов пока нет.</p>';
+    return;
+  }
+  el.innerHTML = accounts.map(a => {
+    const id = Number(a.id);
+    const live = liveBotStatuses[String(a.id)];
+    const online = isAccountLiveOnline(live);
+    const selected = String(inventorySelectedAccountId) === String(a.id);
+    return `<div class="item" style="cursor:pointer;${selected ? "border-color:#6366f1;" : ""}" onclick="selectInventoryAccount(${id})">
+      <b>${safe(a.nickname)}</b>
+      <span class="note">${safe(a.server || "")}</span>
+      <span class="note" style="color:${online ? "#4ade80" : "#f87171"};">● ${online ? "Онлайн" : "Оффлайн"}</span>
+    </div>`;
+  }).join("");
+}
+
+function selectInventoryAccount(accountId) {
+  inventorySelectedAccountId = accountId;
+  renderInventoryAccounts();
+  if (inventoryPollTimer) { clearInterval(inventoryPollTimer); inventoryPollTimer = null; }
+  const acc = (accounts || []).find(a => String(a.id) === String(accountId));
+  const view = document.getElementById("inventoryView");
+  if (!view) return;
+  view.innerHTML = `<div class="item">
+    <b>${safe(acc ? acc.nickname : ("Аккаунт #" + accountId))}</b>
+    <div style="margin-top:8px;">
+      <button class="bot-start" onclick="openInventoryForAccount(${Number(accountId)})">🎒 Открыть инвентарь</button>
+    </div>
+    <div id="inventoryResult" style="margin-top:10px;"><p class="note">Нажми «Открыть инвентарь».</p></div>
+  </div>`;
+}
+
+async function fetchInventoryRows(accountId) {
+  const lists = [];
+  if (typeof accounts !== "undefined" && Array.isArray(accounts)) lists.push(...accounts);
+  if (typeof userAccounts !== "undefined" && Array.isArray(userAccounts)) lists.push(...userAccounts);
+  const acc = lists.find(a => String(a.id) === String(accountId));
+  const nick = acc ? acc.nickname : null;
+  const { data, error } = await supabaseClient
+    .from("activity_logs")
+    .select("id, action, nickname, details, created_at")
+    .eq("action", "bot_inventory")
+    .order("id", { ascending: false })
+    .limit(100);
+  if (error) throw error;
+  return (data || []).map(item => {
+    let info = {};
+    try { info = JSON.parse(item.details || "{}") || {}; } catch (e) { info = {}; }
+    return { item, info };
+  }).filter(({ item, info }) => {
+    if (info.account_id != null && String(info.account_id) === String(accountId)) return true;
+    return info.account_id == null && nick && item.nickname === nick;
+  });
+}
+
+function renderInventoryResult(info) {
+  const el = document.getElementById("inventoryResult");
+  if (!el) return;
+  const inv = (info && info.inventory) || {};
+  const items = Array.isArray(inv.items) ? inv.items : [];
+  const free = inv.slots_free != null ? inv.slots_free : null;
+  const total = inv.slots_total != null ? inv.slots_total : null;
+  const occupied = inv.occupied != null ? inv.occupied : items.length;
+  const weightText = (inv.weight != null || inv.max_weight != null)
+    ? `Вес: ${inv.weight != null ? inv.weight : "—"} / ${inv.max_weight != null ? inv.max_weight : "—"}`
+    : "";
+  const slotsText = free != null
+    ? `Свободно ячеек: <b style="color:#4ade80;">${free}</b> · занято: ${occupied}${total != null ? " · всего: " + total : ""}`
+    : `Занято ячеек: ${occupied}`;
+  const itemsHtml = items.length ? items.map(it => `
+    <div style="padding:8px;border:1px solid #2a2a3e;border-radius:6px;background:#0d1117;min-width:140px;">
+      <div style="font-weight:bold;">${safe(inventoryItemName(it.id))}</div>
+      <div class="note">Количество: ×${safe(it.count)}</div>
+      <div class="note">ID: ${safe(it.id)} · слот: ${safe(it.slot)}</div>
+    </div>`).join("") : '<p class="note">Инвентарь пуст.</p>';
+  el.innerHTML = `<div class="note" style="margin-bottom:6px;">${slotsText}${weightText ? " · " + safe(weightText) : ""}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">${itemsHtml}</div>`;
+}
+
+async function openInventoryForAccount(accountId) {
+  const { data: userData } = await supabaseClient.auth.getUser();
+  if (!userData?.user) { showToast("Нет пользователя!", "error"); return; }
+  const resultEl = document.getElementById("inventoryResult");
+  if (resultEl) resultEl.innerHTML = '<p class="note">Бот открывает инвентарь...</p>';
+
+  let prevMaxId = 0;
+  try {
+    const before = await fetchInventoryRows(accountId);
+    if (before.length) prevMaxId = Number(before[0].item.id) || 0;
+  } catch (e) { /* ignore */ }
+
+  const { error } = await insertBotCommand(userData.user.id, accountId, "inventory", {});
+  if (error) {
+    showToast("Ошибка отправки: " + error.message, "error");
+    if (resultEl) resultEl.innerHTML = '<p class="note">Ошибка отправки команды.</p>';
+    return;
+  }
+  showToast("Запрос инвентаря отправлен", "success");
+
+  if (inventoryPollTimer) clearInterval(inventoryPollTimer);
+  let tries = 0;
+  const poll = async () => {
+    tries++;
+    try {
+      const rows = await fetchInventoryRows(accountId);
+      const latest = rows.find(r => Number(r.item.id) > prevMaxId);
+      if (latest) {
+        clearInterval(inventoryPollTimer);
+        inventoryPollTimer = null;
+        renderInventoryResult(latest.info);
+        return;
+      }
+    } catch (e) { /* ignore */ }
+    if (tries >= 15) {
+      clearInterval(inventoryPollTimer);
+      inventoryPollTimer = null;
+      const el = document.getElementById("inventoryResult");
+      if (el) el.innerHTML = '<p class="note" style="color:#fb923c;">Инвентарь не пришёл. Бот онлайн? Попробуй ещё раз.</p>';
+    }
+  };
+  inventoryPollTimer = setInterval(poll, 1000);
+  setTimeout(poll, 600);
 }
 
 const LOW_MEDKITS_THRESHOLD = 2;
@@ -9337,7 +9493,7 @@ async function loadActivityRanking() {
   let query = supabaseClient
     .from("activity_logs")
     .select("user_id, created_at")
-    .not("action", "in", '("invite_log","bot_error","bot_warn","bot_lifecycle","bot_dialog")');
+    .not("action", "in", '("invite_log","bot_error","bot_warn","bot_lifecycle","bot_dialog","bot_inventory")');
 
   if (period !== "all") {
     const days = Number(period);
@@ -9421,7 +9577,7 @@ async function loadActivityLogs() {
   const { data, error } = await supabaseClient
     .from("activity_logs")
     .select("id, user_id, action, details, created_at")
-    .not("action", "in", '("invite_log","bot_error","bot_warn","bot_lifecycle","bot_dialog")')
+    .not("action", "in", '("invite_log","bot_error","bot_warn","bot_lifecycle","bot_dialog","bot_inventory")')
     .order("created_at", { ascending: false })
     .limit(100);
 
@@ -9617,6 +9773,9 @@ function showSection(sectionId, button = null) {
 
   if (sectionId === "accountsManageSection" && typeof renderConsoleAccounts === "function") {
     try { renderConsoleAccounts(); } catch (e) {}
+  }
+  if (sectionId === "inventorySection" && typeof renderInventoryAccounts === "function") {
+    try { renderInventoryAccounts(); } catch (e) {}
   }
   if (sectionId === "botSection") {
     setTimeout(() => {
