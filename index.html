@@ -7956,7 +7956,11 @@ async function openInventoryForAccount(accountId) {
         return;
       }
     } catch (e) { /* ignore */ }
-    if (tries >= 15) {
+    if (tries === 8) {
+      const el = document.getElementById("inventoryResult");
+      if (el) el.innerHTML = '<p class="note">Бот переподключается, ждём инвентарь...</p>';
+    }
+    if (tries >= 180) {
       clearInterval(inventoryPollTimer);
       inventoryPollTimer = null;
       const el = document.getElementById("inventoryResult");
